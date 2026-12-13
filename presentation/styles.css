@@ -739,6 +739,38 @@ body {
   border-bottom-color: var(--accent-hover);
 }
 
+/* Editorial slide footnotes (max 3 citations per slide) */
+.slide-footnotes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--subtle);
+}
+
+.slide-footnotes a {
+  color: var(--muted);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  transition: color 140ms ease;
+}
+
+.slide-footnotes a:hover {
+  color: var(--accent);
+}
+
+.slide-footnotes .fn-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
 /* SVG flow animation */
 .wire-flow {
   stroke-dasharray: 7 7;

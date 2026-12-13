@@ -491,10 +491,87 @@
       color: var(--ink);
     }
 
+    .article a.doc-link {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: rgba(214, 21, 127, 0.42);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+      transition: color 140ms ease, text-decoration-color 140ms ease;
+    }
+    .article a.doc-link:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    .feature-shot {
+      margin: 22px 0;
+      padding: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .feature-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .feature-shot figcaption {
+      padding: 11px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .glossary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .glossary-card dt {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .glossary-card dd {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .glossary-card .g-doc {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .glossary-card .g-doc:hover {
+      text-decoration: underline;
+    }
+
     @media (max-width: 720px) {
       .chapter-bar { display: none; }
       .bitmap-row { grid-template-columns: repeat(6, 1fr); }
       .octet-grid { grid-template-columns: repeat(2, 1fr); }
+      .glossary-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -513,6 +590,7 @@
       <a class="chap-link" href="#nat-traversal">NAT &amp; Birthday</a>
       <a class="chap-link" href="#derp-magicsock">DERP</a>
       <a class="chap-link" href="#tailnet-features">Policy &amp; Lock</a>
+      <a class="chap-link" href="#glossary">ELI5 Glossary</a>
     </nav>
     <a class="back-link" href="./index.html">← Slides</a>
   </header>
@@ -532,6 +610,7 @@
       <a href="#nat-traversal">6. STUN, NAT &amp; Birthday Paradox <span>(Slides 15-16 · Lab 05)</span></a>
       <a href="#derp-magicsock">7. DERP Relays, Disco &amp; MagicSock <span>(Slide 17 · Lab 06)</span></a>
       <a href="#tailnet-features">8. ACLs, MagicDNS, Routing &amp; Lock <span>(Slide 18 · Lab 07)</span></a>
+      <a href="#glossary">9. ELI5 Glossary &amp; Official Docs Index <span>(24 plain-English terms)</span></a>
     </div>
 
     <!-- ===================================================================== -->
@@ -544,7 +623,7 @@
       </div>
 
       <p>
-        Before WireGuard or Tailscale can click, you only need four plain concepts. None of them require memorizing textbooks - each one solves one concrete physical problem on the internet.
+        Before <a class="doc-link" href="https://www.wireguard.com/" target="_blank" rel="noopener">WireGuard</a> or <a class="doc-link" href="https://tailscale.com/kb/1151/what-is-tailscale" target="_blank" rel="noopener">Tailscale</a> can click, you only need four plain concepts. None of them require memorizing textbooks - each one solves one concrete physical problem on the internet (see the <a class="doc-link" href="#glossary">ELI5 Glossary</a> below anytime a term feels fuzzy).
       </p>
 
       <h3>A. IPv4 &amp; CIDR Prefixes (<code>/32</code>, <code>/24</code>, <code>/16</code>, <code>/0</code>)</h3>
@@ -597,7 +676,7 @@
         Private overlay addresses like <code>10.0.0.1</code> and <code>10.0.0.2</code> do not exist on the public internet - your ISP has no clue where <code>10.0.0.2</code> lives. So how does a VPN send a packet from <code>10.0.0.1</code> to <code>10.0.0.2</code> across the real internet?
       </p>
       <p>
-        WireGuard creates a virtual network card (<code>wg0</code>) on your OS. When your app sends a packet to <code>10.0.0.2</code>, WireGuard <strong>encrypts that entire inner packet</strong> (headers + data) and stuffs it inside the payload of a normal outer <strong>UDP</strong> packet addressed to the peer's real public internet IP (say <code>203.0.113.5:51820</code>). Your ISP reads only the outer envelope to deliver it across the world; the inner addresses and data stay completely unreadable.
+        WireGuard creates a virtual network card (<code>wg0</code>) on your OS (see the <a class="doc-link" href="https://www.wireguard.com/quickstart/" target="_blank" rel="noopener">WireGuard Quick Start</a>). When your app sends a packet to <code>10.0.0.2</code>, WireGuard <strong>encrypts that entire inner packet</strong> (headers + data) and stuffs it inside the payload of a normal outer <strong>UDP</strong> packet addressed to the peer's real public internet IP (say <code>203.0.113.5:51820</code>), as detailed in the <a class="doc-link" href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener">WireGuard Whitepaper</a>. Your ISP reads only the outer envelope to deliver it across the world; the inner addresses and data stay completely unreadable.
       </p>
 
       <h3>C. NAT (Network Address Translation) - The Receptionist's Sticky Notes</h3>
@@ -605,7 +684,7 @@
         Your ISP only gives your whole home <strong>one</strong> public IPv4 address (say <code>198.51.100.42</code>), even though you have a laptop (<code>192.168.1.10</code>), a phone (<code>192.168.1.11</code>), and a TV on Wi-Fi.
       </p>
       <p>
-        <strong>NAT</strong> is the receptionist built into your Wi-Fi router. It uses <strong>port numbers</strong> (<code>0–65535</code>) to collapse all your LAN devices onto that one public IP:
+        <a class="doc-link" href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener"><strong>NAT</strong></a> is the receptionist built into your Wi-Fi router. It uses <strong>port numbers</strong> (<code>0–65535</code>) to collapse all your LAN devices onto that one public IP:
       </p>
       <ol class="prose-list">
         <li>Your laptop sends a packet out from <code>192.168.1.10:51820</code> to a cloud VPS at <code>203.0.113.5:51820</code>.</li>
@@ -625,7 +704,7 @@
 
       <h3>D. Public-Key Diffie-Hellman (Why Snoopers Are Stuck)</h3>
       <p>
-        WireGuard uses Curve25519 Diffie-Hellman (X25519). Alice has a pair <code>(privA, pubA)</code> and Bob has <code>(privB, pubB)</code>. By combining <code>privA + pubB</code>, Alice computes a shared secret <code>S</code>; by combining <code>privB + pubA</code>, Bob computes the <strong>exact same</strong> <code>S</code> without ever sending <code>S</code> over the wire. A Wi-Fi snooper only sees <code>pubA</code> and <code>pubB</code> - never a private key - so they can neither derive <code>S</code> nor forge a valid packet as Alice.
+        WireGuard uses <a class="doc-link" href="https://www.wireguard.com/protocol/" target="_blank" rel="noopener">Curve25519 Diffie-Hellman (X25519)</a>. Alice has a pair <code>(privA, pubA)</code> and Bob has <code>(privB, pubB)</code>. By combining <code>privA + pubB</code>, Alice computes a shared secret <code>S</code>; by combining <code>privB + pubA</code>, Bob computes the <strong>exact same</strong> <code>S</code> without ever sending <code>S</code> over the wire. A Wi-Fi snooper only sees <code>pubA</code> and <code>pubB</code> - never a private key - so they can neither derive <code>S</code> nor forge a valid packet as Alice.
       </p>
     </section>
 
@@ -639,8 +718,16 @@
       </div>
 
       <p>
-        Traditional VPNs split routing tables, firewall rules, and certificate identities across completely different subsystems. WireGuard's breakthrough idea is called <strong>Cryptokey Routing</strong> (implemented in <code>01-cryptokey-routing/router.go</code>): every peer is simply a pairing of a <code>PublicKey</code> with a list of <code>AllowedIPs</code>, and WireGuard consults that <strong>exact same table in both directions</strong>.
+        Traditional VPNs split routing tables, firewall rules, and certificate identities across completely different subsystems. WireGuard's breakthrough idea is called <a class="doc-link" href="https://www.wireguard.com/#cryptokey-routing" target="_blank" rel="noopener"><strong>Cryptokey Routing</strong></a> (implemented in <code>01-cryptokey-routing/router.go</code>): every peer is simply a pairing of a <code>PublicKey</code> with a list of <a class="doc-link" href="https://www.wireguard.com/quickstart/" target="_blank" rel="noopener"><code>AllowedIPs</code></a>, and WireGuard consults that <strong>exact same table in both directions</strong>.
       </p>
+
+      <figure class="feature-shot">
+        <img src="./assets/screens/wg-show-config.png" alt="Terminal output of wg show wg0 showing Alice /32 and Mallory /24 AllowedIPs" loading="lazy" />
+        <figcaption>
+          <span>Live <code>wg show wg0</code> inspection - notice Alice's exact <code>10.0.0.2/32</code> beats Mallory's broader <code>10.0.0.0/24</code>.</span>
+          <a class="doc-link" href="https://www.wireguard.com/quickstart/" target="_blank" rel="noopener">WireGuard CLI docs →</a>
+        </figcaption>
+      </figure>
 
       <div class="step-cards">
         <div class="step-card">
@@ -727,7 +814,7 @@
 
       <h3>B. The 1-RTT Noise_IK Handshake &amp; Silence Rule</h3>
       <p>
-        Instead of negotiating from dozens of legacy cipher suites like IPsec or OpenVPN (a huge source of bugs and downgrade attacks), WireGuard locks in one modern suite: <strong>X25519</strong> key agreement, <strong>ChaCha20-Poly1305</strong> authenticated encryption, and <strong>BLAKE2s</strong> hashing inside the <code>Noise_IK</code> pattern (implemented with real crypto in <code>02-noise-handshake/noise.go</code>).
+        Instead of negotiating from dozens of legacy cipher suites like IPsec or OpenVPN (a huge source of bugs and downgrade attacks), <a class="doc-link" href="https://www.wireguard.com/protocol/" target="_blank" rel="noopener">WireGuard's protocol</a> locks in one modern suite: <strong>X25519</strong> key agreement, <strong>ChaCha20-Poly1305</strong> authenticated encryption, and <strong>BLAKE2s</strong> hashing inside the <a class="doc-link" href="https://noiseprotocol.org/noise.html" target="_blank" rel="noopener"><code>Noise_IK</code> pattern</a> (implemented with real crypto in <code>02-noise-handshake/noise.go</code> and specified in the <a class="doc-link" href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener">WireGuard Whitepaper §5</a>).
       </p>
 
       <div class="step-cards">
@@ -772,7 +859,7 @@
 
       <h3>D. Authenticated Roaming &amp; The 1-Line Reorder Trap</h3>
       <p>
-        Walk out of your house and switch from Wi-Fi (<code>198.51.100.10:51820</code>) to 5G (<code>203.0.113.77:41234</code>). Your WireGuard session keeps running with the exact same keys - the moment Bob receives a valid authenticated packet from your new outer IP, he silently updates <code>peer.Endpoint = fromIP</code> and replies straight to your 5G address. Your SSH session never disconnects.
+        Walk out of your house and switch from Wi-Fi (<code>198.51.100.10:51820</code>) to 5G (<code>203.0.113.77:41234</code>). Thanks to <a class="doc-link" href="https://www.wireguard.com/#built-in-roaming" target="_blank" rel="noopener">WireGuard's built-in roaming</a>, your session keeps running with the exact same keys - the moment Bob receives a valid authenticated packet from your new outer IP, he silently updates <code>peer.Endpoint = fromIP</code> and replies straight to your 5G address. Your SSH session never disconnects.
       </p>
 
       <pre class="code-spec">func onTransport(fromIP, msg) {
@@ -851,8 +938,16 @@
       </div>
 
       <p>
-        This is where <strong>Tailscale</strong> enters - and where the most common misconception happens. People often say <em>"Tailscale isn't centralized."</em> The accurate architectural answer is much better: <strong>Tailscale centralizes the control plane so the data plane can stay completely decentralized.</strong>
+        This is where <a class="doc-link" href="https://tailscale.com/blog/how-tailscale-works" target="_blank" rel="noopener"><strong>Tailscale</strong></a> enters - and where the most common misconception happens. People often say <em>"Tailscale isn't centralized."</em> The accurate architectural answer is much better: <strong>Tailscale centralizes the <a class="doc-link" href="https://tailscale.com/blog/how-tailscale-works" target="_blank" rel="noopener">control plane</a> so the data plane can stay completely decentralized.</strong>
       </p>
+
+      <figure class="feature-shot">
+        <img src="./assets/screens/tailscale-machines.png" alt="Tailscale Admin Console Machines screen showing 100.64.0.x IPs, subnet router, exit node, and signed keys" loading="lazy" />
+        <figcaption>
+          <span>The Tailscale Admin Console Machines view: your central "Phonebook" distributing <code>100.64.0.x</code> IPs, routes, and key expiry state.</span>
+          <a class="doc-link" href="https://tailscale.com/blog/how-tailscale-works" target="_blank" rel="noopener">How Tailscale Works →</a>
+        </figcaption>
+      </figure>
 
       <table class="data-table">
         <thead><tr><th>Dimension</th><th>Control Plane (Coordination Server)</th><th>Data Plane (WireGuard Tunnels)</th></tr></thead>
@@ -867,12 +962,12 @@
       <h3>Why Three Separate Keys Instead of One?</h3>
       <ul class="prose-list">
         <li><code>MachineKey</code> - Long-lived device identity used exclusively to talk to the Coordination Server (stored on disk, tied to the machine's login).</li>
-        <li><code>NodeKey</code> - The actual WireGuard public/private key pair used to encrypt peer-to-peer data. Separating it from <code>MachineKey</code> lets a device <strong>rotate its WireGuard key</strong> (or expire login) without losing its machine identity or its <code>100.64.x.y</code> IP!</li>
-        <li><code>DiscoKey</code> - Ephemeral key used solely to authenticate peer-to-peer NAT traversal probes (<code>Ping</code> / <code>Pong</code>), keeping path discovery cleanly decoupled from WireGuard handshakes.</li>
+        <li><code>NodeKey</code> - The actual WireGuard public/private key pair used to encrypt peer-to-peer data. Separating it from <code>MachineKey</code> lets a device <a class="doc-link" href="https://tailscale.com/kb/1028/key-expiry" target="_blank" rel="noopener"><strong>rotate its WireGuard key</strong></a> (or expire login) without losing its machine identity or its <code>100.64.x.y</code> IP!</li>
+        <li><code>DiscoKey</code> - Ephemeral key used solely to authenticate peer-to-peer <a class="doc-link" href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener">NAT traversal probes</a> (<code>Ping</code> / <code>Pong</code>), keeping path discovery cleanly decoupled from WireGuard handshakes.</li>
       </ul>
 
       <p>
-        Tailscale also assigns every device a unique IP from <code>100.64.0.0/10</code> (RFC 6598 Carrier-Grade NAT space, over 4 million addresses) - deliberately chosen so it rarely collides with corporate <code>10.0.0.0/8</code> or home <code>192.168.0.0/16</code> LANs.
+        Tailscale also assigns every device a unique IP from <a class="doc-link" href="https://tailscale.com/kb/1015/100.64-addresses" target="_blank" rel="noopener"><code>100.64.0.0/10</code></a> (<a class="doc-link" href="https://datatracker.ietf.org/doc/html/rfc6598" target="_blank" rel="noopener">RFC 6598</a> Carrier-Grade NAT space, over 4 million addresses) - deliberately chosen so it rarely collides with corporate <code>10.0.0.0/8</code> or home <code>192.168.0.0/16</code> LANs.
       </p>
 
       <pre class="code-spec">func pushNetMap(machineKey) NetMap {
@@ -914,8 +1009,16 @@
 
       <h3>A. Step 1 - STUN (Learning Your Public Reflection)</h3>
       <p>
-        A <strong>STUN server</strong> is a tiny public mirror on the internet: Alice sends it a single UDP packet ("what address did I appear to come from?"), and STUN echoes back the public <code>IP:port</code> that Alice's NAT router stamped on the envelope (say <code>203.0.113.1:52863</code>). Alice and Bob both publish their STUN endpoints through the Coordination Server.
+        A <a class="doc-link" href="https://datatracker.ietf.org/doc/html/rfc5389" target="_blank" rel="noopener"><strong>STUN server</strong></a> (RFC 5389) is a tiny public mirror on the internet: Alice sends it a single UDP packet ("what address did I appear to come from?"), and STUN echoes back the public <code>IP:port</code> that Alice's NAT router stamped on the envelope (say <code>203.0.113.1:52863</code>). Alice and Bob both publish their STUN endpoints through the Coordination Server, as explained in Tailscale's classic <a class="doc-link" href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener">How NAT Traversal Works</a> deep dive.
       </p>
+
+      <figure class="feature-shot">
+        <img src="./assets/screens/tailscale-netcheck.png" alt="Terminal output of tailscale netcheck showing STUN IPv4 reflection, MappingVariesByDestIP, and nearest DERP latencies" loading="lazy" />
+        <figcaption>
+          <span><code>tailscale netcheck</code> probes STUN + DERP live - <code>MappingVariesByDestIP: false</code> confirms Easy NAT (EIM).</span>
+          <a class="doc-link" href="https://tailscale.com/kb/1257/connection-types" target="_blank" rel="noopener">Connection types docs →</a>
+        </figcaption>
+      </figure>
 
       <h3>B. Step 2 - Simultaneous UDP Hole Punching (Easy ↔ Easy)</h3>
       <p>
@@ -985,14 +1088,22 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
 
       <div class="step-cards">
         <div class="step-card">
-          <strong>DERP (Detoured Encrypted Routing Protocol)</strong>
+          <strong><a class="doc-link" href="https://tailscale.com/kb/1232/derp-servers" target="_blank" rel="noopener">DERP (Detoured Encrypted Routing Protocol)</a></strong>
           <span>A global network of lightweight HTTPS servers running on <strong>TCP port 443</strong> (almost never blocked by firewalls). Every node keeps one persistent connection to its nearest "Home DERP." When Alice sends a WireGuard frame to Bob through DERP, DERP reads only the 32-byte destination <code>NodeKey</code> header and forwards the opaque ciphertext - DERP cannot decrypt a single byte.</span>
         </div>
         <div class="step-card">
-          <strong>Disco (Discovery Protocol) &amp; MagicSock</strong>
+          <strong><a class="doc-link" href="https://tailscale.com/kb/1257/connection-types" target="_blank" rel="noopener">Disco (Discovery Protocol) &amp; MagicSock</a></strong>
           <span><code>MagicSock</code> is the virtual UDP socket WireGuard talks to. On packet #1, MagicSock ships traffic <strong>immediately over DERP</strong> (zero stall!). In parallel, it sends a Disco <code>CallMeMaybe</code> via DERP containing its candidate endpoints, fires simultaneous direct UDP <code>DiscoPing</code> probes, and the millisecond a direct <code>DiscoPong</code> returns, silently flips the active path from DERP to <strong>Direct UDP</strong>.</span>
         </div>
       </div>
+
+      <figure class="feature-shot">
+        <img src="./assets/screens/tailscale-ping-upgrade.png" alt="Terminal output of tailscale ping showing packet 1 via DERP and packet 2 upgrading to direct UDP, plus tailscale status" loading="lazy" />
+        <figcaption>
+          <span><code>tailscale ping prod-db</code> shows packet #1 starting immediately via <code>DERP(sin)</code> in 42ms, then upgrading live to Direct UDP in 11ms.</span>
+          <a class="doc-link" href="https://tailscale.com/kb/1232/derp-servers" target="_blank" rel="noopener">DERP Relay docs →</a>
+        </figcaption>
+      </figure>
 
       <p>
         Even better: because WireGuard only sees MagicSock underneath it, upgrading from DERP → Direct UDP or falling back from Direct UDP → DERP (if a router reboots or you switch networks) happens <strong>without resetting the WireGuard session or dropping a single TCP connection</strong>!
@@ -1032,28 +1143,44 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
         Once every device speaks WireGuard and automatically syncs a <code>NetMap</code>, four enterprise capabilities emerge with almost zero extra moving parts (<code>07-tailnet-features/tailnet.go</code>):
       </p>
 
-      <h3>A. Receiver-Enforced ACLs (No Central Firewall Hairpin)</h3>
+      <h3>A. Receiver-Enforced <a class="doc-link" href="https://tailscale.com/kb/1018/acls" target="_blank" rel="noopener">ACLs</a> (No Central Firewall Hairpin)</h3>
       <p>
-        You write human-readable rules once in policy JSON (e.g., <em>"<code>group:eng</code> can reach <code>tag:prod-db</code> on TCP 5432"</em>). The Coordination Server compiles those rules into a tiny per-node <code>PacketFilter</code> and ships it inside <code>prod-db</code>'s NetMap. When a packet arrives at <code>prod-db</code>, WireGuard cryptographically proves who sent it, and <code>prod-db</code> enforces the port rule locally - no bottleneck firewall in the middle.
+        You write human-readable rules once in policy JSON (see <a class="doc-link" href="https://tailscale.com/kb/1018/acls" target="_blank" rel="noopener">Tailscale Access Controls</a>, e.g., <em>"<code>group:eng</code> can reach <code>tag:prod-db</code> on TCP 5432"</em>). The Coordination Server compiles those rules into a tiny per-node <code>PacketFilter</code> and ships it inside <code>prod-db</code>'s NetMap. When a packet arrives at <code>prod-db</code>, WireGuard cryptographically proves who sent it, and <code>prod-db</code> enforces the port rule locally - no bottleneck firewall in the middle.
       </p>
 
-      <h3>B. MagicDNS</h3>
+      <h3>B. <a class="doc-link" href="https://tailscale.com/kb/1081/magicdns" target="_blank" rel="noopener">MagicDNS</a></h3>
       <p>
-        Every Tailscale client runs a tiny local DNS server on <code>100.100.100.100</code> populated directly from your NetMap. Typing <code>ssh prod-db</code> or <code>psql prod-db.tail.ts.net</code> resolves locally to <code>100.64.0.50</code> without ever querying the public internet.
+        Every Tailscale client runs a tiny local DNS server on <code>100.100.100.100</code> populated directly from your NetMap (<a class="doc-link" href="https://tailscale.com/kb/1081/magicdns" target="_blank" rel="noopener">MagicDNS docs</a>). Typing <code>ssh prod-db</code> or <code>psql prod-db.tail.ts.net</code> resolves locally to <code>100.64.0.50</code> without ever querying the public internet.
       </p>
 
-      <h3>C. Subnet Routers &amp; Exit Nodes (Just AllowedIPs!)</h3>
+      <figure class="feature-shot">
+        <img src="./assets/screens/tailscale-acls-dns.png" alt="Tailscale Admin Console showing HuJSON ACL policy rules alongside MagicDNS configuration" loading="lazy" />
+        <figcaption>
+          <span>Policy file (<code>tag:dev</code> allowed only on Postgres <code>:5432</code>) paired with MagicDNS resolving short hostnames locally.</span>
+          <a class="doc-link" href="https://tailscale.com/kb/1018/acls" target="_blank" rel="noopener">ACLs docs →</a>
+        </figcaption>
+      </figure>
+
+      <h3>C. <a class="doc-link" href="https://tailscale.com/kb/1019/subnets" target="_blank" rel="noopener">Subnet Routers</a> &amp; <a class="doc-link" href="https://tailscale.com/kb/1103/exit-nodes" target="_blank" rel="noopener">Exit Nodes</a> (Just AllowedIPs!)</h3>
       <p>
-        Have a legacy printer, RDS database, or office LAN (<code>192.168.10.0/24</code>) where you cannot install Tailscale? Put one Linux box on that LAN and advertise <code>192.168.10.0/24</code> - Tailscale simply adds <code>192.168.10.0/24</code> to that box's <code>AllowedIPs</code> in everyone's NetMap and turns on IP forwarding. An <strong>Exit Node</strong> is the exact same trick with <code>AllowedIPs = 0.0.0.0/0</code> so all your public internet traffic exits from that trusted peer (like a personal Mullvad/home VPN on demand).
+        Have a legacy printer, RDS database, or office LAN (<code>192.168.10.0/24</code>) where you cannot install Tailscale? Put one Linux box on that LAN as a <a class="doc-link" href="https://tailscale.com/kb/1019/subnets" target="_blank" rel="noopener">Subnet Router</a> and advertise <code>192.168.10.0/24</code> - Tailscale simply adds <code>192.168.10.0/24</code> to that box's <code>AllowedIPs</code> in everyone's NetMap and turns on IP forwarding. An <a class="doc-link" href="https://tailscale.com/kb/1103/exit-nodes" target="_blank" rel="noopener"><strong>Exit Node</strong></a> is the exact same trick with <code>AllowedIPs = 0.0.0.0/0</code> so all your public internet traffic exits from that trusted peer (like a personal home VPN on demand).
       </p>
 
-      <h3>D. Tailnet Lock (Closing the Final Trust Boundary)</h3>
+      <h3>D. <a class="doc-link" href="https://tailscale.com/kb/1226/tailnet-lock" target="_blank" rel="noopener">Tailnet Lock</a> (Closing the Final Trust Boundary)</h3>
       <p>
         Earlier we noted that the Coordination Server cannot read your encrypted traffic because it lacks private keys. Wait - what <em>could</em> a malicious or compromised Coordination Server still do? It could silently add an <strong>attacker's NodeKey</strong> into Alice's NetMap and tell Alice to route traffic to it!
       </p>
       <p>
-        <strong>Tailnet Lock</strong> closes that last gap using an Ed25519 signing authority controlled strictly by <em>your</em> trusted devices. Every legitimate <code>NodeKey</code> must carry a cryptographic signature from your signing keys. If a hacked Coordination Server pushes an unsigned rogue peer into Alice's NetMap, Alice's local verifier rejects it before it ever enters WireGuard.
+        <a class="doc-link" href="https://tailscale.com/kb/1226/tailnet-lock" target="_blank" rel="noopener"><strong>Tailnet Lock</strong></a> closes that last gap using an Ed25519 signing authority controlled strictly by <em>your</em> trusted devices. Every legitimate <code>NodeKey</code> must carry a cryptographic signature from your signing keys. If a hacked Coordination Server pushes an unsigned rogue peer into Alice's NetMap, Alice's local verifier rejects it before it ever enters WireGuard.
       </p>
+
+      <figure class="feature-shot">
+        <img src="./assets/screens/tailnet-lock.png" alt="Terminal output of tailscale lock status showing trusted Ed25519 signing keys and a rejected unsigned rogue node" loading="lazy" />
+        <figcaption>
+          <span><code>tailscale lock status</code> rejecting an unsigned <code>rogue-attacker</code> NodeKey even if injected by a compromised Coordination Server.</span>
+          <a class="doc-link" href="https://tailscale.com/kb/1226/tailnet-lock" target="_blank" rel="noopener">Tailnet Lock docs →</a>
+        </figcaption>
+      </figure>
 
       <pre class="code-spec" id="ddTnCode">// Enforced at RECEIVER after WireGuard decryption
 if !packetFilter.Allow(verifiedSrcIP, pkt.DstPort) { return DROP }</pre>
@@ -1106,6 +1233,214 @@ if !packetFilter.Allow(verifiedSrcIP, pkt.DstPort) { return DROP }</pre>
       <div class="callout-qa" style="margin-top:40px;">
         <strong>Run the real Go implementations locally:</strong> Every chapter above corresponds directly to a runnable Go module in this repository - run <code>make test</code> or <code>make all</code> to execute all 7 labs offline with zero dependencies.
       </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CHAPTER 9: DEDICATED ELI5 GLOSSARY                                    -->
+    <!-- ===================================================================== -->
+    <section class="chapter" id="glossary">
+      <div class="chapter-head">
+        <h2>9. ELI5 Glossary &amp; Official Docs Index</h2>
+        <a class="back-link" href="./index.html#slide-1">← Back to Slide 1</a>
+      </div>
+
+      <p>
+        Every networking, WireGuard, and Tailscale term used in this guide - explained like you are five using the exact everyday analogies from the slide deck, paired with the official specification or knowledge-base article.
+      </p>
+
+      <dl class="glossary-grid">
+        <div class="glossary-card">
+          <div>
+            <dt>CIDR Prefix (<code>/32</code>, <code>/24</code>, <code>/0</code>)</dt>
+            <dd>A shortcut for saying how specific an address is. <code>/32</code> means one exact house; <code>/24</code> means a whole street of 256 houses; <code>/0</code> means the entire world.</dd>
+          </div>
+          <a class="g-doc" href="https://www.wireguard.com/#cryptokey-routing" target="_blank" rel="noopener">WireGuard: Cryptokey Routing →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Longest Prefix Match (LPM)</dt>
+            <dd>The tie-breaker rule: when two rules both match an address, the more specific one always wins (exact house <code>/32</code> beats the street <code>/24</code>).</dd>
+          </div>
+          <a class="g-doc" href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener">WireGuard Whitepaper §2 →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Public Key vs Private Key</dt>
+            <dd>Give out your padlock (public key) to anyone; never hand over your secret key (private key). You need <code>private + public</code> to open the secret; snoopers only ever see <code>public + public</code>.</dd>
+          </div>
+          <a class="g-doc" href="https://www.wireguard.com/protocol/" target="_blank" rel="noopener">WireGuard Protocol &amp; Crypto →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Encapsulation (VPN Tunnel)</dt>
+            <dd>Putting a locked private letter (<code>10.0.0.1 → 10.0.0.2</code>) inside a normal public envelope so your ISP delivers it across the internet without reading a word inside.</dd>
+          </div>
+          <a class="g-doc" href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener">WireGuard Whitepaper →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Port Number (<code>0-65535</code>)</dt>
+            <dd>Room numbers behind a single building address. Ports let your laptop, phone, and TV all share one public home IP at the same time.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener">Tailscale: How NAT Works →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>NAT (Network Address Translation)</dt>
+            <dd>The receptionist in your Wi-Fi router. When you call out, it writes a sticky note so replies reach your room; unexpected strangers without a sticky note get dropped at the door.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener">Tailscale: NAT Traversal →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Cryptokey Routing &amp; <code>AllowedIPs</code></dt>
+            <dd>One table that binds each friend's padlock to the house numbers they are allowed to own - used outbound to choose who to encrypt for, and inbound to block impersonators.</dd>
+          </div>
+          <a class="g-doc" href="https://www.wireguard.com/#cryptokey-routing" target="_blank" rel="noopener">WireGuard: AllowedIPs →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>UDP vs TCP (Postcards vs Phone Calls)</dt>
+            <dd>TCP is a phone call that retries and answers every knock; UDP is slipping postcards through a slot. WireGuard uses UDP to avoid TCP-over-TCP retry storms and stay invisible to scanners.</dd>
+          </div>
+          <a class="g-doc" href="https://www.wireguard.com/protocol/" target="_blank" rel="noopener">WireGuard: Why UDP →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt><code>Noise_IK</code> 1-RTT Handshake</dt>
+            <dd>A super-short two-message secret handshake (1 round trip) that agrees on fresh throwaway session keys every ~2 minutes - and stays 100% silent to strangers.</dd>
+          </div>
+          <a class="g-doc" href="https://noiseprotocol.org/noise.html" target="_blank" rel="noopener">Noise Protocol Spec →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Sliding Replay Window</dt>
+            <dd>A numbered checklist for arriving postcards. If postcard #2 arrives before #1, both are still accepted once - but a copycat re-sending #0 gets thrown straight in the trash.</dd>
+          </div>
+          <a class="g-doc" href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener">WireGuard Whitepaper §5.4.6 →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Authenticated Roaming</dt>
+            <dd>Walking from home Wi-Fi onto 5G mid-call without dropping SSH: once your VPS verifies your cryptographic signature on the new IP, it smoothly follows you there.</dd>
+          </div>
+          <a class="g-doc" href="https://www.wireguard.com/#built-in-roaming" target="_blank" rel="noopener">WireGuard: Built-in Roaming →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Control Plane vs Data Plane</dt>
+            <dd>The central phonebook (control plane) only hands out locks and addresses; your actual calls and files (data plane) go straight peer-to-peer between your devices.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/blog/how-tailscale-works" target="_blank" rel="noopener">How Tailscale Works →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt><code>NetMap</code></dt>
+            <dd>The live address-book snapshot pushed by the Coordination Server to your device containing every authorized peer's public key, <code>100.64.x.y</code> IP, candidate ports, and ACL filter.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/blog/how-tailscale-works" target="_blank" rel="noopener">Tailscale: NetMap &amp; Coord →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt><code>MachineKey</code>, <code>NodeKey</code> &amp; <code>DiscoKey</code></dt>
+            <dd>Three keys for three jobs: MachineKey is your long-lived passport to the phonebook; NodeKey is your rotatable WireGuard lock; DiscoKey authenticates quick path-finding pings.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/kb/1028/key-expiry" target="_blank" rel="noopener">Tailscale: Key Management →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>CGNAT Range (<code>100.64.0.0/10</code>)</dt>
+            <dd>A reserved neighborhood of 4 million private IPs (RFC 6598) that almost never clashes with your home <code>192.168.x.x</code> Wi-Fi or corporate <code>10.x.x.x</code> office network.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/kb/1015/100.64-addresses" target="_blank" rel="noopener">Tailscale: 100.64.0.0/10 →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>STUN ("What's My IP?" Mirror)</dt>
+            <dd>A tiny public mirror you ping so it tells you the exact public IP and port number your router stamped on your outgoing packet.</dd>
+          </div>
+          <a class="g-doc" href="https://datatracker.ietf.org/doc/html/rfc5389" target="_blank" rel="noopener">IETF RFC 5389 (STUN) →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Easy NAT (EIM) vs Hard NAT (EDM)</dt>
+            <dd>An Easy router reuses the same outside port number for everyone you call; a Hard (strict) router rolls a brand-new random outside port for every new destination.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener">Tailscale: Easy vs Hard NAT →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>UDP Hole Punching &amp; Birthday Paradox</dt>
+            <dd>Both devices knock outward at the same instant so each receptionist writes a sticky note. Against one Hard NAT, spraying 512×512 ports gives a &gt;98% collision hit (like 23 people sharing a birthday).</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener">Tailscale: Hole Punching →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>DERP (Blind Post Office on Port 443)</dt>
+            <dd>A global fallback relay running on normal web port 443. It delivers your already-sealed WireGuard envelopes immediately when direct UDP is blocked - and cannot read a word inside.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/kb/1232/derp-servers" target="_blank" rel="noopener">Tailscale: DERP Relays →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Disco &amp; <code>MagicSock</code></dt>
+            <dd>The smart postal router underneath WireGuard. It starts via DERP at 0ms, sends background Disco scouts to punch a direct shortcut, and flips mid-call without dropping SSH.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/kb/1257/connection-types" target="_blank" rel="noopener">Tailscale: Direct vs Relayed →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Receiver-Enforced ACLs (Door-Side Bouncer)</dt>
+            <dd>Access rules checked right at the receiving server's own door after WireGuard proves who sent the packet - no central firewall bottleneck in the middle.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/kb/1018/acls" target="_blank" rel="noopener">Tailscale: ACLs &amp; Policy →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>MagicDNS (Contacts List)</dt>
+            <dd>A local contacts book on <code>100.100.100.100</code> so you type <code>ssh prod-db</code> instead of memorizing raw <code>100.64.x.y</code> numbers.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/kb/1081/magicdns" target="_blank" rel="noopener">Tailscale: MagicDNS →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Subnet Router &amp; Exit Node</dt>
+            <dd>Just two extra rows in <code>AllowedIPs</code>: a Subnet Router bridges a legacy office LAN (<code>/24</code>), and an Exit Node sends all your public web browsing (<code>0.0.0.0/0</code>) out through home.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/kb/1019/subnets" target="_blank" rel="noopener">Subnets</a> · <a class="g-doc" href="https://tailscale.com/kb/1103/exit-nodes" target="_blank" rel="noopener">Exit Nodes →</a>
+        </div>
+
+        <div class="glossary-card">
+          <div>
+            <dt>Tailnet Lock (Your Own Wax Seal)</dt>
+            <dd>Your trusted devices cryptographically sign (Ed25519) every real teammate's NodeKey so even a compromised Coordination Server can never sneak an attacker into your network.</dd>
+          </div>
+          <a class="g-doc" href="https://tailscale.com/kb/1226/tailnet-lock" target="_blank" rel="noopener">Tailscale: Tailnet Lock →</a>
+        </div>
+      </dl>
     </section>
   </main>
 

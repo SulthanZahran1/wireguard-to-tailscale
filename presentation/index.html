@@ -132,6 +132,11 @@
               </svg>
             </div>
           </div>
+
+          <div class="slide-footnotes">
+            <a href="https://tailscale.com/kb/1151/what-is-tailscale" target="_blank" rel="noopener"><span class="fn-num">[1]</span>Tailscale: Mesh vs Hub-and-Spoke VPN</a>
+            <a href="https://tailscale.com/blog/how-tailscale-works" target="_blank" rel="noopener"><span class="fn-num">[2]</span>How Tailscale Works</a>
+          </div>
         </div>
       </section>
 
@@ -182,6 +187,11 @@
               <span class="diagram-meta">priv + pub = shared secret</span>
             </div>
           </div>
+
+          <div class="slide-footnotes">
+            <a href="https://www.wireguard.com/protocol/" target="_blank" rel="noopener"><span class="fn-num">[1]</span>WireGuard: Curve25519 Keys</a>
+            <a href="https://tailscale.com/blog/how-tailscale-works" target="_blank" rel="noopener"><span class="fn-num">[2]</span>Tailscale: Public vs Private Keys</a>
+          </div>
         </div>
       </section>
 
@@ -219,6 +229,11 @@
               </div>
               <p class="env-note">That nested envelope is all a VPN tunnel really is.</p>
             </div>
+          </div>
+
+          <div class="slide-footnotes">
+            <a href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener"><span class="fn-num">[1]</span>WireGuard Whitepaper: Encapsulation</a>
+            <a href="https://tailscale.com/kb/1015/100.64-addresses" target="_blank" rel="noopener"><span class="fn-num">[2]</span>Tailscale: 100.64.0.0/10 Overlay IPs</a>
           </div>
         </div>
       </section>
@@ -282,6 +297,11 @@
               </svg>
             </div>
           </div>
+
+          <div class="slide-footnotes">
+            <a href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener"><span class="fn-num">[1]</span>Tailscale: How NAT &amp; Firewalls Work</a>
+            <a href="https://datatracker.ietf.org/doc/html/rfc5389" target="_blank" rel="noopener"><span class="fn-num">[2]</span>IETF RFC 5389 (STUN &amp; NAT)</a>
+          </div>
         </div>
       </section>
 
@@ -299,8 +319,11 @@
           </div>
 
           <div class="statement-foot">
-            <span>Choice 1: Cryptokey routing</span>
-            <span>Choice 2: UDP postcards · Choice 3: Roaming</span>
+            <span>Choice 1: Cryptokey routing · Choice 2: UDP postcards · Choice 3: Roaming</span>
+            <div class="slide-foot-links">
+              <a class="subtle-link" href="https://www.wireguard.com/" target="_blank" rel="noopener">[1] wireguard.com</a>
+              <a class="subtle-link" href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener">[2] Whitepaper</a>
+            </div>
           </div>
         </div>
       </section>
@@ -353,6 +376,11 @@
               </svg>
             </div>
           </div>
+
+          <div class="slide-footnotes">
+            <a href="https://www.wireguard.com/#cryptokey-routing" target="_blank" rel="noopener"><span class="fn-num">[1]</span>WireGuard: Cryptokey Routing</a>
+            <a href="https://www.wireguard.com/quickstart/" target="_blank" rel="noopener"><span class="fn-num">[2]</span>WireGuard Quick Start: AllowedIPs</a>
+          </div>
         </div>
       </section>
 
@@ -382,6 +410,12 @@
               </div>
               <span class="diagram-meta">Silent drop · 1-RTT Noise handshake</span>
             </div>
+          </div>
+
+          <div class="slide-footnotes">
+            <a href="https://www.wireguard.com/protocol/" target="_blank" rel="noopener"><span class="fn-num">[1]</span>WireGuard Protocol: UDP &amp; Silence</a>
+            <a href="https://noiseprotocol.org/noise.html" target="_blank" rel="noopener"><span class="fn-num">[2]</span>Noise Protocol Framework (Noise_IK)</a>
+            <a href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener"><span class="fn-num">[3]</span>WireGuard Whitepaper §5</a>
           </div>
         </div>
       </section>
@@ -431,6 +465,11 @@
                 <text id="s10BobSub" x="501" y="129" text-anchor="middle" fill="#5eead4" font-size="10.5">Call never drops</text>
               </svg>
             </div>
+          </div>
+
+          <div class="slide-footnotes">
+            <a href="https://www.wireguard.com/#built-in-roaming" target="_blank" rel="noopener"><span class="fn-num">[1]</span>WireGuard: Built-in Roaming</a>
+            <a href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener"><span class="fn-num">[2]</span>Whitepaper §6.5 (Endpoint Updates)</a>
           </div>
         </div>
       </section>
@@ -488,6 +527,11 @@
               </div>
             </div>
           </div>
+
+          <div class="slide-footnotes">
+            <a href="https://www.wireguard.com/quickstart/" target="_blank" rel="noopener"><span class="fn-num">[1]</span>WireGuard: Manual Peer Configs</a>
+            <a href="https://tailscale.com/blog/how-tailscale-works" target="_blank" rel="noopener"><span class="fn-num">[2]</span>Tailscale: Solving O(N²) Key Distribution</a>
+          </div>
         </div>
       </section>
 
@@ -520,6 +564,11 @@
           </div>
 
           <div class="callout-row">Roaming only worked because the VPS had a public street IP. Two devices behind routers starting from scratch are completely stuck.</div>
+
+          <div class="slide-footnotes">
+            <a href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener"><span class="fn-num">[1]</span>Tailscale: Stateful Firewall &amp; NAT Deadlock</a>
+            <a href="https://tailscale.com/kb/1257/connection-types" target="_blank" rel="noopener"><span class="fn-num">[2]</span>Tailscale: Direct vs Relayed Paths</a>
+          </div>
         </div>
       </section>
 
@@ -573,6 +622,12 @@
                 <text x="300" y="174" text-anchor="middle" fill="#d6157f" font-size="11.5" font-weight="600">Direct Encrypted WireGuard</text>
               </svg>
             </div>
+          </div>
+
+          <div class="slide-footnotes">
+            <a href="https://tailscale.com/blog/how-tailscale-works" target="_blank" rel="noopener"><span class="fn-num">[1]</span>How Tailscale Works: Control vs Data Plane</a>
+            <a href="https://tailscale.com/kb/1028/key-expiry" target="_blank" rel="noopener"><span class="fn-num">[2]</span>Tailscale: Machine &amp; Node Key Rotation</a>
+            <a href="https://tailscale.com/kb/1015/100.64-addresses" target="_blank" rel="noopener"><span class="fn-num">[3]</span>Tailscale: 100.64.0.0/10 IPAM (RFC 6598)</a>
           </div>
         </div>
       </section>
@@ -632,6 +687,11 @@
               </div>
             </div>
           </div>
+
+          <div class="slide-footnotes">
+            <a href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener"><span class="fn-num">[1]</span>Tailscale: STUN &amp; UDP Hole Punching</a>
+            <a href="https://datatracker.ietf.org/doc/html/rfc5389" target="_blank" rel="noopener"><span class="fn-num">[2]</span>IETF RFC 5389: STUN</a>
+          </div>
         </div>
       </section>
 
@@ -665,6 +725,11 @@
 
           <div class="slide-foot-links">
             <a class="subtle-link" href="./deep-dive.html#nat-traversal">Deep dive: Try the 192-cell Birthday Paradox port grid →</a>
+          </div>
+
+          <div class="slide-footnotes">
+            <a href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener"><span class="fn-num">[1]</span>Tailscale: Beating Hard NAT with the Birthday Paradox</a>
+            <a href="https://tailscale.com/kb/1257/connection-types" target="_blank" rel="noopener"><span class="fn-num">[2]</span>Tailscale: Connection Types</a>
           </div>
         </div>
       </section>
@@ -720,6 +785,12 @@
               </div>
             </div>
           </div>
+
+          <div class="slide-footnotes">
+            <a href="https://tailscale.com/kb/1232/derp-servers" target="_blank" rel="noopener"><span class="fn-num">[1]</span>Tailscale Docs: DERP Relay Servers</a>
+            <a href="https://tailscale.com/blog/how-nat-traversal-works" target="_blank" rel="noopener"><span class="fn-num">[2]</span>Tailscale: Disco &amp; Direct Upgrade</a>
+            <a href="https://tailscale.com/kb/1257/connection-types" target="_blank" rel="noopener"><span class="fn-num">[3]</span>Direct vs Relayed Connections</a>
+          </div>
         </div>
       </section>
 
@@ -771,6 +842,12 @@
 
           <div class="slide-foot-links">
             <a class="subtle-link" href="./deep-dive.html#tailnet-features">Deep dive: Try ACLs &amp; simulated Phonebook hack →</a>
+          </div>
+
+          <div class="slide-footnotes">
+            <a href="https://tailscale.com/kb/1018/acls" target="_blank" rel="noopener"><span class="fn-num">[1]</span>Tailscale ACLs &amp; Policy</a>
+            <a href="https://tailscale.com/kb/1081/magicdns" target="_blank" rel="noopener"><span class="fn-num">[2]</span>MagicDNS &amp; Subnet/Exit Docs</a>
+            <a href="https://tailscale.com/kb/1226/tailnet-lock" target="_blank" rel="noopener"><span class="fn-num">[3]</span>Tailnet Lock</a>
           </div>
         </div>
       </section>
