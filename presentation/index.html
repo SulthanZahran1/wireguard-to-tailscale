@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>From WireGuard to Tailscale — Visual Explainer Deck</title>
+  <title>From WireGuard to Tailscale - Visual Explainer Deck</title>
   <meta name="description" content="Laymen-friendly animated visual presentation explaining how WireGuard evolves into Tailscale, paired with interactive deep-dive labs." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,9 +36,9 @@
           <div class="slide-copy">
             <h1 class="hero-title">From WireGuard to Tailscale</h1>
             <ul class="point-list">
-              <li><strong>Old VPN</strong> — every packet detours through one server</li>
-              <li><strong>WireGuard</strong> — fast, direct encrypted tunnels</li>
-              <li><strong>Tailscale</strong> — makes WireGuard effortless at any scale</li>
+              <li><strong>Old VPN</strong> - every packet detours through one server</li>
+              <li><strong>WireGuard</strong> - fast, direct encrypted tunnels</li>
+              <li><strong>Tailscale</strong> - makes WireGuard effortless at any scale</li>
             </ul>
             <div class="btn-row">
               <button class="btn btn-primary" type="button" data-goto="1">Start story</button>
@@ -124,9 +124,9 @@
           <div class="slide-copy">
             <h2 class="slide-title">Envelopes &amp; Your Home Router</h2>
             <ul class="point-list">
-              <li><strong>Address blocks</strong> — routers match the most specific address</li>
-              <li><strong>Sealed envelope</strong> — private packet rides inside public UDP</li>
-              <li><strong>Router receptionist</strong> — remembers outbound calls, blocks strangers</li>
+              <li><strong>Address blocks</strong> - routers match the most specific address</li>
+              <li><strong>Sealed envelope</strong> - private packet rides inside public UDP</li>
+              <li><strong>Router receptionist</strong> - remembers outbound calls, blocks strangers</li>
             </ul>
             <div class="btn-row">
               <a class="btn btn-ghost" href="./deep-dive.html#primitives">Try CIDR &amp; NAT Lab →</a>
@@ -195,9 +195,9 @@
           <div class="slide-copy">
             <h2 class="slide-title">One Key, One Address</h2>
             <ul class="point-list">
-              <li><strong>Sending</strong> — destination IP picks the encryption key</li>
-              <li><strong>Receiving</strong> — sender's key must match the IP's owner</li>
-              <li><strong>Impersonation blocked</strong> — even a trusted peer can't fake another</li>
+              <li><strong>Sending</strong> - destination IP picks the encryption key</li>
+              <li><strong>Receiving</strong> - sender's key must match the IP's owner</li>
+              <li><strong>Impersonation blocked</strong> - even a trusted peer can't fake another</li>
             </ul>
             <div class="btn-row">
               <a class="btn btn-ghost" href="./deep-dive.html#cryptokey">Try Cryptokey Lab &amp; Code →</a>
@@ -242,7 +242,7 @@
               </svg>
             </div>
 
-            <div class="story-caption is-ok">Even if Mallory owns an entire subnet, WireGuard checks the most-specific owner — Alice's exact address always belongs to Alice's key alone.</div>
+            <div class="story-caption is-ok">Even if Mallory owns an entire subnet, WireGuard checks the most-specific owner - Alice's exact address always belongs to Alice's key alone.</div>
           </div>
         </div>
       </section>
@@ -253,9 +253,9 @@
           <div class="slide-copy">
             <h2 class="slide-title">Walk From Wi-Fi to 5G Mid-Call</h2>
             <ul class="point-list">
-              <li><strong>Built on UDP</strong> — no sluggish retry storms on bad Wi-Fi</li>
-              <li><strong>Completely silent</strong> — port scanners see nothing at all</li>
-              <li><strong>Seamless roaming</strong> — switch networks without reconnecting</li>
+              <li><strong>Built on UDP</strong> - no sluggish retry storms on bad Wi-Fi</li>
+              <li><strong>Completely silent</strong> - port scanners see nothing at all</li>
+              <li><strong>Seamless roaming</strong> - switch networks without reconnecting</li>
             </ul>
             <div class="btn-row">
               <a class="btn" href="./deep-dive.html#noise">Try Handshake &amp; Replay Lab →</a>
@@ -306,22 +306,22 @@
             <div class="beat-bar" data-beats="s4">
               <button class="beat-pill is-active" type="button" data-beat="0"><strong>On Home Wi-Fi</strong>Encrypted stream flows live</button>
               <button class="beat-pill" type="button" data-beat="1"><strong>Walk Outside (5G)</strong>Server follows new IP instantly</button>
-              <button class="beat-pill" type="button" data-beat="2"><strong>Scanner Probes</strong>Zero reply — completely invisible</button>
+              <button class="beat-pill" type="button" data-beat="2"><strong>Scanner Probes</strong>Zero reply - completely invisible</button>
             </div>
           </div>
         </div>
       </section>
 
       <!-- SLIDE 5: THE WIREGUARD WALL -->
-      <section class="slide" data-theme="dark" data-section="The Turning Point" data-title="Why Raw WireGuard Stops Scaling" data-sub="Great encrypted pipe — painful manual setup past a handful of devices">
+      <section class="slide" data-theme="dark" data-section="The Turning Point" data-title="Why Raw WireGuard Stops Scaling" data-sub="Great encrypted pipe - painful manual setup past a handful of devices">
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Why Raw WireGuard Stops Scaling</h2>
             <ul class="point-list">
-              <li><strong>Config explosion</strong> — every device must know every other device</li>
-              <li><strong>Lost laptop panic</strong> — revoke it by hand on every machine</li>
-              <li><strong>Two routers stall</strong> — neither home Wi-Fi nor 5G lets the other in</li>
-              <li><strong>No team rules</strong> — raw keys only, zero user permissions</li>
+              <li><strong>Config explosion</strong> - every device must know every other device</li>
+              <li><strong>Lost laptop panic</strong> - revoke it by hand on every machine</li>
+              <li><strong>Two routers stall</strong> - neither home Wi-Fi nor 5G lets the other in</li>
+              <li><strong>No team rules</strong> - raw keys only, zero user permissions</li>
             </ul>
             <div class="btn-row">
               <a class="btn" href="./deep-dive.html#wall">Inspect raw wg0.conf wall →</a>
@@ -353,9 +353,9 @@
           <div class="slide-copy">
             <h2 class="slide-title">Central Phonebook, Direct Calls</h2>
             <ul class="point-list">
-              <li><strong>Phonebook (Control)</strong> — hands out addresses and public keys</li>
-              <li><strong>Phone call (Data)</strong> — encrypted directly device-to-device</li>
-              <li><strong>Zero eavesdropping</strong> — private keys never leave your hardware</li>
+              <li><strong>Phonebook (Control)</strong> - hands out addresses and public keys</li>
+              <li><strong>Phone call (Data)</strong> - encrypted directly device-to-device</li>
+              <li><strong>Zero eavesdropping</strong> - private keys never leave your hardware</li>
             </ul>
             <div class="btn-row">
               <a class="btn btn-ghost" href="./deep-dive.html#control-plane">Try NetMap Control Lab →</a>
@@ -414,9 +414,9 @@
           <div class="slide-copy">
             <h2 class="slide-title">Punching Through Two Firewalls</h2>
             <ul class="point-list">
-              <li><strong>Ask a mirror (STUN)</strong> — each laptop learns its public port</li>
-              <li><strong>Fire at the same instant</strong> — both routers open their own door</li>
-              <li><strong>Strict firewall?</strong> — Birthday Paradox spraying hits <strong>&gt;98%</strong></li>
+              <li><strong>Ask a mirror (STUN)</strong> - each laptop learns its public port</li>
+              <li><strong>Fire at the same instant</strong> - both routers open their own door</li>
+              <li><strong>Strict firewall?</strong> - Birthday Paradox spraying hits <strong>&gt;98%</strong></li>
             </ul>
             <div class="btn-row">
               <a class="btn btn-ghost" href="./deep-dive.html#nat-traversal">Try Birthday Paradox Port Grid →</a>
@@ -481,9 +481,9 @@
           <div class="slide-copy">
             <h2 class="slide-title">Zero Wait: Relay First, Upgrade Live</h2>
             <ul class="point-list">
-              <li><strong>Instant start</strong> — encrypted relay on port 443 works everywhere</li>
-              <li><strong>Background scouts</strong> — Disco probes hunt for a direct shortcut</li>
-              <li><strong>Seamless swap</strong> — flips to direct UDP without dropping calls</li>
+              <li><strong>Instant start</strong> - encrypted relay on port 443 works everywhere</li>
+              <li><strong>Background scouts</strong> - Disco probes hunt for a direct shortcut</li>
+              <li><strong>Seamless swap</strong> - flips to direct UDP without dropping calls</li>
             </ul>
             <div class="btn-row">
               <a class="btn" href="./deep-dive.html#derp-magicsock">Try MagicSock Frame Trace →</a>
@@ -492,7 +492,7 @@
 
           <div class="visual-stage">
             <div class="visual-head">
-              <div class="visual-label" id="s8Label">0ms — Instant Encrypted Relay</div>
+              <div class="visual-label" id="s8Label">0ms - Instant Encrypted Relay</div>
             </div>
 
             <div class="visual-canvas">
@@ -511,7 +511,7 @@
 
                 <rect x="218" y="22" width="164" height="48" rx="7" fill="#26262c" stroke="#d97706" stroke-width="1.5" />
                 <text x="300" y="44" text-anchor="middle" fill="#fafafa" font-size="12.5" font-weight="600">DERP Relay (443)</text>
-                <text x="300" y="60" text-anchor="middle" fill="#a1a1aa" font-size="10">Encrypted — blind relay</text>
+                <text x="300" y="60" text-anchor="middle" fill="#a1a1aa" font-size="10">Encrypted - blind relay</text>
 
                 <rect x="28" y="140" width="118" height="54" rx="7" fill="#26262c" stroke="#fafafa" stroke-width="1.5" />
                 <text x="87" y="164" text-anchor="middle" fill="#fafafa" font-size="13" font-weight="600">Alice</text>
@@ -538,10 +538,10 @@
           <div class="slide-copy">
             <h2 class="slide-title">Zero Trust Without a Bottleneck</h2>
             <ul class="point-list">
-              <li><strong>Door-side locks</strong> — each server checks permissions itself</li>
-              <li><strong>Human names</strong> — type <code>prod-db</code> instead of numbers</li>
-              <li><strong>Office bridges</strong> — reach legacy gear or browse via home</li>
-              <li><strong>Tamper-proof keys</strong> — even a hacked server can't add a spy</li>
+              <li><strong>Door-side locks</strong> - each server checks permissions itself</li>
+              <li><strong>Human names</strong> - type <code>prod-db</code> instead of numbers</li>
+              <li><strong>Office bridges</strong> - reach legacy gear or browse via home</li>
+              <li><strong>Tamper-proof keys</strong> - even a hacked server can't add a spy</li>
             </ul>
             <div class="btn-row">
               <a class="btn btn-ghost" href="./deep-dive.html#tailnet-features">Try ACL &amp; Tailnet Lock Lab →</a>
@@ -555,19 +555,19 @@
 
             <div class="story-stack" id="s9Stack">
               <button class="story-row is-active" type="button" data-s9="0">
-                <span><strong>Door-Side ACLs</strong> — database blocks SSH locally</span>
+                <span><strong>Door-Side ACLs</strong> - database blocks SSH locally</span>
                 <span class="story-tag">No firewall hairpin</span>
               </button>
               <button class="story-row" type="button" data-s9="1">
-                <span><strong>MagicDNS</strong> — <code>prod-db</code> resolves on your laptop</span>
+                <span><strong>MagicDNS</strong> - <code>prod-db</code> resolves on your laptop</span>
                 <span class="story-tag">Zero IP memorization</span>
               </button>
               <button class="story-row" type="button" data-s9="2">
-                <span><strong>Subnets &amp; Exit Nodes</strong> — reach printers or surf via home</span>
+                <span><strong>Subnets &amp; Exit Nodes</strong> - reach printers or surf via home</span>
                 <span class="story-tag">Same routing table</span>
               </button>
               <button class="story-row" type="button" data-s9="3">
-                <span><strong>Tailnet Lock</strong> — you cryptographically sign every device</span>
+                <span><strong>Tailnet Lock</strong> - you cryptographically sign every device</span>
                 <span class="story-tag">Zero-trust control plane</span>
               </button>
             </div>
@@ -584,23 +584,23 @@
             <h2 class="slide-title">The Whole Story in Five Layers</h2>
             <div class="story-stack" id="s10Stack">
               <button class="story-row is-active" type="button" data-s10="tailnet">
-                <span><strong>5. Policy &amp; Trust</strong> — ACLs, Names, Bridges, Lock</span>
+                <span><strong>5. Policy &amp; Trust</strong> - ACLs, Names, Bridges, Lock</span>
                 <span class="story-tag">Deep dive →</span>
               </button>
               <button class="story-row" type="button" data-s10="control">
-                <span><strong>4. Central Phonebook</strong> — Keys, IPs, Instant Sync</span>
+                <span><strong>4. Central Phonebook</strong> - Keys, IPs, Instant Sync</span>
                 <span class="story-tag">Deep dive →</span>
               </button>
               <button class="story-row" type="button" data-s10="magicsock">
-                <span><strong>3. Relay &amp; Upgrade</strong> — DERP 443 → Direct UDP</span>
+                <span><strong>3. Relay &amp; Upgrade</strong> - DERP 443 → Direct UDP</span>
                 <span class="story-tag">Deep dive →</span>
               </button>
               <button class="story-row" type="button" data-s10="nat">
-                <span><strong>2. Firewall Punching</strong> — STUN &amp; Birthday Paradox</span>
+                <span><strong>2. Firewall Punching</strong> - STUN &amp; Birthday Paradox</span>
                 <span class="story-tag">Deep dive →</span>
               </button>
               <button class="story-row" type="button" data-s10="wg">
-                <span><strong>1. WireGuard Engine</strong> — Fast, Silent Encrypted Tunnel</span>
+                <span><strong>1. WireGuard Engine</strong> - Fast, Silent Encrypted Tunnel</span>
                 <span class="story-tag">Deep dive →</span>
               </button>
             </div>
@@ -610,7 +610,7 @@
             <div class="visual-head">
               <div class="visual-label" id="s10Title">Policy &amp; Trust</div>
             </div>
-            <div class="story-caption is-accent" id="s10Takeaway">Turns raw encrypted tunnels into a safe team network — with human names, door-side locks, and tamper-proof device signing.</div>
+            <div class="story-caption is-accent" id="s10Takeaway">Turns raw encrypted tunnels into a safe team network - with human names, door-side locks, and tamper-proof device signing.</div>
             <div class="story-caption is-warn" id="s10Without">Without this layer: every connected device can reach every port, and you memorize raw IPs.</div>
             <div class="btn-row">
               <a class="btn btn-primary" id="s10Link" href="./deep-dive.html#tailnet-features">Explore Interactive Lab →</a>

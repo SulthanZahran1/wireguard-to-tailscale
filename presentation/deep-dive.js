@@ -222,12 +222,12 @@ Endpoint = 203.0.113.10:51820   # reachable public VPS
 [Peer] # phone
 PublicKey = gm+kgQUj...
 AllowedIPs = 10.0.0.3/32
-# Endpoint = ??? (behind 5G CGNAT — cannot initiate!)
+# Endpoint = ??? (behind 5G CGNAT - cannot initiate!)
 
 [Peer] # home-nas
 PublicKey = 9zBREsFJ...
 AllowedIPs = 10.0.0.4/32
-# Endpoint = ??? (behind NAT — stalemate!)`,
+# Endpoint = ??? (behind NAT - stalemate!)`,
     vps: `[Interface]
 # Node: vps-hub (static public IP)
 Address = 10.0.0.1/32
@@ -303,7 +303,7 @@ AllowedIPs = 10.0.0.4/32
     cp.rev++;
     renderCp(`Revoked ${r.name} (${r.ip}). Removed from every remaining peer on NetMap rev ${cp.rev}.`, "is-warn");
   });
-  renderCp("O(1) control updates — private keys never leave the device.");
+  renderCp("O(1) control updates - private keys never leave the device.");
 
   // --- Chapter 6: NAT Port Grid ---
   const grid = document.getElementById("ddPortGrid");
@@ -342,7 +342,7 @@ AllowedIPs = 10.0.0.4/32
     const st = document.getElementById("ddNatStatus");
     if (a === "EDM" && b === "EDM") {
       st.className = "status is-warn";
-      st.textContent = "Hard ↔ Hard has no fixed target port — MagicSock uses DERP.";
+      st.textContent = "Hard ↔ Hard has no fixed target port - MagicSock uses DERP.";
       return;
     }
     const easy = new Set();
@@ -364,7 +364,7 @@ AllowedIPs = 10.0.0.4/32
       st.textContent = `BIRTHDAY HIT on port ${10000 + Math.floor(Math.random() * 50000)} after ~${tries * 12} Hard probes against 512 Easy pinholes!`;
     } else {
       st.className = "status is-warn";
-      st.textContent = "Rare ~1.7% miss — click again to run another spray batch!";
+      st.textContent = "Rare ~1.7% miss - click again to run another spray batch!";
     }
   });
 

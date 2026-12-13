@@ -23,7 +23,7 @@
         "WireGuard creates fast direct encrypted tunnels, and Tailscale makes WireGuard work automatically across phones, laptops, and offices.",
         "Toggle Traditional VPN vs Direct Mesh live while introducing the talk."
       ],
-      qa: "If someone asks 'Wait, isn't Tailscale still centralized?' — preview Slide 6: central phonebook, direct calls."
+      qa: "If someone asks 'Wait, isn't Tailscale still centralized?' - preview Slide 6: central phonebook, direct calls."
     },
     {
       points: [
@@ -34,7 +34,7 @@
     },
     {
       points: [
-        "WireGuard ties every IP address to a single cryptographic key — one table handles both routing and security.",
+        "WireGuard ties every IP address to a single cryptographic key - one table handles both routing and security.",
         "Point to the red bouncing dot: even if Mallory is a valid device on the network, she cannot pretend to be Alice because Alice's specific IP belongs only to Alice's key."
       ],
       qa: "Engineers can try the full outbound/inbound table and Go rule in Chapter 2 of the deep-dive blog."
@@ -49,7 +49,7 @@
     {
       points: [
         "Let the animated mesh grow from 4 → 12 → 24 → 40 devices so the room visually feels the quadratic config tangle.",
-        "WireGuard isn't broken — it deliberately leaves key distribution, NAT traversal, and permissions to a higher layer."
+        "WireGuard isn't broken - it deliberately leaves key distribution, NAT traversal, and permissions to a higher layer."
       ],
       qa: "Chapter 4 of the blog shows an actual generated wg0.conf with missing NAT endpoints."
     },
@@ -72,7 +72,7 @@
         "Highlight the UX breakthrough: Tailscale never makes you wait for hole punching before packet #1 moves.",
         "Packet #1 rides immediately over an encrypted DERP relay on port 443 (works even on strict hotel Wi-Fi), then silently upgrades to direct UDP ~200ms later."
       ],
-      qa: "Can DERP read traffic? Never — it only sees the destination public key header, never the encrypted payload."
+      qa: "Can DERP read traffic? Never - it only sees the destination public key header, never the encrypted payload."
     },
     {
       points: [
@@ -294,21 +294,21 @@
       sparks.style.display = "none";
       beam.style.display = "none";
       dot.style.display = "none";
-      title.textContent = "Step 1 — Both Firewalls Block Strangers";
+      title.textContent = "Step 1 - Both Firewalls Block Strangers";
     } else if (idx === 1) {
       wallA.setAttribute("fill", "#d6157f");
       wallB.setAttribute("fill", "#d6157f");
       sparks.style.display = "";
       beam.style.display = "none";
       dot.style.display = "none";
-      title.textContent = "Step 2 — Both Fire Out at the Same Instant";
+      title.textContent = "Step 2 - Both Fire Out at the Same Instant";
     } else {
       wallA.setAttribute("fill", "#0f9d68");
       wallB.setAttribute("fill", "#0f9d68");
       sparks.style.display = "none";
       beam.style.display = "";
       dot.style.display = "";
-      title.textContent = "Step 3 — Direct Encrypted Tunnel Open!";
+      title.textContent = "Step 3 - Direct Encrypted Tunnel Open!";
     }
   }
 
@@ -328,14 +328,14 @@
       direct.setAttribute("stroke", "#3f3f46");
       direct.classList.remove("wire-flow");
       directDot.style.display = "none";
-      lbl.textContent = "0ms — Instant Encrypted Relay (Port 443)";
+      lbl.textContent = "0ms - Instant Encrypted Relay (Port 443)";
     } else if (idx === 1) {
       arc.setAttribute("stroke", "#d97706");
       derpDot.style.display = "";
       direct.setAttribute("stroke", "#d6157f");
       direct.classList.add("wire-flow");
       directDot.style.display = "none";
-      lbl.textContent = "~200ms — Disco Scouts Probing Direct Shortcut";
+      lbl.textContent = "~200ms - Disco Scouts Probing Direct Shortcut";
     } else {
       arc.setAttribute("stroke", "#3f3f46");
       arc.classList.remove("wire-flow");
@@ -344,16 +344,16 @@
       direct.setAttribute("stroke-width", "4");
       direct.classList.add("wire-flow");
       directDot.style.display = "";
-      lbl.textContent = "Upgraded — Direct Encrypted UDP (Zero Drop!)";
+      lbl.textContent = "Upgraded - Direct Encrypted UDP (Zero Drop!)";
     }
   }
 
   // Slide 9 feature story
   const s9Captions = [
     { cls: "is-ok", text: "Because WireGuard already proved who sent the packet, the destination enforces port rules locally with zero extra hops." },
-    { cls: "is-ok", text: "Type ssh prod-db instead of memorizing numbers — every device resolves friendly names locally." },
+    { cls: "is-ok", text: "Type ssh prod-db instead of memorizing numbers - every device resolves friendly names locally." },
     { cls: "is-ok", text: "Reach office printers or browse through your home internet using the exact same routing rule." },
-    { cls: "is-accent", text: "With Tailnet Lock, you sign every trusted device yourself — even a hacked server cannot sneak a spy in." }
+    { cls: "is-accent", text: "With Tailnet Lock, you sign every trusted device yourself - even a hacked server cannot sneak a spy in." }
   ];
   function applyS9(idx) {
     beats.s9 = idx;
@@ -368,13 +368,13 @@
   const s10Specs = {
     tailnet: {
       title: "5. Policy & Trust",
-      takeaway: "Turns raw encrypted tunnels into a safe team network — with human names, door-side locks, and tamper-proof device signing.",
+      takeaway: "Turns raw encrypted tunnels into a safe team network - with human names, door-side locks, and tamper-proof device signing.",
       without: "Without this layer: every connected device can reach every port, and you memorize raw IPs.",
       href: "./deep-dive.html#tailnet-features"
     },
     control: {
       title: "4. Central Phonebook",
-      takeaway: "Hands out public keys and addresses automatically across every device — private keys never leave your hardware.",
+      takeaway: "Hands out public keys and addresses automatically across every device - private keys never leave your hardware.",
       without: "Without this layer: you edit N × (N − 1) WireGuard config files by hand.",
       href: "./deep-dive.html#control-plane"
     },

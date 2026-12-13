@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WireGuard to Tailscale — Complete Interactive Guide</title>
+  <title>WireGuard to Tailscale - Complete Interactive Guide</title>
   <meta name="description" content="A thorough, beginner-friendly engineering deep dive from networking primitives and WireGuard through Tailscale's control plane, NAT traversal, DERP/MagicSock, and zero-trust tailnet features." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -520,7 +520,7 @@
   <main class="article">
     <h1>WireGuard to Tailscale: The Complete Deep Dive</h1>
     <p class="deck-intro">
-      Built to be read with zero networking background assumed. Start from raw IP addresses, NAT routers, and public keys — see how WireGuard builds a tiny, ultra-fast encrypted tunnel — hit the exact operational walls raw WireGuard leaves behind — and watch Tailscale solve every one of them without turning back into a slow central VPN.
+      Built to be read with zero networking background assumed. Start from raw IP addresses, NAT routers, and public keys - see how WireGuard builds a tiny, ultra-fast encrypted tunnel - hit the exact operational walls raw WireGuard leaves behind - and watch Tailscale solve every one of them without turning back into a slow central VPN.
     </p>
 
     <div class="toc">
@@ -544,7 +544,7 @@
       </div>
 
       <p>
-        Before WireGuard or Tailscale can click, you only need four plain concepts. None of them require memorizing textbooks — each one solves one concrete physical problem on the internet.
+        Before WireGuard or Tailscale can click, you only need four plain concepts. None of them require memorizing textbooks - each one solves one concrete physical problem on the internet.
       </p>
 
       <h3>A. IPv4 &amp; CIDR Prefixes (<code>/32</code>, <code>/24</code>, <code>/16</code>, <code>/0</code>)</h3>
@@ -560,14 +560,14 @@
       </div>
 
       <ul class="prose-list">
-        <li><code>10.20.1.5/32</code> — all 32 bits frozen, 0 free bits → matches <strong>2⁰ = 1</strong> exact machine.</li>
-        <li><code>10.20.1.0/24</code> — first 24 bits (<code>10.20.1</code>) frozen, 8 free bits → matches <strong>2⁸ = 256</strong> addresses.</li>
-        <li><code>10.20.0.0/16</code> — first 16 bits (<code>10.20</code>) frozen, 16 free bits → matches <strong>2¹⁶ = 65,536</strong> addresses.</li>
-        <li><code>0.0.0.0/0</code> — 0 bits frozen, all 32 free → matches <strong>every IPv4 address on earth</strong> (4.29 billion).</li>
+        <li><code>10.20.1.5/32</code> - all 32 bits frozen, 0 free bits → matches <strong>2⁰ = 1</strong> exact machine.</li>
+        <li><code>10.20.1.0/24</code> - first 24 bits (<code>10.20.1</code>) frozen, 8 free bits → matches <strong>2⁸ = 256</strong> addresses.</li>
+        <li><code>10.20.0.0/16</code> - first 16 bits (<code>10.20</code>) frozen, 16 free bits → matches <strong>2¹⁶ = 65,536</strong> addresses.</li>
+        <li><code>0.0.0.0/0</code> - 0 bits frozen, all 32 free → matches <strong>every IPv4 address on earth</strong> (4.29 billion).</li>
       </ul>
 
       <p>
-        When an address like <code>10.20.1.5</code> matches <em>multiple</em> rules at once (it falls inside <code>/0</code>, <code>/16</code>, AND <code>/32</code>), routers always pick the <strong>Longest Prefix Match (LPM)</strong> — the rule with the highest <code>/N</code> number, because it is the most specific.
+        When an address like <code>10.20.1.5</code> matches <em>multiple</em> rules at once (it falls inside <code>/0</code>, <code>/16</code>, AND <code>/32</code>), routers always pick the <strong>Longest Prefix Match (LPM)</strong> - the rule with the highest <code>/N</code> number, because it is the most specific.
       </p>
 
       <pre class="code-spec">func match(ip, prefix, bits) bool {
@@ -594,13 +594,13 @@
 
       <h3>B. Packet Encapsulation (Envelope Inside an Envelope)</h3>
       <p>
-        Private overlay addresses like <code>10.0.0.1</code> and <code>10.0.0.2</code> do not exist on the public internet — your ISP has no clue where <code>10.0.0.2</code> lives. So how does a VPN send a packet from <code>10.0.0.1</code> to <code>10.0.0.2</code> across the real internet?
+        Private overlay addresses like <code>10.0.0.1</code> and <code>10.0.0.2</code> do not exist on the public internet - your ISP has no clue where <code>10.0.0.2</code> lives. So how does a VPN send a packet from <code>10.0.0.1</code> to <code>10.0.0.2</code> across the real internet?
       </p>
       <p>
         WireGuard creates a virtual network card (<code>wg0</code>) on your OS. When your app sends a packet to <code>10.0.0.2</code>, WireGuard <strong>encrypts that entire inner packet</strong> (headers + data) and stuffs it inside the payload of a normal outer <strong>UDP</strong> packet addressed to the peer's real public internet IP (say <code>203.0.113.5:51820</code>). Your ISP reads only the outer envelope to deliver it across the world; the inner addresses and data stay completely unreadable.
       </p>
 
-      <h3>C. NAT (Network Address Translation) — The Receptionist's Sticky Notes</h3>
+      <h3>C. NAT (Network Address Translation) - The Receptionist's Sticky Notes</h3>
       <p>
         Your ISP only gives your whole home <strong>one</strong> public IPv4 address (say <code>198.51.100.42</code>), even though you have a laptop (<code>192.168.1.10</code>), a phone (<code>192.168.1.11</code>), and a TV on Wi-Fi.
       </p>
@@ -611,7 +611,7 @@
         <li>Your laptop sends a packet out from <code>192.168.1.10:51820</code> to a cloud VPS at <code>203.0.113.5:51820</code>.</li>
         <li>Your Wi-Fi router rewrites the sender to <code>198.51.100.42:49152</code> and jots down a temporary sticky note: <em>"external port 49152 talking to 203.0.113.5:51820 belongs to laptop 192.168.1.10:51820."</em></li>
         <li>When the VPS replies to <code>198.51.100.42:49152</code>, the router checks its sticky note and forwards it back to your laptop.</li>
-        <li>If an unsolicited stranger sends a packet to <code>198.51.100.42:49152</code>, there is no matching sticky note — so the router immediately <strong>drops</strong> it.</li>
+        <li>If an unsolicited stranger sends a packet to <code>198.51.100.42:49152</code>, there is no matching sticky note - so the router immediately <strong>drops</strong> it.</li>
       </ol>
 
       <pre class="code-spec">func natReceive(remote, extPort) {
@@ -620,12 +620,12 @@
 }</pre>
 
       <div class="callout">
-        <strong>The NAT-to-NAT Deadlock:</strong> If your laptop is behind your home NAT and your friend's laptop is behind a coffee shop's NAT, neither knows the other's public port — and even if you phoned each other to exchange ports, whoever sends the first packet gets dropped because the other router has no sticky note expecting them yet! We will break this deadlock in Chapter 6.
+        <strong>The NAT-to-NAT Deadlock:</strong> If your laptop is behind your home NAT and your friend's laptop is behind a coffee shop's NAT, neither knows the other's public port - and even if you phoned each other to exchange ports, whoever sends the first packet gets dropped because the other router has no sticky note expecting them yet! We will break this deadlock in Chapter 6.
       </div>
 
       <h3>D. Public-Key Diffie-Hellman (Why Snoopers Are Stuck)</h3>
       <p>
-        WireGuard uses Curve25519 Diffie-Hellman (X25519). Alice has a pair <code>(privA, pubA)</code> and Bob has <code>(privB, pubB)</code>. By combining <code>privA + pubB</code>, Alice computes a shared secret <code>S</code>; by combining <code>privB + pubA</code>, Bob computes the <strong>exact same</strong> <code>S</code> without ever sending <code>S</code> over the wire. A Wi-Fi snooper only sees <code>pubA</code> and <code>pubB</code> — never a private key — so they can neither derive <code>S</code> nor forge a valid packet as Alice.
+        WireGuard uses Curve25519 Diffie-Hellman (X25519). Alice has a pair <code>(privA, pubA)</code> and Bob has <code>(privB, pubB)</code>. By combining <code>privA + pubB</code>, Alice computes a shared secret <code>S</code>; by combining <code>privB + pubA</code>, Bob computes the <strong>exact same</strong> <code>S</code> without ever sending <code>S</code> over the wire. A Wi-Fi snooper only sees <code>pubA</code> and <code>pubB</code> - never a private key - so they can neither derive <code>S</code> nor forge a valid packet as Alice.
       </p>
     </section>
 
@@ -644,17 +644,17 @@
 
       <div class="step-cards">
         <div class="step-card">
-          <strong>Direction 1 — Outbound (Where should this packet go?)</strong>
+          <strong>Direction 1 - Outbound (Where should this packet go?)</strong>
           <span>Your OS hands WireGuard an inner packet addressed to <code>Dst</code>. WireGuard runs Longest Prefix Match on <code>Dst</code> to pick the owning peer, encrypts the packet with that peer's public key, and sends it to that peer's outer UDP endpoint.</span>
         </div>
         <div class="step-card">
-          <strong>Direction 2 — Inbound (Was this peer allowed to claim that source IP?)</strong>
+          <strong>Direction 2 - Inbound (Was this peer allowed to claim that source IP?)</strong>
           <span>An encrypted UDP packet arrives and decrypts cleanly using Peer X's key. Before delivering the inner packet to your OS, WireGuard runs Longest Prefix Match on the inner <code>Src</code> IP. If LPM points to any peer other than Peer X, WireGuard silently drops it.</span>
         </div>
       </div>
 
       <p>
-        Look closely at why that matters for security. Suppose Peer <strong>Alice</strong> owns <code>10.0.0.2/32</code> and Peer <strong>Mallory</strong> (say, a compromised office gateway) owns <code>10.0.0.0/24</code>. Notice that <code>10.0.0.2</code> technically falls inside Mallory's <code>/24</code>! If Mallory encrypts a packet using Mallory's own valid key and stamps <code>Src = 10.0.0.2</code> inside, decryption succeeds — yet WireGuard <strong>still drops it</strong>, because Longest Prefix Match says <code>10.0.0.2/32</code> belongs to Alice, not Mallory.
+        Look closely at why that matters for security. Suppose Peer <strong>Alice</strong> owns <code>10.0.0.2/32</code> and Peer <strong>Mallory</strong> (say, a compromised office gateway) owns <code>10.0.0.0/24</code>. Notice that <code>10.0.0.2</code> technically falls inside Mallory's <code>/24</code>! If Mallory encrypts a packet using Mallory's own valid key and stamps <code>Src = 10.0.0.2</code> inside, decryption succeeds - yet WireGuard <strong>still drops it</strong>, because Longest Prefix Match says <code>10.0.0.2/32</code> belongs to Alice, not Mallory.
       </p>
 
       <pre class="code-spec" id="ddCkCode">func onInbound(authKey, pkt) {
@@ -665,7 +665,7 @@
 
       <div class="figure" data-ui>
         <div class="fig-head">
-          <div class="fig-title">Lab 01 — Outbound &amp; Inbound Cryptokey Router</div>
+          <div class="fig-title">Lab 01 - Outbound &amp; Inbound Cryptokey Router</div>
           <div class="seg-group">
             <button class="seg-btn is-active" type="button" data-dd-ck="inbound">Inbound Verify</button>
             <button class="seg-btn" type="button" data-dd-ck="outbound">Outbound Route</button>
@@ -704,7 +704,7 @@
       </div>
 
       <div class="callout-qa">
-        <strong>Classic WireGuard Gotcha (Prefix Stealing):</strong> What happens if you accidentally configure two peers on the same interface with the <em>exact same</em> prefix (e.g. both Peer 1 and Peer 2 have <code>AllowedIPs = 10.0.0.5/32</code>)? WireGuard doesn't load-balance — the second peer silently <strong>steals</strong> the prefix from the first peer, and Peer 1 stops working completely (tested in <code>TestDuplicateExactPrefixStealsRoute</code>).
+        <strong>Classic WireGuard Gotcha (Prefix Stealing):</strong> What happens if you accidentally configure two peers on the same interface with the <em>exact same</em> prefix (e.g. both Peer 1 and Peer 2 have <code>AllowedIPs = 10.0.0.5/32</code>)? WireGuard doesn't load-balance - the second peer silently <strong>steals</strong> the prefix from the first peer, and Peer 1 stops working completely (tested in <code>TestDuplicateExactPrefixStealsRoute</code>).
       </div>
     </section>
 
@@ -732,11 +732,11 @@
 
       <div class="step-cards">
         <div class="step-card">
-          <strong>Message 1 — HandshakeInit (Alice → Bob)</strong>
+          <strong>Message 1 - HandshakeInit (Alice → Bob)</strong>
           <span>Carries Alice's fresh ephemeral public key, her <em>encrypted</em> static public key (so passive observers can't even tell who is connecting), and an encrypted strictly-increasing timestamp (TAI64N) so nobody can replay an old handshake later.</span>
         </div>
         <div class="step-card">
-          <strong>Message 2 — HandshakeResp (Bob → Alice)</strong>
+          <strong>Message 2 - HandshakeResp (Bob → Alice)</strong>
           <span>Bob verifies Alice's static key and timestamp, mixes his own fresh ephemeral key, and replies with an empty authenticated AEAD tag. In just <strong>1 round trip</strong>, both sides hold fresh symmetric transport keys (rotated automatically every ~2 minutes for forward secrecy).</span>
         </div>
       </div>
@@ -747,7 +747,7 @@
 
       <h3>C. The Sliding Replay Window (Out-of-Order UDP vs Replays)</h3>
       <p>
-        Every encrypted WireGuard transport packet carries a strictly incrementing 64-bit <code>counter</code> (<code>0, 1, 2, …</code>) that also serves as the encryption nonce. Because UDP packets take different internet paths and can arrive out of order (<code>#2</code> arriving before <code>#1</code>), WireGuard cannot simply require <code>counter &gt; lastSeen</code> — that would drop healthy delayed packets.
+        Every encrypted WireGuard transport packet carries a strictly incrementing 64-bit <code>counter</code> (<code>0, 1, 2, …</code>) that also serves as the encryption nonce. Because UDP packets take different internet paths and can arrive out of order (<code>#2</code> arriving before <code>#1</code>), WireGuard cannot simply require <code>counter &gt; lastSeen</code> - that would drop healthy delayed packets.
       </p>
       <p>
         Instead, each session maintains a <strong>sliding bitmask window</strong> tracking which counters below the highest seen counter have already arrived. Delayed packets inside the window are accepted once; duplicates and ancient packets are silently dropped. Try sending <code>#0 → #2 → #1</code>, then clicking <code>Replay #0</code>:
@@ -772,7 +772,7 @@
 
       <h3>D. Authenticated Roaming &amp; The 1-Line Reorder Trap</h3>
       <p>
-        Walk out of your house and switch from Wi-Fi (<code>198.51.100.10:51820</code>) to 5G (<code>203.0.113.77:41234</code>). Your WireGuard session keeps running with the exact same keys — the moment Bob receives a valid authenticated packet from your new outer IP, he silently updates <code>peer.Endpoint = fromIP</code> and replies straight to your 5G address. Your SSH session never disconnects.
+        Walk out of your house and switch from Wi-Fi (<code>198.51.100.10:51820</code>) to 5G (<code>203.0.113.77:41234</code>). Your WireGuard session keeps running with the exact same keys - the moment Bob receives a valid authenticated packet from your new outer IP, he silently updates <code>peer.Endpoint = fromIP</code> and replies straight to your 5G address. Your SSH session never disconnects.
       </p>
 
       <pre class="code-spec">func onTransport(fromIP, msg) {
@@ -784,13 +784,13 @@
 }</pre>
 
       <div class="callout">
-        <strong>The 1-line security trap:</strong> If a buggy implementation ran <code>peer.Endpoint = fromIP</code> <em>before</em> verifying <code>aeadOpen</code> and <code>replayWindow.Accept</code>, any random attacker on the internet could forge a single garbage UDP packet (or replay an old captured packet from their own IP) and overwrite Bob's endpoint for Alice — blackholing Alice's traffic! Toggle <strong>Mode: BUGGY</strong> below and click <code>5. Spoof Hijack</code> to see it happen live.
+        <strong>The 1-line security trap:</strong> If a buggy implementation ran <code>peer.Endpoint = fromIP</code> <em>before</em> verifying <code>aeadOpen</code> and <code>replayWindow.Accept</code>, any random attacker on the internet could forge a single garbage UDP packet (or replay an old captured packet from their own IP) and overwrite Bob's endpoint for Alice - blackholing Alice's traffic! Toggle <strong>Mode: BUGGY</strong> below and click <code>5. Spoof Hijack</code> to see it happen live.
       </div>
 
       <div class="figure figure-dark" data-ui>
         <div class="fig-head">
           <div>
-            <div class="fig-title">Lab 02 — Full WireGuard Session Sandbox</div>
+            <div class="fig-title">Lab 02 - Full WireGuard Session Sandbox</div>
             <div class="fig-sub" id="ddEndpoint">Bob's endpoint for Alice: 198.51.100.10:51820</div>
           </div>
           <button class="btn" type="button" id="btnToggleBug">Mode: Safe (verify first)</button>
@@ -831,7 +831,7 @@
 
       <div class="figure figure-dark" data-ui>
         <div class="fig-head">
-          <div class="fig-title">Lab 03 — Inspect a Generated Raw wg0.conf</div>
+          <div class="fig-title">Lab 03 - Inspect a Generated Raw wg0.conf</div>
           <div class="btn-row">
             <button class="btn btn-primary" type="button" data-wg-node="laptop">laptop (behind NAT)</button>
             <button class="btn" type="button" data-wg-node="vps">vps-hub (public IP)</button>
@@ -851,7 +851,7 @@
       </div>
 
       <p>
-        This is where <strong>Tailscale</strong> enters — and where the most common misconception happens. People often say <em>"Tailscale isn't centralized."</em> The accurate architectural answer is much better: <strong>Tailscale centralizes the control plane so the data plane can stay completely decentralized.</strong>
+        This is where <strong>Tailscale</strong> enters - and where the most common misconception happens. People often say <em>"Tailscale isn't centralized."</em> The accurate architectural answer is much better: <strong>Tailscale centralizes the control plane so the data plane can stay completely decentralized.</strong>
       </p>
 
       <table class="data-table">
@@ -859,20 +859,20 @@
         <tbody>
           <tr><td><strong>Topology</strong></td><td>Centralized (Tailscale SaaS or self-hosted Headscale)</td><td>Peer-to-peer mesh directly between your devices</td></tr>
           <tr><td><strong>What travels on it</strong></td><td><code>NetMap</code> updates: public keys, <code>100.64.x.y</code> IPs, candidate endpoints, ACL filters</td><td>Your actual app traffic (SSH, HTTP, Postgres, files)</td></tr>
-          <tr><td><strong>Can Coord read traffic?</strong></td><td>Never — Coord never receives any private key</td><td>End-to-end ChaCha20-Poly1305 encrypted</td></tr>
+          <tr><td><strong>Can Coord read traffic?</strong></td><td>Never - Coord never receives any private key</td><td>End-to-end ChaCha20-Poly1305 encrypted</td></tr>
           <tr><td><strong>If Coord goes offline?</strong></td><td>No new nodes or key changes until it returns</td><td><strong>Existing WireGuard tunnels keep running!</strong></td></tr>
         </tbody>
       </table>
 
       <h3>Why Three Separate Keys Instead of One?</h3>
       <ul class="prose-list">
-        <li><code>MachineKey</code> — Long-lived device identity used exclusively to talk to the Coordination Server (stored on disk, tied to the machine's login).</li>
-        <li><code>NodeKey</code> — The actual WireGuard public/private key pair used to encrypt peer-to-peer data. Separating it from <code>MachineKey</code> lets a device <strong>rotate its WireGuard key</strong> (or expire login) without losing its machine identity or its <code>100.64.x.y</code> IP!</li>
-        <li><code>DiscoKey</code> — Ephemeral key used solely to authenticate peer-to-peer NAT traversal probes (<code>Ping</code> / <code>Pong</code>), keeping path discovery cleanly decoupled from WireGuard handshakes.</li>
+        <li><code>MachineKey</code> - Long-lived device identity used exclusively to talk to the Coordination Server (stored on disk, tied to the machine's login).</li>
+        <li><code>NodeKey</code> - The actual WireGuard public/private key pair used to encrypt peer-to-peer data. Separating it from <code>MachineKey</code> lets a device <strong>rotate its WireGuard key</strong> (or expire login) without losing its machine identity or its <code>100.64.x.y</code> IP!</li>
+        <li><code>DiscoKey</code> - Ephemeral key used solely to authenticate peer-to-peer NAT traversal probes (<code>Ping</code> / <code>Pong</code>), keeping path discovery cleanly decoupled from WireGuard handshakes.</li>
       </ul>
 
       <p>
-        Tailscale also assigns every device a unique IP from <code>100.64.0.0/10</code> (RFC 6598 Carrier-Grade NAT space, over 4 million addresses) — deliberately chosen so it rarely collides with corporate <code>10.0.0.0/8</code> or home <code>192.168.0.0/16</code> LANs.
+        Tailscale also assigns every device a unique IP from <code>100.64.0.0/10</code> (RFC 6598 Carrier-Grade NAT space, over 4 million addresses) - deliberately chosen so it rarely collides with corporate <code>10.0.0.0/8</code> or home <code>192.168.0.0/16</code> LANs.
       </p>
 
       <pre class="code-spec">func pushNetMap(machineKey) NetMap {
@@ -882,7 +882,7 @@
       <div class="figure" data-ui>
         <div class="fig-head">
           <div>
-            <div class="fig-title">Lab 04 — Live Coordination Server &amp; NetMap</div>
+            <div class="fig-title">Lab 04 - Live Coordination Server &amp; NetMap</div>
             <div class="fig-sub" id="ddCpRev">NetMap Revision 2</div>
           </div>
           <div class="btn-row">
@@ -909,30 +909,30 @@
       </div>
 
       <p>
-        Now both Alice and Bob have each other's public keys from the Coordination Server — yet both are sitting behind NAT firewalls that drop unsolicited packets. How does Tailscale punch a direct UDP hole through firewalls neither user controls?
+        Now both Alice and Bob have each other's public keys from the Coordination Server - yet both are sitting behind NAT firewalls that drop unsolicited packets. How does Tailscale punch a direct UDP hole through firewalls neither user controls?
       </p>
 
-      <h3>A. Step 1 — STUN (Learning Your Public Reflection)</h3>
+      <h3>A. Step 1 - STUN (Learning Your Public Reflection)</h3>
       <p>
         A <strong>STUN server</strong> is a tiny public mirror on the internet: Alice sends it a single UDP packet ("what address did I appear to come from?"), and STUN echoes back the public <code>IP:port</code> that Alice's NAT router stamped on the envelope (say <code>203.0.113.1:52863</code>). Alice and Bob both publish their STUN endpoints through the Coordination Server.
       </p>
 
-      <h3>B. Step 2 — Simultaneous UDP Hole Punching (Easy ↔ Easy)</h3>
+      <h3>B. Step 2 - Simultaneous UDP Hole Punching (Easy ↔ Easy)</h3>
       <p>
         Home routers usually implement <strong>Easy NAT (Endpoint-Independent Mapping / EIM)</strong>: no matter who Alice sends UDP packets to from local port <code>41641</code>, her router always maps her to the <em>exact same</em> external port <code>52863</code>. Watch the 3-step trick:
       </p>
       <ol class="prose-list">
-        <li>Alice sends a UDP packet to Bob's STUN endpoint (<code>203.0.113.2:61654</code>). Bob's router <strong>drops this packet on purpose</strong> because Bob hasn't spoken to Alice yet — <em>but sending it just created a sticky note on Alice's router expecting replies from Bob!</em></li>
+        <li>Alice sends a UDP packet to Bob's STUN endpoint (<code>203.0.113.2:61654</code>). Bob's router <strong>drops this packet on purpose</strong> because Bob hasn't spoken to Alice yet - <em>but sending it just created a sticky note on Alice's router expecting replies from Bob!</em></li>
         <li>At the same moment, Bob sends a UDP packet to Alice's STUN endpoint (<code>203.0.113.1:52863</code>). That creates a sticky note on Bob's router AND passes straight through Alice's freshly opened pinhole!</li>
-        <li>Alice's next packet now passes straight through Bob's freshly opened pinhole. Both firewalls think <em>they</em> started the conversation — direct encrypted UDP is live!</li>
+        <li>Alice's next packet now passes straight through Bob's freshly opened pinhole. Both firewalls think <em>they</em> started the conversation - direct encrypted UDP is live!</li>
       </ol>
 
-      <h3>C. Step 3 — Hard NAT (EDM) &amp; The Birthday Paradox Trick</h3>
+      <h3>C. Step 3 - Hard NAT (EDM) &amp; The Birthday Paradox Trick</h3>
       <p>
         Corporate offices and 5G mobile carriers often use <strong>Hard NAT (Endpoint-Dependent Mapping / Symmetric NAT)</strong>: when Bob talks to the STUN server he gets port <code>34563</code>, but the instant he sends a packet to Alice, his NAT allocates a <em>brand-new random port</em> like <code>32253</code>! Alice opened her pinhole for <code>34563</code>, so Bob's packet from <code>32253</code> gets dropped.
       </p>
       <p>
-        When one side is Easy (EIM) and the other is Hard (EDM), Tailscale uses a brilliant math trick — the <strong>Birthday Paradox</strong> (the same math behind why just 23 random people in a room have a &gt;50% chance of sharing a birthday):
+        When one side is Easy (EIM) and the other is Hard (EDM), Tailscale uses a brilliant math trick - the <strong>Birthday Paradox</strong> (the same math behind why just 23 random people in a room have a &gt;50% chance of sharing a birthday):
       </p>
       <ul class="prose-list">
         <li><strong>Easy side (Alice)</strong> sends ~512 tiny probes from her single stable socket to 512 random ports on Bob's public IP. This opens <strong>512 sticky-note pinholes</strong> on Alice's router!</li>
@@ -945,7 +945,7 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
 
       <div class="figure" data-ui>
         <div class="fig-head">
-          <div class="fig-title">Lab 05 — NAT Hole-Punching &amp; Port Collision Grid</div>
+          <div class="fig-title">Lab 05 - NAT Hole-Punching &amp; Port Collision Grid</div>
           <div class="field-row">
             <select id="ddNatA" class="select-input">
               <option value="EIM">Side A: Easy (EIM)</option>
@@ -966,7 +966,7 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
       </div>
 
       <div class="callout-qa">
-        <strong>What about Hard ↔ Hard?</strong> If <em>both</em> Alice and Bob sit behind Hard NATs, neither side has a predictable port for the other to aim at. That's why a pure hole-punching mesh can never guarantee 100% connectivity — and why Tailscale built DERP next.
+        <strong>What about Hard ↔ Hard?</strong> If <em>both</em> Alice and Bob sit behind Hard NATs, neither side has a predictable port for the other to aim at. That's why a pure hole-punching mesh can never guarantee 100% connectivity - and why Tailscale built DERP next.
       </div>
     </section>
 
@@ -980,13 +980,13 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
       </div>
 
       <p>
-        Even when NAT traversal succeeds, waiting 300–1,000ms for STUN and hole punching before sending your first SSH packet makes a network feel sluggish — and strict hotel or corporate firewalls sometimes block UDP entirely. Tailscale solves both with two components sitting right underneath WireGuard (<code>06-derp-and-magicsock/magicsock.go</code>):
+        Even when NAT traversal succeeds, waiting 300–1,000ms for STUN and hole punching before sending your first SSH packet makes a network feel sluggish - and strict hotel or corporate firewalls sometimes block UDP entirely. Tailscale solves both with two components sitting right underneath WireGuard (<code>06-derp-and-magicsock/magicsock.go</code>):
       </p>
 
       <div class="step-cards">
         <div class="step-card">
           <strong>DERP (Detoured Encrypted Routing Protocol)</strong>
-          <span>A global network of lightweight HTTPS servers running on <strong>TCP port 443</strong> (almost never blocked by firewalls). Every node keeps one persistent connection to its nearest "Home DERP." When Alice sends a WireGuard frame to Bob through DERP, DERP reads only the 32-byte destination <code>NodeKey</code> header and forwards the opaque ciphertext — DERP cannot decrypt a single byte.</span>
+          <span>A global network of lightweight HTTPS servers running on <strong>TCP port 443</strong> (almost never blocked by firewalls). Every node keeps one persistent connection to its nearest "Home DERP." When Alice sends a WireGuard frame to Bob through DERP, DERP reads only the 32-byte destination <code>NodeKey</code> header and forwards the opaque ciphertext - DERP cannot decrypt a single byte.</span>
         </div>
         <div class="step-card">
           <strong>Disco (Discovery Protocol) &amp; MagicSock</strong>
@@ -1007,7 +1007,7 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
 
       <div class="figure figure-dark" data-ui>
         <div class="fig-head">
-          <div class="fig-title">Lab 06 — MagicSock Live Frame Trace</div>
+          <div class="fig-title">Lab 06 - MagicSock Live Frame Trace</div>
           <span class="fig-sub" id="ddMsCounts">Active: DERP · Direct: 0 · DERP: 0</span>
         </div>
         <div class="btn-row">
@@ -1015,7 +1015,7 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
           <button class="btn" type="button" id="ddMsUp">2. Run Disco Upgrade</button>
           <button class="btn btn-danger" type="button" id="ddMsBreak">3. Reboot NAT</button>
         </div>
-        <pre class="log-box" id="ddMsLog">Ready — send frame #1 to observe instant zero-stall delivery via DERP.</pre>
+        <pre class="log-box" id="ddMsLog">Ready - send frame #1 to observe instant zero-stall delivery via DERP.</pre>
       </div>
     </section>
 
@@ -1034,7 +1034,7 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
 
       <h3>A. Receiver-Enforced ACLs (No Central Firewall Hairpin)</h3>
       <p>
-        You write human-readable rules once in policy JSON (e.g., <em>"<code>group:eng</code> can reach <code>tag:prod-db</code> on TCP 5432"</em>). The Coordination Server compiles those rules into a tiny per-node <code>PacketFilter</code> and ships it inside <code>prod-db</code>'s NetMap. When a packet arrives at <code>prod-db</code>, WireGuard cryptographically proves who sent it, and <code>prod-db</code> enforces the port rule locally — no bottleneck firewall in the middle.
+        You write human-readable rules once in policy JSON (e.g., <em>"<code>group:eng</code> can reach <code>tag:prod-db</code> on TCP 5432"</em>). The Coordination Server compiles those rules into a tiny per-node <code>PacketFilter</code> and ships it inside <code>prod-db</code>'s NetMap. When a packet arrives at <code>prod-db</code>, WireGuard cryptographically proves who sent it, and <code>prod-db</code> enforces the port rule locally - no bottleneck firewall in the middle.
       </p>
 
       <h3>B. MagicDNS</h3>
@@ -1044,12 +1044,12 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
 
       <h3>C. Subnet Routers &amp; Exit Nodes (Just AllowedIPs!)</h3>
       <p>
-        Have a legacy printer, RDS database, or office LAN (<code>192.168.10.0/24</code>) where you cannot install Tailscale? Put one Linux box on that LAN and advertise <code>192.168.10.0/24</code> — Tailscale simply adds <code>192.168.10.0/24</code> to that box's <code>AllowedIPs</code> in everyone's NetMap and turns on IP forwarding. An <strong>Exit Node</strong> is the exact same trick with <code>AllowedIPs = 0.0.0.0/0</code> so all your public internet traffic exits from that trusted peer (like a personal Mullvad/home VPN on demand).
+        Have a legacy printer, RDS database, or office LAN (<code>192.168.10.0/24</code>) where you cannot install Tailscale? Put one Linux box on that LAN and advertise <code>192.168.10.0/24</code> - Tailscale simply adds <code>192.168.10.0/24</code> to that box's <code>AllowedIPs</code> in everyone's NetMap and turns on IP forwarding. An <strong>Exit Node</strong> is the exact same trick with <code>AllowedIPs = 0.0.0.0/0</code> so all your public internet traffic exits from that trusted peer (like a personal Mullvad/home VPN on demand).
       </p>
 
       <h3>D. Tailnet Lock (Closing the Final Trust Boundary)</h3>
       <p>
-        Earlier we noted that the Coordination Server cannot read your encrypted traffic because it lacks private keys. Wait — what <em>could</em> a malicious or compromised Coordination Server still do? It could silently add an <strong>attacker's NodeKey</strong> into Alice's NetMap and tell Alice to route traffic to it!
+        Earlier we noted that the Coordination Server cannot read your encrypted traffic because it lacks private keys. Wait - what <em>could</em> a malicious or compromised Coordination Server still do? It could silently add an <strong>attacker's NodeKey</strong> into Alice's NetMap and tell Alice to route traffic to it!
       </p>
       <p>
         <strong>Tailnet Lock</strong> closes that last gap using an Ed25519 signing authority controlled strictly by <em>your</em> trusted devices. Every legitimate <code>NodeKey</code> must carry a cryptographic signature from your signing keys. If a hacked Coordination Server pushes an unsigned rogue peer into Alice's NetMap, Alice's local verifier rejects it before it ever enters WireGuard.
@@ -1060,7 +1060,7 @@ if !packetFilter.Allow(verifiedSrcIP, pkt.DstPort) { return DROP }</pre>
 
       <div class="figure" data-ui>
         <div class="fig-head">
-          <div class="fig-title">Lab 07 — Policy, Routing &amp; Tailnet Lock Sandbox</div>
+          <div class="fig-title">Lab 07 - Policy, Routing &amp; Tailnet Lock Sandbox</div>
           <div class="seg-group">
             <button class="seg-btn is-active" type="button" data-dd-tn="acl">ACLs</button>
             <button class="seg-btn" type="button" data-dd-tn="route">DNS + Routes</button>
@@ -1104,7 +1104,7 @@ if !packetFilter.Allow(verifiedSrcIP, pkt.DstPort) { return DROP }</pre>
       </div>
 
       <div class="callout-qa" style="margin-top:40px;">
-        <strong>Run the real Go implementations locally:</strong> Every chapter above corresponds directly to a runnable Go module in this repository — run <code>make test</code> or <code>make all</code> to execute all 7 labs offline with zero dependencies.
+        <strong>Run the real Go implementations locally:</strong> Every chapter above corresponds directly to a runnable Go module in this repository - run <code>make test</code> or <code>make all</code> to execute all 7 labs offline with zero dependencies.
       </div>
     </section>
   </main>
