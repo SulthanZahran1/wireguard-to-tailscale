@@ -160,6 +160,10 @@
                 </thead>
                 <tbody></tbody>
               </table>
+              <pre class="code-rule">func match(ip, prefix, bits) bool {
+  mask := ^uint32(0) &lt;&lt; (32 - bits)
+  return (ip &amp; mask) == (prefix &amp; mask)
+}</pre>
               <div class="status-banner" id="cidrStatus"></div>
             </div>
 
@@ -182,6 +186,10 @@
                 </div>
               </div>
 
+              <pre class="code-rule">func natReceive(remote, extPort) {
+  if lan, ok := table[extPort, remote]; ok { forward(lan) }
+  else { drop() } // unsolicited inbound dropped
+}</pre>
               <div class="code-block" id="natTableLog">Router NAT Table: (empty)</div>
               <div class="status-banner" id="natSimStatus">Run step 1 to open a NAT mapping.</div>
             </div>
@@ -251,6 +259,12 @@
               <button class="btn btn-primary" type="button" id="btnCkRoute">Route Packet</button>
             </div>
 
+            <pre class="code-rule" id="ckCodeRule">func onInbound(authKey, pkt) {
+  owner := longestPrefixMatch(pkt.Src)
+  if owner != authKey { return DROP } // anti-spoof
+  deliver(pkt)
+}</pre>
+
             <div class="status-banner is-bad" id="ckResult"></div>
           </div>
         </div>
@@ -282,6 +296,14 @@
               <button class="btn" type="button" data-noise-act="roam">4. Roam to 5G IP</button>
               <button class="btn btn-danger" type="button" data-noise-act="forge">5. Spoof Endpoint Hijack</button>
             </div>
+
+            <pre class="code-rule">func onTransport(fromIP, msg) {
+  pt, err := aeadOpen(sess.Key, msg.Counter, msg.Body)
+  if err != nil || !replayWindow.Accept(msg.Counter) {
+    return SILENT_DROP // 0 bytes replied
+  }
+  peer.Endpoint = fromIP // authenticated roaming
+}</pre>
 
             <div class="code-block" id="noiseLog">Click "1. Run 1-RTT Handshake" to derive ChaCha20-Poly1305 session keys.</div>
 
@@ -327,6 +349,10 @@
             <div class="diagram-box" style="background:#141416; border-color:rgba(255,255,255,0.2);">
               <svg id="wallMeshSvg" viewBox="0 0 420 200" role="img" aria-label="Quadratic full-mesh graph"></svg>
             </div>
+
+            <pre class="code-rule">peerStanzas := N * (N - 1)   // O(N^2) static configs
+addOneNode  := editAll(N)    // touch every machine
+natToNat    := stalemate()   // no static endpoint</pre>
 
             <div class="kpi-strip" style="background:#141416; border-color:rgba(255,255,255,0.2);">
               <div class="kpi-cell">
@@ -383,7 +409,12 @@
               <tbody id="cpTableBody"></tbody>
             </table>
 
-            <div class="status-banner is-ok" id="cpStatus">Every key rotation or revocation pushes a fresh NetMap automatically — O(1) operator action instead of O(N) manual edits.</div>
+            <pre class="code-rule">// Coordination Server sees PUBLIC keys only
+func pushNetMap(machineKey) NetMap {
+  return NetMap{Self: me, Peers: publicKeysAndEndpoints()}
+}</pre>
+
+            <div class="status-banner is-ok" id="cpStatus"></div>
           </div>
         </div>
       </section>
@@ -421,6 +452,10 @@
             </div>
 
             <div class="port-grid" id="portGrid" aria-label="Ephemeral port collision visualization"></div>
+
+            <pre class="code-rule">// Easy (EIM) &lt;-&gt; Hard (EDM) over 64,511 ports
+for range 512 { easy.Send(hardIP, randPort()) } // open pinholes
+for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% collision</pre>
 
             <div class="status-banner" id="natTravResult">Pick NAT modes and run a punch.</div>
           </div>
@@ -477,6 +512,13 @@
               <button class="btn btn-danger" type="button" id="btnMsBreak">3. Reboot NAT (Fallback)</button>
             </div>
 
+            <pre class="code-rule">func send(peer, wgFrame) {
+  if ep, ok := directPath[peer]; ok &amp;&amp; sendUDP(ep, wgFrame) {
+    return DIRECT
+  }
+  return relayDERP(peer.NodeKey, wgFrame) // instant TCP/443
+}</pre>
+
             <div class="code-block" id="msLog">Ready — send frame #1 to start on DERP.</div>
           </div>
         </div>
@@ -519,6 +561,10 @@
                 </select>
                 <button class="btn btn-primary" type="button" id="btnAclEval">Evaluate at Receiver</button>
               </div>
+              <pre class="code-rule">// Enforced at RECEIVER after WireGuard decryption
+if !packetFilter.Allow(verifiedSrcIP, pkt.DstPort) {
+  return DROP
+}</pre>
               <div class="status-banner is-ok" id="aclResult"></div>
             </div>
 
@@ -530,6 +576,8 @@
                 <button class="btn" type="button" data-route-preset="192.168.10.42">192.168.10.42</button>
                 <button class="btn" type="button" data-route-preset="1.1.1.1">1.1.1.1</button>
               </div>
+              <pre class="code-rule">ip   := magicDNS.Resolve(query)    // 100.100.100.100
+peer := longestPrefixMatch(ip)     // /32 &gt; /24 subnet &gt; /0 exit</pre>
               <div class="status-banner" id="routeResult"></div>
             </div>
 
@@ -539,6 +587,9 @@
                 <button class="btn btn-primary" type="button" id="btnLockLegit">Verify Signed Peer</button>
                 <button class="btn btn-danger" type="button" id="btnLockRogue">Inject Rogue Peer</button>
               </div>
+              <pre class="code-rule">if !ed25519.Verify(authorityPub, peer.NodeKey, peer.Sig) {
+  return REJECT_ROGUE_PEER
+}</pre>
               <div class="code-block" id="lockLog">Run Ed25519 peer verification.</div>
               <div class="status-banner" id="lockResult">Alice admits only NodeKeys signed by your authority.</div>
             </div>

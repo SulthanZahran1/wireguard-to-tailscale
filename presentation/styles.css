@@ -414,6 +414,28 @@ h1, h2, h3 {
   white-space: pre;
 }
 
+.code-rule {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  margin: 0;
+  white-space: pre;
+}
+
+.accent-card .code-rule {
+  background: #141416;
+  color: #fafafa;
+  border-color: rgba(255, 255, 255, 0.2);
+  border-left-color: #f8d7e5;
+}
+
 .inline-code {
   font-family: var(--font-mono);
   font-size: 0.9em;

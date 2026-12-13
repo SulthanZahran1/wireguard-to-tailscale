@@ -399,6 +399,10 @@
       document.querySelectorAll("[data-ck-dir]").forEach((b) => b.classList.toggle("is-active", b === btn));
       document.getElementById("ckInboundControls").style.display = dir === "inbound" ? "flex" : "none";
       document.getElementById("ckOutboundControls").style.display = dir === "outbound" ? "flex" : "none";
+      document.getElementById("ckCodeRule").textContent =
+        dir === "inbound"
+          ? "func onInbound(authKey, pkt) {\n  owner := longestPrefixMatch(pkt.Src)\n  if owner != authKey { return DROP } // anti-spoof\n  deliver(pkt)\n}"
+          : "func onOutbound(pkt) {\n  peer := longestPrefixMatch(pkt.Dst)\n  sendUDP(peer.Endpoint, encrypt(peer.PubKey, pkt))\n}";
       if (dir === "inbound") evalCkInbound();
       else evalCkOutbound();
     });
