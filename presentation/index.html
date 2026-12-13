@@ -270,57 +270,59 @@
         </div>
       </section>
 
-      <!-- SLIDE 4: NOISE HANDSHAKE & ROAMING -->
-      <section class="slide" data-theme="dark" data-section="WireGuard Data Plane" data-title="Noise_IK Handshake, Silence & Roaming" data-sub="1-RTT cryptography that ignores scanners and survives network switches">
+      <!-- SLIDE 4: NOISE HANDSHAKE & ROAMING (CLEAN VISUAL + DEEP DIVE LINK) -->
+      <section class="slide" data-theme="dark" data-section="WireGuard Data Plane" data-title="Silent, Fast & Seamless Roaming" data-sub="UDP transport, zero scanner footprint, and network switching">
         <div class="slide-inner split">
           <div class="slide-copy">
-            <h2 class="slide-title">1-RTT Handshake &amp; Seamless Roaming</h2>
+            <h2 class="slide-title">Silent, Fast &amp; Seamless Roaming</h2>
             <ul class="point-list">
-              <li><strong>Fixed crypto</strong> — X25519, ChaCha20-Poly1305, BLAKE2s</li>
-              <li><strong>Silent drop</strong> — zero reply to invalid packets</li>
-              <li><strong>Replay window</strong> — out-of-order OK, duplicates dropped</li>
-              <li><strong>Roaming</strong> — Wi-Fi to 5G without reconnecting</li>
+              <li><strong>UDP transport</strong> — avoids TCP-over-TCP retry storms</li>
+              <li><strong>Silent on bad packets</strong> — invisible to port scanners</li>
+              <li><strong>Authenticated roaming</strong> — Wi-Fi to 5G without reconnect</li>
             </ul>
+            <div class="btn-row" style="margin-top:6px;">
+              <a class="btn" href="./deep-dive.html" target="_blank" rel="noopener">Open Lab 02 Deep-Dive Article →</a>
+            </div>
           </div>
 
           <div class="lab-panel" data-ui>
             <div class="lab-header">
-              <div class="lab-title">Lab 02 — Interactive WireGuard Session</div>
-              <span class="lab-sub" id="noiseEndpointBadge">Bob's view of Alice: 198.51.100.10:51820</span>
+              <div class="lab-title">Roaming &amp; Scanner Silence</div>
+              <span class="lab-sub" id="roamEndpointBadge">Alice endpoint: 198.51.100.10:51820</span>
+            </div>
+
+            <div class="diagram-box">
+              <svg viewBox="0 0 560 220" role="img" aria-label="WireGuard roaming between Wi-Fi and 5G and dropping port scans">
+                <!-- Wi-Fi link -->
+                <line id="roamWifiLine" x1="146" y1="68" x2="414" y2="110" stroke="#0f9d68" stroke-width="3" class="wire-flow" />
+                <!-- 5G link -->
+                <line id="roam5gLine" x1="146" y1="154" x2="414" y2="116" stroke="#3f3f46" stroke-width="2" stroke-dasharray="5 5" />
+                <!-- Scanner link -->
+                <line id="roamScanLine" x1="280" y1="194" x2="414" y2="132" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="4 4" />
+
+                <rect id="roamWifiBox" x="24" y="42" width="122" height="50" rx="6" fill="#242429" stroke="#0f9d68" stroke-width="2" />
+                <text x="85" y="64" text-anchor="middle" fill="#fafafa" font-size="12.5" font-weight="600">Alice (Wi-Fi)</text>
+                <text x="85" y="80" text-anchor="middle" fill="#a1a1aa" font-size="10">198.51.100.10</text>
+
+                <rect id="roam5gBox" x="24" y="128" width="122" height="50" rx="6" fill="#242429" stroke="#3f3f46" stroke-width="1.5" />
+                <text x="85" y="150" text-anchor="middle" fill="#a1a1aa" font-size="12.5" font-weight="600">Alice (5G)</text>
+                <text x="85" y="166" text-anchor="middle" fill="#71717a" font-size="10">203.0.113.77</text>
+
+                <rect x="414" y="84" width="122" height="56" rx="6" fill="#242429" stroke="#fafafa" stroke-width="1.5" />
+                <text x="475" y="108" text-anchor="middle" fill="#fafafa" font-size="13" font-weight="600">Bob (VPS)</text>
+                <text x="475" y="125" text-anchor="middle" fill="#a1a1aa" font-size="10">UDP :51820</text>
+
+                <rect id="roamScanBox" x="200" y="176" width="144" height="34" rx="6" fill="#242429" stroke="#3f3f46" stroke-width="1.5" />
+                <text x="272" y="197" text-anchor="middle" fill="#a1a1aa" font-size="11.5">Port Scanner</text>
+              </svg>
             </div>
 
             <div class="btn-row">
-              <button class="btn btn-primary" type="button" data-noise-act="handshake">1. Run 1-RTT Handshake</button>
-              <button class="btn" type="button" data-noise-act="send">2. Send Transport Frame</button>
-              <button class="btn" type="button" data-noise-act="replay">3. Replay Counter 0</button>
-              <button class="btn" type="button" data-noise-act="roam">4. Roam to 5G IP</button>
-              <button class="btn btn-danger" type="button" data-noise-act="forge">5. Spoof Endpoint Hijack</button>
+              <button class="btn btn-primary" type="button" id="btnRoamToggle">Switch Alice: Wi-Fi → 5G</button>
+              <button class="btn btn-danger" type="button" id="btnRoamScan">Probe with Scanner</button>
             </div>
 
-            <pre class="code-rule">func onTransport(fromIP, msg) {
-  pt, err := aeadOpen(sess.Key, msg.Counter, msg.Body)
-  if err != nil || !replayWindow.Accept(msg.Counter) {
-    return SILENT_DROP // 0 bytes replied
-  }
-  peer.Endpoint = fromIP // authenticated roaming
-}</pre>
-
-            <div class="code-block" id="noiseLog">Click "1. Run 1-RTT Handshake" to derive ChaCha20-Poly1305 session keys.</div>
-
-            <div class="kpi-strip">
-              <div class="kpi-cell">
-                <span class="kpi-label">Session state</span>
-                <span class="kpi-value" id="noiseStateVal">Idle</span>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-label">Send counter</span>
-                <span class="kpi-value" id="noiseCounterVal">0</span>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-label">Silent drops</span>
-                <span class="kpi-value accent" id="noiseDropVal">0</span>
-              </div>
-            </div>
+            <div class="status-banner is-ok" id="roamStatus">Tunnel active on Wi-Fi — SSH stays connected if Alice's IP changes.</div>
           </div>
         </div>
       </section>

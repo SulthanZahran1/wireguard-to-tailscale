@@ -412,60 +412,69 @@
   evalCkInbound();
 
   // =========================================================================
-  // SLIDE 4: NOISE HANDSHAKE & ROAMING
+  // SLIDE 4: ROAMING & SCANNER SILENCE (DEEP DIVE MOVED TO deep-dive.html)
   // =========================================================================
-  const noiseState = {
-    established: false,
-    counter: 0,
-    drops: 0,
-    endpoint: "198.51.100.10:51820",
-    lines: []
-  };
+  let on5G = false;
+  function renderRoam(scannerHit) {
+    const wifiLine = document.getElementById("roamWifiLine");
+    const g5Line = document.getElementById("roam5gLine");
+    const wifiBox = document.getElementById("roamWifiBox");
+    const g5Box = document.getElementById("roam5gBox");
+    const scanLine = document.getElementById("roamScanLine");
+    const scanBox = document.getElementById("roamScanBox");
+    const badge = document.getElementById("roamEndpointBadge");
+    const btn = document.getElementById("btnRoamToggle");
+    const status = document.getElementById("roamStatus");
 
-  function updateNoiseUI() {
-    document.getElementById("noiseLog").textContent = noiseState.lines.join("\n");
-    document.getElementById("noiseStateVal").textContent = noiseState.established ? "Active" : "Idle";
-    document.getElementById("noiseCounterVal").textContent = String(noiseState.counter);
-    document.getElementById("noiseDropVal").textContent = String(noiseState.drops);
-    document.getElementById("noiseEndpointBadge").textContent = `Bob's view of Alice: ${noiseState.endpoint}`;
+    if (on5G) {
+      wifiLine.setAttribute("stroke", "#3f3f46");
+      wifiLine.setAttribute("stroke-width", "2");
+      wifiLine.classList.remove("wire-flow");
+      wifiBox.setAttribute("stroke", "#3f3f46");
+
+      g5Line.setAttribute("stroke", "#0f9d68");
+      g5Line.setAttribute("stroke-width", "3");
+      g5Line.classList.add("wire-flow");
+      g5Box.setAttribute("stroke", "#0f9d68");
+
+      badge.textContent = "Alice endpoint: 203.0.113.77:41234";
+      btn.textContent = "Switch Alice: 5G → Wi-Fi";
+    } else {
+      g5Line.setAttribute("stroke", "#3f3f46");
+      g5Line.setAttribute("stroke-width", "2");
+      g5Line.classList.remove("wire-flow");
+      g5Box.setAttribute("stroke", "#3f3f46");
+
+      wifiLine.setAttribute("stroke", "#0f9d68");
+      wifiLine.setAttribute("stroke-width", "3");
+      wifiLine.classList.add("wire-flow");
+      wifiBox.setAttribute("stroke", "#0f9d68");
+
+      badge.textContent = "Alice endpoint: 198.51.100.10:51820";
+      btn.textContent = "Switch Alice: Wi-Fi → 5G";
+    }
+
+    if (scannerHit) {
+      scanLine.setAttribute("stroke", "#dc2626");
+      scanBox.setAttribute("stroke", "#dc2626");
+      status.className = "status-banner is-bad";
+      status.textContent = "SCANNER PROBED UDP :51820 -> 0 bytes returned. Endpoint untouched (invalid AEAD tag).";
+    } else {
+      scanLine.setAttribute("stroke", "#3f3f46");
+      scanBox.setAttribute("stroke", "#3f3f46");
+      status.className = "status-banner is-ok";
+      status.textContent = on5G
+        ? "ROAMED TO 5G: Valid encrypted frame arrived from 203.0.113.77 -> Bob updated endpoint with zero reconnect."
+        : "Tunnel active on Wi-Fi (198.51.100.10) — zero drops if Alice switches networks.";
+    }
   }
 
-  document.querySelectorAll("[data-noise-act]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const act = btn.dataset.noiseAct;
-      if (act === "handshake") {
-        noiseState.established = true;
-        noiseState.counter = 0;
-        noiseState.endpoint = "198.51.100.10:51820";
-        noiseState.lines = [
-          "1) Alice -> Bob: HandshakeInit (eph=jZ7o77AQ, staticPub=ENCRYPTED, ts=TAI64N)",
-          "2) Bob verifies staticPub + strictly increasing timestamp -> derives symmetric keys",
-          "3) Bob -> Alice: HandshakeResp (1-RTT complete! ChaCha20-Poly1305 ready)"
-        ];
-      } else if (!noiseState.established) {
-        noiseState.drops++;
-        noiseState.lines.push("SILENT DROP: No active session yet — run step 1 handshake first.");
-      } else if (act === "send") {
-        const c = noiseState.counter++;
-        noiseState.lines.push(`TX counter=${c} from ${noiseState.endpoint} -> AEAD OK, window accepts counter=${c}`);
-      } else if (act === "replay") {
-        if (noiseState.counter === 0) {
-          noiseState.lines.push("Send at least one frame in step 2 before testing replay.");
-        } else {
-          noiseState.drops++;
-          noiseState.lines.push("REPLAY counter=0 -> bitmap bit already set -> SILENT DROP (0 bytes replied)");
-        }
-      } else if (act === "roam") {
-        const c = noiseState.counter++;
-        noiseState.endpoint = "203.0.113.77:41234";
-        noiseState.lines.push(`ROAM counter=${c} arrived from NEW IP 203.0.113.77:41234 -> AEAD OK -> Bob updates Alice endpoint silently!`);
-      } else if (act === "forge") {
-        noiseState.drops++;
-        noiseState.lines.push("ATTACKER 198.51.100.250:9999 sent tampered ciphertext -> Poly1305 tag FAIL -> SILENT DROP (endpoint unchanged!)");
-      }
-      if (noiseState.lines.length > 7) noiseState.lines = noiseState.lines.slice(-7);
-      updateNoiseUI();
-    });
+  document.getElementById("btnRoamToggle").addEventListener("click", () => {
+    on5G = !on5G;
+    renderRoam(false);
+  });
+  document.getElementById("btnRoamScan").addEventListener("click", () => {
+    renderRoam(true);
   });
 
   // =========================================================================

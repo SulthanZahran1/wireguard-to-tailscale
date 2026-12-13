@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inside WireGuard's Noise_IK Handshake, Replay Window &amp; Roaming</title>
+  <meta name="description" content="A deep-dive companion guide to WireGuard Lab 02: UDP vs TCP, 1-RTT Noise_IK cryptography, silent drops, sliding replay windows, and authenticated roaming." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f5;
+      --surface-2: #ececef;
+      --ink: #09090b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --dark-bg: #141416;
+      --dark-surface: #1c1c20;
+      --dark-border: #2c2c33;
+      --dark-ink: #fafafa;
+      --dark-muted: #a1a1aa;
+      --accent: #d6157f;
+      --accent-hover: #b8116c;
+      --accent-soft: #f8d7e5;
+      --ok: #0f9d68;
+      --ok-soft: #e6f6ef;
+      --warn: #d97706;
+      --warn-soft: #fef3e2;
+      --bad: #dc2626;
+      --bad-soft: #fdecec;
+      --font-sans: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "JetBrainsMono Nerd Font", ui-monospace, monospace;
+      --radius: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.7;
+      font-size: 17px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 58px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(20px, 5vw, 64px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+
+    .back-link {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .back-link:hover {
+      background: var(--surface);
+      border-color: var(--ink);
+      text-decoration: none;
+    }
+
+    .article {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: clamp(40px, 7vh, 84px) 24px 120px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4vw, 46px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 0 20px;
+      font-weight: 700;
+    }
+
+    .deck-intro {
+      font-size: 20px;
+      line-height: 1.55;
+      color: var(--muted);
+      font-weight: 300;
+      margin: 0 0 40px;
+    }
+
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 56px;
+      display: grid;
+      gap: 8px;
+      font-size: 14.5px;
+    }
+    .toc-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .toc ol {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+    }
+    .toc a { color: var(--ink); }
+    .toc a:hover { color: var(--accent); }
+
+    h2 {
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin: 64px 0 16px;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 18px;
+      margin: 28px 0 10px;
+      font-weight: 600;
+    }
+
+    p { margin: 0 0 18px; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      background: var(--dark-bg);
+      color: var(--dark-ink);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      overflow-x: auto;
+      margin: 22px 0;
+      border-left: 3px solid var(--accent);
+    }
+
+    .callout {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 16px 20px;
+      margin: 24px 0;
+      font-size: 15.5px;
+    }
+
+    /* Interactive Figures inside Article */
+    .figure-box {
+      background: var(--dark-bg);
+      color: var(--dark-ink);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 28px 0 36px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .figure-light {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .fig-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fig-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .fig-sub {
+      font-size: 13px;
+      color: var(--dark-muted);
+    }
+    .figure-light .fig-sub { color: var(--muted); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 6px;
+      border: 1px solid var(--dark-border);
+      background: var(--dark-surface);
+      color: var(--dark-ink);
+      font-size: 13px;
+      font-weight: 500;
+      transition: transform 120ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+    .btn:hover { border-color: var(--dark-ink); transform: translateY(-1px); }
+    .btn:active { transform: translateY(1px); }
+
+    .figure-light .btn {
+      background: var(--bg);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .figure-light .btn:hover { border-color: var(--ink); }
+
+    .btn-primary {
+      background: var(--accent) !important;
+      border-color: var(--accent) !important;
+      color: #ffffff !important;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover) !important;
+      border-color: var(--accent-hover) !important;
+    }
+
+    .btn-danger {
+      border-color: var(--bad) !important;
+      color: var(--bad) !important;
+    }
+    .btn-danger:hover {
+      background: var(--bad) !important;
+      color: #ffffff !important;
+    }
+
+    .log-screen {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: #0d0d0f;
+      color: var(--dark-ink);
+      border: 1px solid var(--dark-border);
+      border-radius: 6px;
+      padding: 14px;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--dark-border);
+      border-radius: 6px;
+      background: #0d0d0f;
+    }
+    .kpi-item {
+      padding: 12px 14px;
+      border-right: 1px solid var(--dark-border);
+    }
+    .kpi-item:last-child { border-right: 0; }
+    .kpi-lbl { font-size: 12px; color: var(--dark-muted); display: block; }
+    .kpi-val { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* Replay Bitmap Visualizer */
+    .bitmap-row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 6px;
+    }
+    .bit-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: grid;
+      gap: 2px;
+    }
+    .bit-cell.is-seen {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .bit-cell small { font-size: 10px; opacity: 0.75; }
+
+    .status-line {
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+    .status-line.is-ok { border-left-color: var(--ok); background: var(--ok-soft); }
+    .status-line.is-bad { border-left-color: var(--bad); background: var(--bad-soft); }
+
+    .msg-flow {
+      display: grid;
+      gap: 12px;
+    }
+    .msg-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      display: grid;
+      gap: 6px;
+    }
+    .msg-step strong { font-size: 15px; }
+    .msg-step span { font-size: 14px; color: var(--muted); }
+
+    .footer-nav {
+      margin-top: 72px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 680px) {
+      .kpi-row { grid-template-columns: 1fr; }
+      .kpi-item { border-right: 0; border-bottom: 1px solid var(--dark-border); }
+      .kpi-item:last-child { border-bottom: 0; }
+      .bitmap-row { grid-template-columns: repeat(6, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html#slide-4">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>WireGuard to Tailscale — Deep Dive</span>
+    </a>
+    <a class="back-link" href="./index.html#slide-4">← Back to Slide 4</a>
+  </header>
+
+  <main class="article">
+    <h1>Inside WireGuard's Handshake &amp; Session Engine</h1>
+    <p class="deck-intro">
+      Slides are great for the big picture, but WireGuard's session engine (Lab 02) deserves room to breathe. Here is how a 1-round-trip handshake stays invisible to port scanners, handles out-of-order UDP, and survives switching from Wi-Fi to 5G.
+    </p>
+
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-title">In this deep dive</div>
+      <ol>
+        <li><a href="#udp">Why WireGuard uses UDP (and avoids TCP-over-TCP meltdown)</a></li>
+        <li><a href="#noise">The 1-RTT Noise_IK Handshake</a></li>
+        <li><a href="#silence">Why bad packets get zero bytes back</a></li>
+        <li><a href="#replay">Interactive: The sliding replay bitmap</a></li>
+        <li><a href="#roaming">Interactive: Authenticated roaming &amp; the 1-line bug trap</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="udp">1. Why UDP instead of TCP?</h2>
+    <p>
+      Most applications running <em>inside</em> your VPN tunnel — browsers, SSH, Postgres — already speak <strong>TCP</strong>. When a packet gets lost on flaky Wi-Fi, TCP pauses and retries until it arrives in order.
+    </p>
+    <p>
+      If the outer WireGuard tunnel <em>also</em> used TCP, a single dropped packet causes a <strong>retry storm</strong> (known as <em>TCP-over-TCP meltdown</em>): the outer TCP stalls and retries while the inner TCP's timer also fires and dumps duplicate retries into the already-clogged tunnel.
+    </p>
+    <p>
+      Running on <strong>UDP</strong> solves both problems at once: inner TCP handles its own retries cleanly, and because UDP has no persistent OS connection tied to one IP address, peers can roam seamlessly between networks.
+    </p>
+
+    <h2 id="noise">2. The 1-RTT Noise_IK Handshake</h2>
+    <p>
+      Instead of negotiating from dozens of legacy cipher suites like TLS or IPsec, WireGuard fixes one modern cryptographic suite: <strong>X25519</strong> for Diffie-Hellman key agreement, <strong>ChaCha20-Poly1305</strong> for authenticated encryption, and <strong>BLAKE2s</strong> for hashing.
+    </p>
+    <p>
+      Because both peers already know each other's static public keys beforehand, WireGuard uses the <strong>Noise_IK</strong> pattern to establish fresh session keys in a single round trip:
+    </p>
+
+    <div class="msg-flow">
+      <div class="msg-step">
+        <strong>Message 1 — HandshakeInit (Alice → Bob)</strong>
+        <span>Carries Alice's fresh ephemeral key, her <em>encrypted</em> static public key (hidden from passive snoopers), and an encrypted strictly-increasing timestamp (TAI64N) to block handshake replays.</span>
+      </div>
+      <div class="msg-step">
+        <strong>Message 2 — HandshakeResp (Bob → Alice)</strong>
+        <span>Bob verifies Alice's static key and timestamp, mixes his own fresh ephemeral key, and replies with an empty authenticated payload. Both sides immediately derive directional ChaCha20-Poly1305 transport keys.</span>
+      </div>
+    </div>
+
+    <h2 id="silence">3. Silence on invalid packets</h2>
+    <p>
+      With SSH on TCP port <code>22</code>, the operating system must reply to every connection attempt (<code>SYN-ACK</code>), announcing to every scanner on the internet that a server is listening.
+    </p>
+    <p>
+      WireGuard flips that model. Because UDP has no mandatory OS reply, if an incoming packet fails authentication, comes from an unconfigured public key, or replays an old timestamp, WireGuard returns <strong>zero bytes</strong>. To an internet port scanner, UDP port <code>51820</code> looks identical to a closed or firewalled port.
+    </p>
+
+    <h2 id="replay">4. The sliding replay window</h2>
+    <p>
+      UDP packets can arrive out of order on the internet — packet <code>2</code> might show up milliseconds before packet <code>1</code>. Simply requiring <code>counter &gt; lastSeen</code> would drop legitimate delayed packets.
+    </p>
+    <p>
+      Instead, every WireGuard session tracks the highest seen counter plus a <strong>bitmask window</strong> of recently seen counters. Out-of-order packets inside the window are accepted once, and any duplicate is immediately dropped. Try sending packets out of order and replaying one below:
+    </p>
+
+    <section class="figure-box figure-light" data-ui>
+      <div class="fig-head">
+        <div>
+          <div class="fig-title">Interactive Replay Window (Counters 0–11)</div>
+          <div class="fig-sub">Try sending 0 → 2 → 1 (out of order OK), then replay 1.</div>
+        </div>
+        <button class="btn" type="button" id="btnReplayReset">Reset window</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" data-ctr="0">Send #0</button>
+        <button class="btn" type="button" data-ctr="1">Send #1</button>
+        <button class="btn" type="button" data-ctr="2">Send #2</button>
+        <button class="btn" type="button" data-ctr="5">Send #5</button>
+        <button class="btn" type="button" data-ctr="3">Send #3 (delayed)</button>
+        <button class="btn btn-danger" type="button" data-ctr="0">Replay #0</button>
+      </div>
+
+      <div class="bitmap-row" id="bitmapRow"></div>
+      <div class="status-line" id="replayStatus">Click any packet button to test how WireGuard's sliding window updates.</div>
+    </section>
+
+    <h2 id="roaming">5. Authenticated roaming &amp; the 1-line bug trap</h2>
+    <p>
+      When Alice walks out of her house and her phone switches from home Wi-Fi (<code>198.51.100.10:51820</code>) to 5G (<code>203.0.113.77:41234</code>), she keeps sending encrypted packets using the exact same session keys.
+    </p>
+    <p>
+      When Bob receives a packet from that new outer IP, he <strong>first</strong> verifies the Poly1305 authentication tag and the replay window. Only if <em>both</em> pass does Bob update <code>peer.Endpoint = fromIP</code>:
+    </p>
+
+    <pre>func onTransport(fromIP, msg) {
+  pt, err := aeadOpen(sess.Key, msg.Counter, msg.Body)
+  if err != nil || !replayWindow.Accept(msg.Counter) {
+    return SILENT_DROP // 0 bytes replied
+  }
+  peer.Endpoint = fromIP // ONLY updated after crypto + replay pass
+}</pre>
+
+    <div class="callout">
+      <strong>The 1-line trap:</strong> if you moved <code>peer.Endpoint = fromIP</code> <em>above</em> <code>aeadOpen</code>, any unauthenticated attacker on the internet could send a single garbage UDP packet claiming Alice's session index and hijack Bob's outbound endpoint — blackholing Alice's connection!
+    </div>
+
+    <p>
+      Test the full Lab 02 session machine below (mirroring <code>02-noise-handshake/noise.go</code>). Try toggling the <strong>1-line bug mode</strong> and firing the spoof attack to see the difference live:
+    </p>
+
+    <section class="figure-box" data-ui>
+      <div class="fig-head">
+        <div>
+          <div class="fig-title">Lab 02 — Full WireGuard Session Sandbox</div>
+          <div class="fig-sub" id="ddEndpoint">Bob's recorded endpoint for Alice: 198.51.100.10:51820</div>
+        </div>
+        <button class="btn" type="button" id="btnToggleBug">Mode: Safe order (verify first)</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" data-dd-act="handshake">1. Run 1-RTT Handshake</button>
+        <button class="btn" type="button" data-dd-act="send">2. Send Frame</button>
+        <button class="btn" type="button" data-dd-act="replay">3. Replay Counter 0</button>
+        <button class="btn" type="button" data-dd-act="roam">4. Roam Wi-Fi → 5G</button>
+        <button class="btn btn-danger" type="button" data-dd-act="forge">5. Attacker Spoof Packet</button>
+      </div>
+
+      <pre class="log-screen" id="ddLog">Click "1. Run 1-RTT Handshake" to derive ChaCha20-Poly1305 session keys.</pre>
+
+      <div class="kpi-row">
+        <div class="kpi-item">
+          <span class="kpi-lbl">Session</span>
+          <span class="kpi-val" id="ddState">Idle</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-lbl">Send counter</span>
+          <span class="kpi-val" id="ddCounter">0</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-lbl">Silent drops</span>
+          <span class="kpi-val" style="color:var(--accent)" id="ddDrops">0</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-nav">
+      <span>Run the real Go implementation locally: <code>make lab-02</code></span>
+      <a class="back-link" href="./index.html#slide-5">Continue to Slide 5: The WireGuard Wall →</a>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      // --- Interactive Replay Window ---
+      const seen = new Set();
+      let maxSeen = -1;
+      const bitmapRow = document.getElementById("bitmapRow");
+      const replayStatus = document.getElementById("replayStatus");
+
+      function renderBitmap() {
+        bitmapRow.innerHTML = Array.from({ length: 12 }, (_, i) => {
+          const ok = seen.has(i);
+          return `<div class="bit-cell ${ok ? "is-seen" : ""}"><span>#${i}</span><small>${ok ? "1" : "0"}</small></div>`;
+        }).join("");
+      }
+
+      document.querySelectorAll("[data-ctr]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const c = Number(btn.dataset.ctr);
+          if (seen.has(c)) {
+            replayStatus.className = "status-line is-bad";
+            replayStatus.textContent = `SILENT DROP on counter #${c}: bit is already 1 in the replay bitmap (duplicate replay blocked).`;
+          } else {
+            const outOfOrder = c < maxSeen;
+            seen.add(c);
+            if (c > maxSeen) maxSeen = c;
+            replayStatus.className = "status-line is-ok";
+            replayStatus.textContent = outOfOrder
+              ? `ACCEPTED counter #${c} (arrived out of order behind #${maxSeen}, bit flipped 0 → 1).`
+              : `ACCEPTED counter #${c} (new highest counter, bit flipped 0 → 1).`;
+          }
+          renderBitmap();
+        });
+      });
+
+      document.getElementById("btnReplayReset").addEventListener("click", () => {
+        seen.clear();
+        maxSeen = -1;
+        replayStatus.className = "status-line";
+        replayStatus.textContent = "Window reset. Try sending #0 → #2 → #1, then Replay #0.";
+        renderBitmap();
+      });
+      renderBitmap();
+
+      // --- Full Lab 02 Sandbox ---
+      const st = {
+        active: false,
+        counter: 0,
+        drops: 0,
+        bugMode: false,
+        endpoint: "198.51.100.10:51820",
+        lines: []
+      };
+
+      const btnBug = document.getElementById("btnToggleBug");
+      btnBug.addEventListener("click", () => {
+        st.bugMode = !st.bugMode;
+        btnBug.textContent = st.bugMode
+          ? "Mode: BUGGY (roam BEFORE verify!)"
+          : "Mode: Safe order (verify first)";
+        btnBug.classList.toggle("btn-danger", st.bugMode);
+      });
+
+      function renderDD() {
+        document.getElementById("ddLog").textContent = st.lines.join("\n");
+        document.getElementById("ddState").textContent = st.active ? "Active" : "Idle";
+        document.getElementById("ddCounter").textContent = String(st.counter);
+        document.getElementById("ddDrops").textContent = String(st.drops);
+        document.getElementById("ddEndpoint").textContent = `Bob's recorded endpoint for Alice: ${st.endpoint}`;
+      }
+
+      document.querySelectorAll("[data-dd-act]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const act = btn.dataset.ddAct;
+          if (act === "handshake") {
+            st.active = true;
+            st.counter = 0;
+            st.endpoint = "198.51.100.10:51820";
+            st.lines = [
+              "1) Alice -> Bob: HandshakeInit (eph=jZ7o77AQ, staticPub=ENCRYPTED, ts=TAI64N)",
+              "2) Bob verifies staticPub + strictly greater timestamp -> derives symmetric keys",
+              "3) Bob -> Alice: HandshakeResp (1-RTT complete! ChaCha20-Poly1305 ready)"
+            ];
+          } else if (!st.active) {
+            st.drops++;
+            st.lines.push("SILENT DROP: No active session yet — run step 1 handshake first.");
+          } else if (act === "send") {
+            const c = st.counter++;
+            st.lines.push(`TX counter=${c} from ${st.endpoint} -> AEAD OK, replay window accepts #${c}`);
+          } else if (act === "replay") {
+            if (st.counter === 0) {
+              st.lines.push("Send at least one frame in step 2 before testing replay.");
+            } else {
+              st.drops++;
+              st.lines.push("REPLAY counter=0 -> bitmap already set -> SILENT DROP (0 bytes replied)");
+            }
+          } else if (act === "roam") {
+            const c = st.counter++;
+            st.endpoint = "203.0.113.77:41234";
+            st.lines.push(`ROAM counter=${c} from 203.0.113.77:41234 -> AEAD OK -> Bob silently updates Alice's endpoint!`);
+          } else if (act === "forge") {
+            st.drops++;
+            if (st.bugMode) {
+              st.endpoint = "198.51.100.250:9999 (HIJACKED!)";
+              st.lines.push("BUG TRIGGERED: peer.Endpoint overwritten BEFORE aeadOpen! Packet dropped, but Bob now sends Alice's replies to the attacker!");
+            } else {
+              st.lines.push("ATTACKER 198.51.100.250:9999 tampered ciphertext -> Poly1305 FAIL -> SILENT DROP (Alice's endpoint untouched!)");
+            }
+          }
+          if (st.lines.length > 7) st.lines = st.lines.slice(-7);
+          renderDD();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
