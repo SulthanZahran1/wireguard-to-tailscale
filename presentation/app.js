@@ -17,81 +17,77 @@
       points: [
         "Core thesis: How a 4,000-line encrypted tunnel becomes a zero-config peer-to-peer mesh — without putting a central VPN bottleneck in the middle of your traffic.",
         "Traditional VPNs force every packet through a central VPS gateway (latency, bottleneck, single point of failure).",
-        "Click the topology toggle live: WireGuard gives fast direct encrypted tunnels, and Tailscale adds the control plane + NAT traversal so you never configure tunnels by hand."
+        "Click the topology toggle live: WireGuard gives fast direct encrypted tunnels, and Tailscale adds the control plane + NAT traversal."
       ],
-      qa: "Audience question to expect: 'Wait, isn't Tailscale still centralized?' Answer: Control plane is centralized, data plane is peer-to-peer. We prove how on Slide 6."
+      qa: "Audience question to expect: 'Wait, isn't Tailscale still centralized?' Answer: Control plane is centralized, data plane is peer-to-peer (Slide 6)."
     },
     {
       points: [
         "Everything in WireGuard and Tailscale builds on three simple building blocks — no prior networking background needed.",
-        "CIDR /N freezes the first N of 32 bits: /32 is 1 machine, /16 is 65,536, /0 is the whole internet. Click 10.20.1.5 vs 10.20.9.9 to show Longest Prefix Match.",
-        "Encapsulation: your private overlay packet (10.0.0.1 -> 10.0.0.2) is encrypted inside a public UDP envelope so ISPs can route it without reading it.",
-        "NAT sticky notes: your home router collapses many LAN devices onto one public IP using ports — and drops any unsolicited inbound packet."
+        "CIDR /N freezes the first N of 32 bits (/32 = 1 machine, /16 = 65,536, /0 = whole internet).",
+        "Click Send Outbound -> VPS to show outer public UDP vs encrypted inner IP, then click Stranger Probes Router to show NAT dropping unsolicited inbound traffic."
       ],
-      qa: "Key takeaway to emphasize: ports are how one public IP serves an entire home LAN, and routers drop unsolicited inbound packets."
+      qa: "Need to prove CIDR bit math live? Click 'Deep dive: CIDR & NAT Lab' to jump straight to the interactive matcher."
     },
     {
       points: [
-        "WireGuard binds each peer's public key to a list of AllowedIPs. That single table runs in both directions.",
-        "Outbound: find the longest-prefix match for the packet's destination IP, then encrypt to that peer's public key.",
-        "Inbound: after decrypting with Peer X's key, look up the inner source IP — LPM must resolve back to Peer X. Run the Mallory spoof live: even though 10.0.0.2 sits inside Mallory's /24, Alice's /32 wins so WireGuard drops it."
+        "WireGuard binds each peer's public key to AllowedIPs. That single table runs both outbound (pick peer key) and inbound (verify inner source IP).",
+        "Click Mallory spoofs Src 10.0.0.2: even though 10.0.0.2 sits inside Mallory's /24, Alice owns 10.0.0.2/32 — longest-prefix match wins, so WireGuard drops it."
       ],
-      qa: "Point out the practical consequence: a compromised branch gateway cannot spoof packets pretending to be your laptop."
+      qa: "For engineers asking to see the exact Go rule, click 'Deep dive: AllowedIPs & Code'."
     },
     {
       points: [
-        "WireGuard uses a fixed cryptographic suite (X25519 key agreement, ChaCha20-Poly1305 encryption, BLAKE2s hashing) inside the 1-RTT Noise_IK handshake.",
-        "Walk through steps 1 to 5 live. Unknown peer, bad tag, or replayed timestamp produces zero bytes back — invisible to port scanners.",
-        "Show step 4 (Wi-Fi -> 5G roaming) and step 5 (forged hijack) back to back: roaming only updates the endpoint after AEAD verification passes."
+        "WireGuard uses UDP instead of TCP so inner TCP apps don't trigger TCP-over-TCP retry storms on packet loss.",
+        "Click Switch Wi-Fi -> 5G: because UDP has no connection pinned to one IP, Bob silently updates Alice's endpoint after authenticating her packet.",
+        "Click Probe with Scanner: invalid packets get zero bytes back, making UDP :51820 invisible to port scanners."
       ],
-      qa: "Why no cipher negotiation? Fixed modern primitives eliminate downgrade attacks and keep the kernel implementation tiny (~4,000 lines)."
+      qa: "Noise_IK cryptography, sliding replay bitmap, and the 1-line roaming order bug live in the Lab 02 Deep-Dive article."
     },
     {
       points: [
-        "WireGuard gives you a rock-solid encrypted pipe — and stops there on purpose. Scaling raw WireGuard across real teams hits four immediate walls.",
-        "Drag the fleet slider up to 40+ nodes: an N-node mesh needs N*(N-1) peer entries, so adding one laptop means editing every other machine.",
-        "No built-in IPAM or key revocation, two NAT-ed devices stall in deadlock, and WireGuard only knows public keys — never users, roles, or port-level ACLs."
+        "WireGuard gives you a rock-solid encrypted pipe — and stops there on purpose. Scaling raw WireGuard across teams hits four walls.",
+        "Drag the fleet slider up to 40+ nodes: an N-node mesh needs N*(N-1) peer entries, and adding one laptop touches every other machine.",
+        "Two firewalled devices behind home Wi-Fi and 5G sit in NAT-to-NAT deadlock with no way to initiate raw WireGuard."
       ],
-      qa: "Emphasize that WireGuard is not broken — it deliberately leaves coordination and NAT traversal to a higher layer."
+      qa: "Emphasize that WireGuard isn't broken — it deliberately leaves coordination and NAT traversal to a higher layer."
     },
     {
       points: [
-        "Tailscale solves the WireGuard wall by splitting the system in two: a central Coordination Server pushes NetMap updates, while your packets still travel directly over WireGuard.",
-        "Three distinct keys: MachineKey (long-lived device identity with Coord), NodeKey (rotatable WireGuard key), and DiscoKey (path discovery probes).",
-        "Click Add Node and Rotate Bob's NodeKey live: automatic 100.64.0.0/10 IPAM, O(1) operator updates, and private keys never leave the device."
+        "Tailscale splits the system cleanly: a central Coordination Server pushes NetMap updates, while your packets still travel direct over WireGuard.",
+        "Three distinct keys: MachineKey (device identity), NodeKey (rotatable WireGuard key), and DiscoKey (path discovery).",
+        "Click Rotate Bob's NodeKey: O(1) control update pushes NetMap rev to every peer — private keys never touch the server."
       ],
       qa: "Coord sees who may talk — never what they say."
     },
     {
       points: [
-        "Two laptops behind NATs face a deadlock: neither router accepts unsolicited inbound packets. Tailscale breaks it by exploiting how NATs allocate ports.",
-        "Easy NAT (EIM) always maps your socket to the same external port regardless of destination, so STUN + simultaneous UDP hole punching works in 2 packets.",
-        "Hard NAT (EDM) assigns a fresh external port per destination, breaking naive 1-to-1 STUN. Click Birthday Paradox Spray: Easy sprays ~512 pinholes while Hard opens ~512 sockets toward Easy's known port — over 64,511 ports, collision exceeds 98%."
+        "Click through all three NAT pairs: Easy <-> Easy connects directly in 2 simultaneous UDP packets using STUN.",
+        "Easy <-> Hard fails naive STUN because Hard NAT picks a fresh external port per destination — Tailscale breaks through via the Birthday Paradox (512 x 512 over 64,511 ports = >98% collision).",
+        "Hard <-> Hard cannot punch directly — which sets up DERP on the very next slide."
       ],
-      qa: "Birthday paradox math: 1 - (1 - 512/64511)^512 is ~98.3%."
+      qa: "Click 'Deep dive: NAT Port Grid Lab' to run the live 192-cell port collision visualizer."
     },
     {
       points: [
-        "Waiting for NAT traversal before sending packet #1 feels slow and fragile. Tailscale flips the order with DERP and MagicSock.",
-        "DERP (HTTPS/TCP 443) relays already-encrypted WireGuard frames addressed by destination NodeKey. Firewalls rarely block 443, and DERP sees only ciphertext.",
-        "Click 1 (DERP immediate), 2 (Disco CallMeMaybe + UDP Ping/Pong upgrades live to Direct UDP), and 3 (NAT reboots -> instant fallback to DERP) without dropping the tunnel."
+        "Waiting for hole punching before sending packet #1 feels slow and fragile. Tailscale flips the order with DERP and MagicSock.",
+        "Packet #1 ships immediately over DERP (TCP/443 — rarely blocked, sees only ciphertext). Click Upgrade via Disco to flip live to Direct UDP, then Reboot NAT to show zero-drop fallback."
       ],
-      qa: "Can DERP read your packets? Never — the payload is already WireGuard-encrypted end-to-end."
+      qa: "Can DERP read traffic? Never — frames are already WireGuard-encrypted end-to-end."
     },
     {
       points: [
-        "Once every node receives an authenticated NetMap and speaks WireGuard, four major capabilities drop out with almost no extra infrastructure.",
-        "Receiver-enforced ACLs compile into per-node PacketFilter rules evaluated at the destination after decryption. MagicDNS resolves short names locally via 100.100.100.100.",
-        "Subnet Routers (192.168.10.0/24) and Exit Nodes (0.0.0.0/0) are just peers advertising prefixes in AllowedIPs. End on Tailnet Lock: Ed25519 signing stops even a compromised Coord Server from injecting a rogue peer."
+        "Click through all 4 rows: Receiver ACLs avoid central firewall hairpins; MagicDNS resolves short names locally; Subnets and Exit Nodes are literally just AllowedIPs routes.",
+        "End on Tailnet Lock: Ed25519 signatures stop even a compromised Coordination Server from silently injecting a rogue peer."
       ],
-      qa: "Why receiver-enforced ACLs? No central firewall hairpin, and the receiver already cryptographically verified the sender's WireGuard key."
+      qa: "Click 'Deep dive: Policy & Lock Sandbox' to live-test ACLs and a simulated Coordination Server hack."
     },
     {
       points: [
-        "Every layer solves one concrete job and delegates the rest. Click any layer to inspect what it owns, what breaks without it, and how to run its Go lab locally.",
-        "Point engineers in the room to `make test` and `make lab-01` .. `make lab-07` in this repo to run every protocol mechanic in Go."
+        "Click through the 5 stack layers to tie the entire story together from WireGuard up to Tailnet Lock.",
+        "Each layer links straight to its interactive deep-dive section and runnable `make lab-0X` Go program."
       ],
-      qa: "Great closing line: WireGuard is the engine; Tailscale is the transmission, steering, and GPS."
+      qa: "Closing line: WireGuard is the engine; Tailscale is the transmission, steering, and GPS."
     }
   ];
 
@@ -103,7 +99,7 @@
     notesBody.innerHTML = `
       <div class="lab-sub">Slide ${current + 1}: ${slides[current].dataset.title}</div>
       <ul class="point-list">
-        ${note.points.map((p) => `<li><span>${p}</span></li>`).join("")}
+        ${note.points.map((p) => `<li>${p}</li>`).join("")}
       </ul>
       <div class="notes-qa"><strong>Q&amp;A Cue:</strong> ${note.qa}</div>
     `;
@@ -169,15 +165,11 @@
   }
 
   document.getElementById("btnOverview").addEventListener("click", () => toggleOverview());
-  document.getElementById("btnSummaryGrid").addEventListener("click", () => toggleOverview(true));
   document.getElementById("btnCloseOverview").addEventListener("click", () => toggleOverview(false));
 
   document.getElementById("btnFull").addEventListener("click", () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
-    }
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
   });
 
   document.addEventListener("keydown", (e) => {
@@ -204,18 +196,12 @@
     }
   });
 
-  // =========================================================================
-  // SLIDE 1: HERO TOPOLOGY TOGGLE
-  // =========================================================================
-  let heroMode = "mesh";
+  // --- SLIDE 1: HERO TOPOLOGY ---
   function setHeroMode(mode) {
-    heroMode = mode;
     const isMesh = mode === "mesh";
     document.getElementById("heroMeshGroup").style.display = isMesh ? "" : "none";
     document.getElementById("heroHubGroup").style.display = isMesh ? "none" : "";
-    document.getElementById("heroTopoTitle").textContent = isMesh
-      ? "Peer-to-Peer Mesh"
-      : "Traditional Hub VPN";
+    document.getElementById("heroTopoTitle").textContent = isMesh ? "Peer-to-Peer Mesh" : "Traditional Hub VPN";
     document.getElementById("heroKpiPath").textContent = isMesh ? "Direct" : "Hairpin";
     document.getElementById("heroKpiBottle").textContent = isMesh ? "None" : "1 VPS";
     document.getElementById("heroKpiBlind").textContent = isMesh ? "Never" : "Decrypted";
@@ -226,194 +212,73 @@
   document.querySelectorAll("[data-hero-mode]").forEach((b) => {
     b.addEventListener("click", () => setHeroMode(b.dataset.heroMode));
   });
-  document.getElementById("heroModeToggle").addEventListener("click", () => {
-    setHeroMode(heroMode === "mesh" ? "hub" : "mesh");
-  });
 
-  // =========================================================================
-  // SLIDE 2: CIDR + NAT LAB
-  // =========================================================================
-  function parseIPv4(str) {
-    const parts = str.trim().split(".");
-    if (parts.length !== 4) return null;
-    let out = 0;
-    for (const p of parts) {
-      if (!/^\d+$/.test(p)) return null;
-      const n = Number(p);
-      if (n < 0 || n > 255) return null;
-      out = ((out << 8) | n) >>> 0;
-    }
-    return out;
-  }
-
-  function matchPrefix(ipInt, baseInt, bits) {
-    if (bits === 0) return true;
-    const mask = (0xffffffff << (32 - bits)) >>> 0;
-    return ((ipInt & mask) >>> 0) === ((baseInt & mask) >>> 0);
-  }
-
-  const cidrRules = [
-    { prefix: "10.20.1.5/32", base: "10.20.1.5", bits: 32, count: "1", owner: "alice-laptop" },
-    { prefix: "10.20.0.0/16", base: "10.20.0.0", bits: 16, count: "65,536", owner: "office-gw" },
-    { prefix: "0.0.0.0/0", base: "0.0.0.0", bits: 0, count: "4,294,967,296", owner: "exit-node" }
-  ];
-
-  const cidrInput = document.getElementById("cidrInput");
-  const cidrTbody = document.querySelector("#cidrTable tbody");
-  const cidrStatus = document.getElementById("cidrStatus");
-
-  function evalCidr() {
-    const ipInt = parseIPv4(cidrInput.value);
-    if (ipInt === null) {
-      cidrStatus.className = "status-banner is-bad";
-      cidrStatus.textContent = "Enter a valid IPv4 address like 10.20.1.5.";
-      return;
-    }
-    let best = null;
-    const rows = cidrRules.map((r) => {
-      const ok = matchPrefix(ipInt, parseIPv4(r.base), r.bits);
-      if (ok && (!best || r.bits > best.bits)) best = r;
-      return { ...r, ok };
-    });
-    cidrTbody.innerHTML = rows
-      .map((r) => {
-        const isWinner = best && best.prefix === r.prefix;
-        return `<tr class="${isWinner ? "is-match" : ""}">
-          <td><code>${r.prefix}</code></td>
-          <td>${r.bits} / 32</td>
-          <td>${r.count}</td>
-          <td>${isWinner ? `Winner (${r.owner})` : r.ok ? "Matches (less specific)" : "No match"}</td>
-        </tr>`;
-      })
-      .join("");
-    cidrStatus.className = "status-banner is-ok";
-    cidrStatus.innerHTML = `<strong>Longest Prefix Match:</strong> <code>${cidrInput.value.trim()}</code> routes to <strong>${best.owner}</strong> via <code>${best.prefix}</code> (${best.bits} frozen bits).`;
-  }
-  cidrInput.addEventListener("input", evalCidr);
-  document.querySelectorAll("[data-cidr-preset]").forEach((b) => {
-    b.addEventListener("click", () => {
-      cidrInput.value = b.dataset.cidrPreset;
-      evalCidr();
-    });
-  });
-  evalCidr();
-
-  document.querySelectorAll("[data-prim-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const tab = btn.dataset.primTab;
-      document.querySelectorAll("[data-prim-tab]").forEach((b) => b.classList.toggle("is-active", b === btn));
-      document.getElementById("primTabCidr").style.display = tab === "cidr" ? "grid" : "none";
-      document.getElementById("primTabNat").style.display = tab === "nat" ? "grid" : "none";
-    });
-  });
-
-  let natPinholeReady = false;
+  // --- SLIDE 2: ENVELOPE + NAT ---
   const natOuterFlow = document.getElementById("natOuterFlow");
   const natInnerFlow = document.getElementById("natInnerFlow");
-  const natTableLog = document.getElementById("natTableLog");
   const natSimStatus = document.getElementById("natSimStatus");
+  const primBadge = document.getElementById("primBadge");
 
   document.getElementById("btnNatSend").addEventListener("click", () => {
-    natPinholeReady = true;
+    primBadge.textContent = "Home NAT: pinhole open for VPS";
     natOuterFlow.textContent = "198.51.100.42:49152 → 203.0.113.5:51820";
     natInnerFlow.textContent = '10.0.0.1 → 10.0.0.2 ("GET /health")';
-    natTableLog.textContent =
-      "Router NAT Table:\n  ext 198.51.100.42:49152  <-->  remote 203.0.113.5:51820  ==>  LAN 192.168.1.10:51820";
     natSimStatus.className = "status-banner is-ok";
-    natSimStatus.textContent = "Outbound sent! Router rewrote 192.168.1.10 -> 198.51.100.42:49152 and created a sticky note expecting replies from 203.0.113.5:51820.";
-  });
-
-  document.getElementById("btnNatReply").addEventListener("click", () => {
-    if (!natPinholeReady) {
-      natSimStatus.className = "status-banner is-warn";
-      natSimStatus.textContent = "No sticky note exists yet — send an outbound packet in step 1 first.";
-      return;
-    }
-    natOuterFlow.textContent = "203.0.113.5:51820 → 198.51.100.42:49152";
-    natInnerFlow.textContent = '10.0.0.2 → 10.0.0.1 ("200 OK")';
-    natSimStatus.className = "status-banner is-ok";
-    natSimStatus.textContent = "DELIVERED: Remote address matches the sticky note, so NAT rewrites destination back to 192.168.1.10:51820.";
+    natSimStatus.textContent = "DELIVERED: Router mapped LAN port → public :49152 and saved a sticky note for replies from VPS.";
   });
 
   document.getElementById("btnNatStranger").addEventListener("click", () => {
+    primBadge.textContent = "Home NAT: unsolicited packet dropped";
     natOuterFlow.textContent = "198.51.100.99:40000 → 198.51.100.42:49152";
     natInnerFlow.textContent = "(unsolicited inbound UDP)";
     natSimStatus.className = "status-banner is-bad";
-    natSimStatus.textContent = "DROPPED AT ROUTER: 198.51.100.99:40000 has no matching sticky note in the NAT table, so the firewall discards it immediately.";
+    natSimStatus.textContent = "DROPPED: Stranger has no sticky note in the NAT table, so the router discards it.";
   });
 
-  // =========================================================================
-  // SLIDE 3: CRYPTOKEY ROUTING
-  // =========================================================================
-  const ckPeers = [
-    { id: "alice", name: "alice", prefix: "10.0.0.2/32", base: "10.0.0.2", bits: 32 },
-    { id: "mallory", name: "mallory", prefix: "10.0.0.0/24", base: "10.0.0.0", bits: 24 },
-    { id: "exit", name: "exit-node", prefix: "0.0.0.0/0", base: "0.0.0.0", bits: 0 }
-  ];
+  // --- SLIDE 3: CRYPTOKEY ROUTING ---
+  function setCkVisual(spoof) {
+    const aLine = document.getElementById("ckAliceLine");
+    const mLine = document.getElementById("ckMalloryLine");
+    const aBox = document.getElementById("ckAliceBox");
+    const mBox = document.getElementById("ckMalloryBox");
+    const res = document.getElementById("ckResult");
 
-  function ckLpm(ipStr) {
-    const ipInt = parseIPv4(ipStr);
-    let best = null;
-    for (const p of ckPeers) {
-      if (matchPrefix(ipInt, parseIPv4(p.base), p.bits)) {
-        if (!best || p.bits > best.bits) best = p;
-      }
-    }
-    return best;
-  }
+    if (spoof) {
+      aLine.setAttribute("stroke", "#a1a1aa");
+      aLine.setAttribute("stroke-width", "2");
+      aLine.classList.remove("wire-flow");
+      aBox.setAttribute("stroke", "#09090b");
+      aBox.setAttribute("fill", "#ffffff");
 
-  const ckResult = document.getElementById("ckResult");
-  function highlightCkRow(peerId, cls) {
-    document.querySelectorAll("#ckPeerRows tr").forEach((tr) => {
-      tr.classList.remove("is-ok", "is-bad", "is-match");
-      if (tr.dataset.peer === peerId) tr.classList.add(cls);
-    });
-  }
+      mLine.setAttribute("stroke", "#dc2626");
+      mLine.setAttribute("stroke-width", "3");
+      mLine.classList.add("wire-flow");
+      mBox.setAttribute("stroke", "#dc2626");
+      mBox.setAttribute("fill", "#fdecec");
 
-  function evalCkInbound() {
-    const auth = document.getElementById("ckAuthPeer").value;
-    const src = document.getElementById("ckSrcIp").value;
-    const owner = ckLpm(src);
-    if (owner.id === auth) {
-      highlightCkRow(owner.id, "is-ok");
-      ckResult.className = "status-banner is-ok";
-      ckResult.innerHTML = `<strong>ACCEPT:</strong> Packet decrypted as <code>${auth}</code>, and LPM for <code>${src}</code> resolves to <code>${owner.name}</code> (<code>${owner.prefix}</code>).`;
+      res.className = "status-banner is-bad";
+      res.textContent = "DROP: Decrypted with Mallory's key, but longest-prefix match for 10.0.0.2 belongs to Alice (/32).";
     } else {
-      highlightCkRow(owner.id, "is-bad");
-      ckResult.className = "status-banner is-bad";
-      ckResult.innerHTML = `<strong>DROP (Spoof Blocked):</strong> Decrypted as <code>${auth}</code>, but LPM for <code>${src}</code> belongs to <strong>${owner.name}</strong> (<code>${owner.prefix}</code>), not <code>${auth}</code>.`;
+      mLine.setAttribute("stroke", "#a1a1aa");
+      mLine.setAttribute("stroke-width", "2");
+      mLine.classList.remove("wire-flow");
+      mBox.setAttribute("stroke", "#09090b");
+      mBox.setAttribute("fill", "#ffffff");
+
+      aLine.setAttribute("stroke", "#0f9d68");
+      aLine.setAttribute("stroke-width", "3");
+      aLine.classList.add("wire-flow");
+      aBox.setAttribute("stroke", "#0f9d68");
+      aBox.setAttribute("fill", "#e6f6ef");
+
+      res.className = "status-banner is-ok";
+      res.textContent = "ACCEPT: Decrypted with Alice's key, and LPM(10.0.0.2) resolves to Alice (10.0.0.2/32).";
     }
   }
+  document.getElementById("btnCkAlice").addEventListener("click", () => setCkVisual(false));
+  document.getElementById("btnCkSpoof").addEventListener("click", () => setCkVisual(true));
 
-  function evalCkOutbound() {
-    const dst = document.getElementById("ckDstIp").value;
-    const owner = ckLpm(dst);
-    highlightCkRow(owner.id, "is-match");
-    ckResult.className = "status-banner is-ok";
-    ckResult.innerHTML = `<strong>ENCRYPT &amp; SEND:</strong> Outbound destination <code>${dst}</code> matched <code>${owner.prefix}</code> -> encrypted with <strong>${owner.name}</strong>'s public key.`;
-  }
-
-  document.querySelectorAll("[data-ck-dir]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const dir = btn.dataset.ckDir;
-      document.querySelectorAll("[data-ck-dir]").forEach((b) => b.classList.toggle("is-active", b === btn));
-      document.getElementById("ckInboundControls").style.display = dir === "inbound" ? "flex" : "none";
-      document.getElementById("ckOutboundControls").style.display = dir === "outbound" ? "flex" : "none";
-      document.getElementById("ckCodeRule").textContent =
-        dir === "inbound"
-          ? "func onInbound(authKey, pkt) {\n  owner := longestPrefixMatch(pkt.Src)\n  if owner != authKey { return DROP } // anti-spoof\n  deliver(pkt)\n}"
-          : "func onOutbound(pkt) {\n  peer := longestPrefixMatch(pkt.Dst)\n  sendUDP(peer.Endpoint, encrypt(peer.PubKey, pkt))\n}";
-      if (dir === "inbound") evalCkInbound();
-      else evalCkOutbound();
-    });
-  });
-  document.getElementById("btnCkEval").addEventListener("click", evalCkInbound);
-  document.getElementById("btnCkRoute").addEventListener("click", evalCkOutbound);
-  evalCkInbound();
-
-  // =========================================================================
-  // SLIDE 4: ROAMING & SCANNER SILENCE (DEEP DIVE MOVED TO deep-dive.html)
-  // =========================================================================
+  // --- SLIDE 4: ROAMING & SILENCE ---
   let on5G = false;
   function renderRoam(scannerHit) {
     const wifiLine = document.getElementById("roamWifiLine");
@@ -458,28 +323,23 @@
       scanLine.setAttribute("stroke", "#dc2626");
       scanBox.setAttribute("stroke", "#dc2626");
       status.className = "status-banner is-bad";
-      status.textContent = "SCANNER PROBED UDP :51820 -> 0 bytes returned. Endpoint untouched (invalid AEAD tag).";
+      status.textContent = "SCANNER PROBED UDP :51820 -> 0 bytes returned. Endpoint untouched.";
     } else {
       scanLine.setAttribute("stroke", "#3f3f46");
       scanBox.setAttribute("stroke", "#3f3f46");
       status.className = "status-banner is-ok";
       status.textContent = on5G
-        ? "ROAMED TO 5G: Valid encrypted frame arrived from 203.0.113.77 -> Bob updated endpoint with zero reconnect."
-        : "Tunnel active on Wi-Fi (198.51.100.10) — zero drops if Alice switches networks.";
+        ? "ROAMED TO 5G: Valid encrypted frame arrived from 203.0.113.77 -> zero reconnect."
+        : "Tunnel active on Wi-Fi — SSH stays connected if Alice's IP changes.";
     }
   }
-
   document.getElementById("btnRoamToggle").addEventListener("click", () => {
     on5G = !on5G;
     renderRoam(false);
   });
-  document.getElementById("btnRoamScan").addEventListener("click", () => {
-    renderRoam(true);
-  });
+  document.getElementById("btnRoamScan").addEventListener("click", () => renderRoam(true));
 
-  // =========================================================================
-  // SLIDE 5: WIREGUARD WALL MESH SLIDER
-  // =========================================================================
+  // --- SLIDE 5: WIREGUARD WALL ---
   const wallSlider = document.getElementById("wallSlider");
   const wallSvg = document.getElementById("wallMeshSvg");
 
@@ -512,178 +372,80 @@
     for (let i = 0; i < drawN; i++) {
       dots += `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${i === 0 ? 5.5 : 4}" fill="${i === 0 ? "#ffffff" : "#f8d7e5"}" />`;
     }
-    const capNote = n > 20 ? `<text x="210" y="194" text-anchor="middle" fill="#a1a1aa" font-size="10.5">Showing 20 of ${n} nodes (${stanzas.toLocaleString()} total peer configs)</text>` : "";
-    wallSvg.innerHTML = edges + dots + capNote;
+    wallSvg.innerHTML = edges + dots;
   }
   wallSlider.addEventListener("input", updateWall);
   updateWall();
 
-  // =========================================================================
-  // SLIDE 6: TAILSCALE CONTROL PLANE
-  // =========================================================================
+  // --- SLIDE 6: CONTROL PLANE ---
+  let cpRev = 2;
   function randKey() {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    const c = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
     let s = "";
-    for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    for (let i = 0; i < 8; i++) s += c[Math.floor(Math.random() * c.length)];
     return s;
   }
-
-  const extraNames = ["prod-api", "office-nas", "ci-runner", "staging-db", "dev-mac"];
-  const cpState = {
-    rev: 2,
-    nextHost: 3,
-    nodes: [
-      { name: "alice-laptop", ip: "100.64.0.1", nodeKey: "dEDjb3xD" },
-      { name: "bob-phone", ip: "100.64.0.2", nodeKey: "iQCjBtgl" }
-    ]
-  };
-
-  function renderCP(msg, cls = "is-ok") {
-    document.getElementById("cpRevBadge").textContent = `NetMap Revision ${cpState.rev}`;
-    document.getElementById("cpTableBody").innerHTML = cpState.nodes
-      .map(
-        (n) => `<tr>
-          <td><strong>${n.name}</strong></td>
-          <td><code>${n.ip}</code></td>
-          <td><code>${n.nodeKey}...</code></td>
-          <td><span style="color:var(--muted)">Never uploaded</span></td>
-        </tr>`
-      )
-      .join("");
-    const st = document.getElementById("cpStatus");
-    st.className = `status-banner ${cls}`;
-    st.textContent = msg;
-  }
-
-  document.getElementById("btnCpAdd").addEventListener("click", () => {
-    const name = extraNames[(cpState.nextHost - 3) % extraNames.length];
-    const ip = `100.64.0.${cpState.nextHost++}`;
-    cpState.nodes.push({ name, ip, nodeKey: randKey() });
-    cpState.rev++;
-    renderCP(`Added ${name} (${ip}). Coord pushed NetMap rev ${cpState.rev} to all ${cpState.nodes.length} nodes automatically.`);
-  });
-
   document.getElementById("btnCpRotate").addEventListener("click", () => {
-    const bob = cpState.nodes.find((n) => n.name === "bob-phone");
-    if (!bob) return;
-    bob.nodeKey = randKey();
-    cpState.rev++;
-    renderCP(`Rotated Bob's WireGuard NodeKey to ${bob.nodeKey}... — MachineKey and IP (${bob.ip}) stayed unchanged.`);
+    cpRev++;
+    const k = randKey();
+    document.getElementById("cpRevBadge").textContent = `NetMap rev ${cpRev}`;
+    document.getElementById("cpCoordSub").textContent = `Pushes NetMap rev ${cpRev} (public keys only)`;
+    document.getElementById("cpBobKeySvg").textContent = `Node: ${k}…`;
+    document.getElementById("cpStatus").textContent = `Rotated Bob's WireGuard key to ${k}… — Alice synced automatically in O(1).`;
   });
 
-  document.getElementById("btnCpRevoke").addEventListener("click", () => {
-    if (cpState.nodes.length <= 2) {
-      renderCP("Keep at least Alice and Bob in the demo — add a node first to test revocation.", "is-warn");
-      return;
+  // --- SLIDE 7: NAT TRAVERSAL ---
+  const natCases = {
+    ee: {
+      badge: "Scenario: Easy ↔ Easy",
+      method: "STUN",
+      pkts: "2",
+      hit: "Direct",
+      cls: "is-ok",
+      msg: "Both routers keep stable ports — simultaneous UDP probes open both pinholes in 2 packets."
+    },
+    eh: {
+      badge: "Scenario: Easy ↔ Hard",
+      method: "Birthday",
+      pkts: "~720",
+      hit: ">98%",
+      cls: "is-ok",
+      msg: "Naive 1-to-1 STUN fails, so Easy sprays 512 ports while Hard opens 512 sockets — birthday collision punches through!"
+    },
+    hh: {
+      badge: "Scenario: Hard ↔ Hard",
+      method: "DERP",
+      pkts: "Relay",
+      hit: "Fallback",
+      cls: "is-warn",
+      msg: "Neither router has a predictable port — Tailscale routes encrypted WireGuard seamlessly over DERP (next slide)."
     }
-    const removed = cpState.nodes.pop();
-    cpState.rev++;
-    renderCP(`Revoked ${removed.name} (${removed.ip}). Next NetMap removes its WireGuard peer from every remaining node immediately.`, "is-warn");
-  });
-
-  renderCP("O(1) control updates — NetMap syncs automatically to every peer.");
-
-  // =========================================================================
-  // SLIDE 7: NAT TRAVERSAL & BIRTHDAY PARADOX
-  // =========================================================================
-  const portGrid = document.getElementById("portGrid");
-  const GRID_CELLS = 192; // 32 x 6 visual buckets representing the 64,511 port space
-  function buildPortGrid() {
-    portGrid.innerHTML = Array.from({ length: GRID_CELLS }, () => `<div class="port-cell"></div>`).join("");
-  }
-  buildPortGrid();
-
-  const natTravResult = document.getElementById("natTravResult");
-
-  document.getElementById("btnNatPunch").addEventListener("click", () => {
-    buildPortGrid();
-    const a = document.getElementById("natModeA").value;
-    const b = document.getElementById("natModeB").value;
-    const cells = portGrid.children;
-
-    if (a === "EIM" && b === "EIM") {
-      cells[42].classList.add("is-hit");
-      natTravResult.className = "status-banner is-ok";
-      natTravResult.textContent =
-        "DIRECT UDP SUCCEEDED (2 packets): Both NATs are Easy (EIM), so STUN's observed ports match the peer-bound ports. Both pinholes open simultaneously.";
-    } else if (a === "EDM" && b === "EDM") {
-      cells[28].classList.add("is-easy");
-      cells[139].classList.add("is-hard");
-      natTravResult.className = "status-banner is-bad";
-      natTravResult.textContent =
-        "STALEMATE (Hard <-> Hard): Both routers picked brand-new external ports for each other than STUN saw. Neither pinhole matches — Tailscale routes via DERP.";
-    } else {
-      cells[42].classList.add("is-easy");
-      cells[155].classList.add("is-hard");
-      natTravResult.className = "status-banner is-bad";
-      natTravResult.textContent =
-        "NAIVE 1-TO-1 FAILED (Easy <-> Hard): The Hard NAT allocated a different external port for the peer than STUN observed. Now try step 2: Birthday Paradox Spray!";
-    }
-  });
-
-  document.getElementById("btnNatBirthday").addEventListener("click", () => {
-    buildPortGrid();
-    const a = document.getElementById("natModeA").value;
-    const b = document.getElementById("natModeB").value;
-    const cells = portGrid.children;
-
-    if (a === "EDM" && b === "EDM") {
-      natTravResult.className = "status-banner is-warn";
-      natTravResult.textContent =
-        "Both sides are Hard NAT (EDM), so neither side has a stable known port to target. MagicSock stays safely on DERP (TCP/443).";
-      return;
-    }
-
-    // Visualize Easy spraying ~512 ports (mapped onto ~36 visual buckets) vs Hard probing until hit
-    const easySet = new Set();
-    while (easySet.size < 36) easySet.add(Math.floor(Math.random() * GRID_CELLS));
-    easySet.forEach((idx) => cells[idx].classList.add("is-easy"));
-
-    let hitIdx = -1;
-    let probes = 0;
-    for (let i = 0; i < 40; i++) {
-      probes++;
-      const pick = Math.floor(Math.random() * GRID_CELLS);
-      if (easySet.has(pick)) {
-        hitIdx = pick;
-        cells[pick].className = "port-cell is-hit";
-        break;
-      }
-      cells[pick].classList.add("is-hard");
-    }
-    const realPort = 10000 + Math.floor(Math.random() * 50000);
-    const estProbes = probes * 12;
-    if (hitIdx >= 0) {
-      natTravResult.className = "status-banner is-ok";
-      natTravResult.textContent = `BIRTHDAY COLLISION HIT on port ${realPort} after ~${estProbes} Hard-NAT probes against 512 Easy-NAT pinholes (magenta cell). Direct UDP tunnel established!`;
-    } else {
-      natTravResult.className = "status-banner is-warn";
-      natTravResult.textContent = "Rare miss (~1.7% chance) — click again to run another spray batch!";
-    }
-  });
-
-  // =========================================================================
-  // SLIDE 8: DERP & MAGICSOCK
-  // =========================================================================
-  const msState = {
-    direct: false,
-    directCount: 0,
-    derpCount: 0,
-    seq: 1,
-    logs: []
   };
+  document.querySelectorAll("[data-nat-case]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const c = natCases[btn.dataset.natCase];
+      document.getElementById("natModeBadge").textContent = c.badge;
+      document.getElementById("natMethodVal").textContent = c.method;
+      document.getElementById("natPktsVal").textContent = c.pkts;
+      document.getElementById("natHitVal").textContent = c.hit;
+      const el = document.getElementById("natCaseResult");
+      el.className = `status-banner ${c.cls}`;
+      el.textContent = c.msg;
+    });
+  });
 
-  function renderMs() {
+  // --- SLIDE 8: DERP & MAGICSOCK ---
+  function renderMs(direct) {
     const badge = document.getElementById("msPathBadge");
-    badge.textContent = msState.direct ? "DIRECT (UDP)" : "DERP (TCP/443)";
-    badge.style.color = msState.direct ? "var(--ok)" : "var(--warn)";
-    document.getElementById("msCounters").textContent = `Direct: ${msState.directCount} · DERP: ${msState.derpCount}`;
-
     const derpPath = document.getElementById("msDerpPath");
     const directPath = document.getElementById("msDirectPath");
     const directLbl = document.getElementById("msDirectLabel");
+    const st = document.getElementById("msStatus");
 
-    if (msState.direct) {
+    badge.textContent = direct ? "DIRECT (UDP)" : "DERP (TCP/443)";
+    badge.style.color = direct ? "var(--ok)" : "var(--warn)";
+
+    if (direct) {
       derpPath.setAttribute("stroke", "#3f3f46");
       derpPath.classList.remove("wire-flow");
       directPath.setAttribute("stroke", "#0f9d68");
@@ -691,6 +453,8 @@
       directPath.classList.add("wire-flow");
       directLbl.textContent = "Direct UDP: active (lowest latency)";
       directLbl.setAttribute("fill", "#0f9d68");
+      st.className = "status-banner is-ok";
+      st.textContent = "UPGRADED: Disco Pong confirmed bidirectional UDP — WireGuard never even restarted.";
     } else {
       derpPath.setAttribute("stroke", "#d97706");
       derpPath.classList.add("wire-flow");
@@ -699,143 +463,66 @@
       directPath.classList.remove("wire-flow");
       directLbl.textContent = "Direct UDP: pinholes closed";
       directLbl.setAttribute("fill", "#a1a1aa");
-    }
-    if (msState.logs.length) {
-      document.getElementById("msLog").textContent = msState.logs.slice(-6).join("\n");
+      st.className = "status-banner is-warn";
+      st.textContent = "FALLBACK TO DERP: NAT pinhole broke -> encrypted frames continue over TCP/443 without dropping the tunnel.";
     }
   }
+  document.getElementById("btnMsUpgrade").addEventListener("click", () => renderMs(true));
+  document.getElementById("btnMsBreak").addEventListener("click", () => renderMs(false));
 
-  document.getElementById("btnMsSend").addEventListener("click", () => {
-    const n = msState.seq++;
-    if (msState.direct) {
-      msState.directCount++;
-      msState.logs.push(`Frame #${n} [wg-ciphertext] -> DIRECT UDP (DERP untouched)`);
-    } else {
-      msState.derpCount++;
-      msState.logs.push(`Frame #${n} [wg-ciphertext] -> DERP TCP/443 (forwarded by NodeKey, zero stall)`);
-    }
-    renderMs();
-  });
-
-  document.getElementById("btnMsUpgrade").addEventListener("click", () => {
-    msState.direct = true;
-    msState.logs.push("Disco: Alice -> DERP -> Bob CallMeMaybe (candidates)");
-    msState.logs.push("Disco: Simultaneous UDP Ping -> Bob replies Pong -> UPGRADED to DIRECT UDP!");
-    renderMs();
-  });
-
-  document.getElementById("btnMsBreak").addEventListener("click", () => {
-    msState.direct = false;
-    msState.logs.push("NAT rebooted! Direct UDP timed out -> MagicSock fell back to DERP seamlessly.");
-    renderMs();
-  });
-
-  // =========================================================================
-  // SLIDE 9: TAILNET FEATURES
-  // =========================================================================
-  document.querySelectorAll("[data-tn-tab]").forEach((btn) => {
+  // --- SLIDE 9: TAILNET SUPERPOWERS ---
+  const featSpecs = {
+    acl: { cls: "is-ok", msg: "No central firewall bottleneck — prod-db evaluates compiled ACL rules locally after WireGuard decryption." },
+    dns: { cls: "is-ok", msg: "Type ssh prod-db instead of 100.64.0.50 — MagicDNS resolves tailnet names locally on 100.100.100.100." },
+    route: { cls: "is-ok", msg: "Subnet routers advertise LAN CIDRs (192.168.10.0/24); Exit Nodes advertise 0.0.0.0/0 — same AllowedIPs rule!" },
+    lock: { cls: "is-bad", msg: "Even if the Coordination Server is hacked, Alice rejects any peer NodeKey missing a valid Ed25519 signature." }
+  };
+  document.querySelectorAll("[data-feat]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const t = btn.dataset.tnTab;
-      document.querySelectorAll("[data-tn-tab]").forEach((b) => b.classList.toggle("is-active", b === btn));
-      document.getElementById("tnTabAcl").style.display = t === "acl" ? "grid" : "none";
-      document.getElementById("tnTabRoute").style.display = t === "route" ? "grid" : "none";
-      document.getElementById("tnTabLock").style.display = t === "lock" ? "grid" : "none";
+      document.querySelectorAll("[data-feat]").forEach((b) => b.classList.toggle("is-active", b === btn));
+      const f = featSpecs[btn.dataset.feat];
+      const banner = document.getElementById("featBanner");
+      banner.className = `status-banner ${f.cls}`;
+      banner.textContent = f.msg;
     });
   });
 
-  function evalAcl() {
-    const caller = document.getElementById("aclCaller").value;
-    const port = document.getElementById("aclPort").value;
-    const res = document.getElementById("aclResult");
-    if (caller === "eng" && port === "5432") {
-      res.className = "status-banner is-ok";
-      res.textContent = "ALLOWED at prod-db: WireGuard proved sender is eng-laptop (100.64.0.10), and TCP:5432 matches prod-db's compiled NetMap PacketFilter.";
-    } else {
-      res.className = "status-banner is-bad";
-      res.textContent = `DENIED at prod-db: ${caller === "eng" ? "eng-laptop" : "intern-laptop"} -> TCP:${port} is dropped locally by prod-db's PacketFilter (no central firewall needed).`;
-    }
-  }
-  document.getElementById("btnAclEval").addEventListener("click", evalAcl);
-  evalAcl();
-
-  const dnsInput = document.getElementById("dnsQuery");
-  const routeResult = document.getElementById("routeResult");
-  function evalRoute() {
-    const q = dnsInput.value.trim().toLowerCase();
-    if (q === "prod-db" || q === "prod-db.tail.ts.net" || q === "100.64.0.50") {
-      routeResult.className = "status-banner is-ok";
-      routeResult.innerHTML = "<strong>MagicDNS + Direct Peer:</strong> <code>prod-db</code> -> <code>100.64.0.50/32</code> -> direct WireGuard tunnel to <code>prod-db</code>.";
-    } else if (q.startsWith("192.168.10.")) {
-      routeResult.className = "status-banner is-ok";
-      routeResult.innerHTML = `<strong>Subnet Router:</strong> <code>${q}</code> matches <code>192.168.10.0/24</code> advertised by <code>office-gw</code> (LAN device needs no Tailscale installed).`;
-    } else {
-      routeResult.className = "status-banner is-warn";
-      routeResult.innerHTML = `<strong>Exit Node:</strong> <code>${q || "1.1.1.1"}</code> falls through to <code>0.0.0.0/0</code> -> full-tunnel internet egress via <code>exit-sg</code>.`;
-    }
-  }
-  dnsInput.addEventListener("input", evalRoute);
-  document.querySelectorAll("[data-route-preset]").forEach((b) => {
-    b.addEventListener("click", () => {
-      dnsInput.value = b.dataset.routePreset;
-      evalRoute();
-    });
-  });
-  evalRoute();
-
-  document.getElementById("btnLockLegit").addEventListener("click", () => {
-    document.getElementById("lockLog").textContent =
-      "Peer: prod-db (NodeKey=mAmST1+2...)\nTailnet Lock sig: ed25519(authorityPriv, NodeKey) -> VALID\nAction: Peer admitted into Alice's WireGuard table.";
-    const lr = document.getElementById("lockResult");
-    lr.className = "status-banner is-ok";
-    lr.textContent = "VERIFIED: Cryptographic attestation matches your trusted signing key.";
-  });
-
-  document.getElementById("btnLockRogue").addEventListener("click", () => {
-    document.getElementById("lockLog").textContent =
-      "Peer: rogue-node (NodeKey=79EmOxtM...) injected by compromised Coord!\nTailnet Lock sig: <missing or invalid>\nAction: REJECTED — Alice refuses to add peer to WireGuard.";
-    const lr = document.getElementById("lockResult");
-    lr.className = "status-banner is-bad";
-    lr.textContent = "BLOCKED BY TAILNET LOCK: Even a fully compromised Coordination Server cannot silently join an unauthorized device to your tailnet.";
-  });
-
-  // =========================================================================
-  // SLIDE 10: STACK LAYER INSPECTOR
-  // =========================================================================
+  // --- SLIDE 10: STACK SUMMARY ---
   const layerSpecs = {
     tailnet: {
       title: "Policy, DNS, Routing & Tailnet Lock",
       cmd: "make lab-07",
       owns: "Receiver ACLs, MagicDNS, Subnet Routers, Exit Nodes, Ed25519 Tailnet Lock.",
       breaks: "Without it: open mesh, raw 100.64.x.y IPs, blind trust in Coord.",
-      code: "EvaluateInboundACL(rules, pkt)      // enforced at receiver\nResolveTailnetRoute(targets, dst)   // /32 > /24 subnet > /0 exit\nVerifyPeer(authorityPub, pub, sig)  // Ed25519 Tailnet Lock"
+      href: "./deep-dive.html#tailnet-features"
     },
     control: {
       title: "Control Plane (Coord & NetMap)",
       cmd: "make lab-04",
       owns: "Machine/Node/Disco keys, 100.64.0.0/10 IPAM, real-time NetMap fan-out.",
       breaks: "Without it: hand-editing N × (N − 1) static wg0.conf files.",
-      code: "coord.Register(name, machinePub, nodePub, discoPub, derp, eps)\ncoord.RotateNodeKey(machinePub, newNodePub)\ncoord.Revoke(stolenMachinePub) // O(1) push to all peers"
+      href: "./deep-dive.html#control-plane"
     },
     magicsock: {
       title: "DERP Relays, Disco & MagicSock",
       cmd: "make lab-06",
       owns: "Instant TCP/443 relay, background Disco probes, live upgrade to direct UDP.",
       breaks: "Without it: Hard-NAT pairs fail, UDP-blocking firewalls break tunnels.",
-      code: "alice.Send(bobPub, wgFrame)       // instant via DERP (TCP/443)\nalice.StartPathUpgrade(bobPub)    // Disco CallMeMaybe -> Ping/Pong\nalice.Send(bobPub, wgFrame2)      // upgraded to DIRECT UDP!"
+      href: "./deep-dive.html#derp-magicsock"
     },
     nat: {
       title: "NAT Traversal & Birthday Paradox",
       cmd: "make lab-05",
       owns: "EIM/EDM detection via STUN, simultaneous UDP hole punching, birthday spray.",
       breaks: "Without it: NAT-to-NAT deadlock forces 100% relayed traffic.",
-      code: "SimultaneousPunch(easyA, intA, easyB, intB, stun) // 2 packets\nBirthdayPunch(easyA, intA, hardB, intB, 512, 512) // >98% hit"
+      href: "./deep-dive.html#nat-traversal"
     },
     wg: {
       title: "WireGuard Data Plane",
       cmd: "make lab-01 && make lab-02",
       owns: "Cryptokey Routing (AllowedIPs), 1-RTT Noise_IK, silent drop, roaming.",
       breaks: "Without it: no fast, auditable end-to-end encrypted transport.",
-      code: "router.ValidateInbound(authPeerKey, pkt) // LPM reverse-path check\nalice.Initiate(bobPub)                   // X25519 + BLAKE2s + ChaCha20\nbob.Open(new5GAddr, transportMsg)        // authenticated roaming"
+      href: "./deep-dive.html#cryptokey"
     }
   };
 
@@ -846,15 +533,13 @@
     document.getElementById("layerDetailCmd").textContent = spec.cmd;
     document.getElementById("layerDetailOwns").textContent = spec.owns;
     document.getElementById("layerDetailBreaks").textContent = spec.breaks;
-    document.getElementById("layerDetailCode").textContent = spec.code;
+    document.getElementById("layerDeepLink").setAttribute("href", spec.href);
   }
-
   document.querySelectorAll("[data-layer]").forEach((btn) => {
     btn.addEventListener("click", () => selectLayer(btn.dataset.layer));
   });
   selectLayer("tailnet");
 
-  // Init from URL hash if present
   const m = window.location.hash.match(/^#slide-(\d+)$/);
   goTo(m ? Number(m[1]) - 1 : 0);
 })();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>From WireGuard to Tailscale — Interactive Engineering Deck</title>
+  <title>From WireGuard to Tailscale — Interactive Deck</title>
   <meta name="description" content="Interactive visual presentation explaining how WireGuard's encrypted data plane evolves into Tailscale's zero-config peer-to-peer mesh." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,6 +19,7 @@
       </div>
       <div class="topbar-meta">
         <span class="section-track" id="sectionTrack">Opening</span>
+        <a class="chrome-btn" href="./deep-dive.html" style="text-decoration:none;">Deep Dive</a>
         <button class="chrome-btn" id="btnOverview" type="button" aria-label="Open slide grid">Grid (G)</button>
         <button class="chrome-btn" id="btnNotes" type="button" aria-pressed="false" aria-label="Toggle speaker notes">Notes (N)</button>
         <button class="chrome-btn" id="btnFull" type="button" aria-label="Toggle fullscreen">Fullscreen (F)</button>
@@ -33,7 +34,7 @@
             <h1 class="hero-title">From WireGuard to Tailscale</h1>
             <div class="btn-row">
               <button class="btn btn-primary" type="button" data-goto="1">Start walkthrough</button>
-              <button class="btn" type="button" id="heroModeToggle">Switch topology</button>
+              <a class="btn" href="./deep-dive.html">Read deep-dive guide →</a>
             </div>
           </div>
 
@@ -48,7 +49,6 @@
 
             <div class="diagram-box">
               <svg id="heroSvg" viewBox="0 0 600 300" role="img" aria-label="Comparison between central hub VPN and peer-to-peer mesh">
-                <!-- Hub-and-Spoke Group -->
                 <g id="heroHubGroup" style="display:none">
                   <line x1="100" y1="90" x2="300" y2="150" stroke="#dc2626" stroke-width="2.5" class="wire-flow" />
                   <line x1="300" y1="150" x2="500" y2="90" stroke="#dc2626" stroke-width="2.5" class="wire-flow" />
@@ -60,15 +60,12 @@
                   <text x="300" y="165" text-anchor="middle" fill="#f8d7e5" font-size="11">All packets hairpin here</text>
                 </g>
 
-                <!-- Mesh Group -->
                 <g id="heroMeshGroup">
-                  <!-- Control plane dashed lines -->
                   <line x1="300" y1="54" x2="100" y2="115" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 4" />
                   <line x1="300" y1="54" x2="500" y2="115" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 4" />
                   <line x1="300" y1="54" x2="100" y2="225" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 4" />
                   <line x1="300" y1="54" x2="500" y2="225" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 4" />
 
-                  <!-- Direct encrypted data plane -->
                   <line x1="100" y1="125" x2="500" y2="125" stroke="#d6157f" stroke-width="3" class="wire-flow" />
                   <line x1="100" y1="125" x2="500" y2="235" stroke="#d6157f" stroke-width="2.5" class="wire-flow-slow" />
                   <line x1="100" y1="235" x2="500" y2="125" stroke="#d6157f" stroke-width="2.5" class="wire-flow-slow" />
@@ -79,7 +76,6 @@
                   <text x="300" y="53" text-anchor="middle" fill="#52525b" font-size="10.5">Public keys + NetMap only</text>
                 </g>
 
-                <!-- Shared Peer Nodes -->
                 <g>
                   <rect x="34" y="100" width="116" height="46" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
                   <text x="92" y="121" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Laptop</text>
@@ -118,7 +114,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 2: NETWORKING PRIMITIVES -->
+      <!-- SLIDE 2: THREE PRIMITIVES -->
       <section class="slide" data-theme="light" data-section="Foundations" data-title="Three Primitives Before WireGuard" data-sub="CIDR prefixes, packet encapsulation, and NAT sticky notes">
         <div class="slide-inner split">
           <div class="slide-copy">
@@ -128,77 +124,40 @@
               <li><strong>Encapsulation</strong> — private IP inside public UDP</li>
               <li><strong>NAT</strong> — maps ports, drops unsolicited packets</li>
             </ul>
+            <div class="btn-row" style="margin-top:6px;">
+              <a class="btn" href="./deep-dive.html#primitives">Deep dive: CIDR &amp; NAT Lab →</a>
+            </div>
           </div>
 
           <div class="lab-panel" data-ui>
             <div class="lab-header">
-              <div class="lab-title">Interactive Primitives Lab</div>
-              <div class="seg-group">
-                <button class="seg-btn is-active" type="button" data-prim-tab="cidr">CIDR Matcher</button>
-                <button class="seg-btn" type="button" data-prim-tab="nat">Envelope + NAT</button>
+              <div class="lab-title">Packet Envelope &amp; Home NAT</div>
+              <span class="lab-sub" id="primBadge">Home NAT: waiting</span>
+            </div>
+
+            <div class="envelope-outer">
+              <div class="envelope-hdr">
+                <span>OUTER UDP (ISP sees this)</span>
+                <span id="natOuterFlow">198.51.100.42:49152 → 203.0.113.5:51820</span>
+              </div>
+              <div class="envelope-inner">
+                <span>INNER PACKET (encrypted)</span>
+                <span id="natInnerFlow">10.0.0.1 → 10.0.0.2</span>
               </div>
             </div>
 
-            <!-- Tab A: CIDR -->
-            <div id="primTabCidr" style="display:grid; gap:14px;">
-              <div class="field-row">
-                <label for="cidrInput" class="lab-sub">Test destination IP:</label>
-                <input id="cidrInput" class="text-input mono" type="text" value="10.20.1.5" style="width:150px" />
-                <button class="btn" type="button" data-cidr-preset="10.20.1.5">10.20.1.5</button>
-                <button class="btn" type="button" data-cidr-preset="10.20.9.9">10.20.9.9</button>
-                <button class="btn" type="button" data-cidr-preset="1.1.1.1">1.1.1.1</button>
-              </div>
-
-              <table class="data-table" id="cidrTable">
-                <thead>
-                  <tr>
-                    <th>Prefix</th>
-                    <th>Frozen bits</th>
-                    <th>Matching IPs</th>
-                    <th>Result</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-              <pre class="code-rule">func match(ip, prefix, bits) bool {
-  mask := ^uint32(0) &lt;&lt; (32 - bits)
-  return (ip &amp; mask) == (prefix &amp; mask)
-}</pre>
-              <div class="status-banner" id="cidrStatus"></div>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" id="btnNatSend">Send Outbound → VPS</button>
+              <button class="btn btn-danger" type="button" id="btnNatStranger">Stranger Probes Router</button>
             </div>
 
-            <!-- Tab B: Envelope & NAT -->
-            <div id="primTabNat" style="display:none; gap:14px;">
-              <div class="btn-row">
-                <button class="btn btn-primary" type="button" id="btnNatSend">1. Send Laptop → VPS</button>
-                <button class="btn" type="button" id="btnNatReply">2. VPS Replies</button>
-                <button class="btn btn-danger" type="button" id="btnNatStranger">3. Stranger Probes Router</button>
-              </div>
-
-              <div class="envelope-outer">
-                <div class="envelope-hdr">
-                  <span>OUTER UDP (visible to ISP)</span>
-                  <span id="natOuterFlow">198.51.100.42:49152 → 203.0.113.5:51820</span>
-                </div>
-                <div class="envelope-inner">
-                  <span>ENCRYPTED INNER PACKET (opaque to ISP)</span>
-                  <span id="natInnerFlow">10.0.0.1 → 10.0.0.2 ("GET /health")</span>
-                </div>
-              </div>
-
-              <pre class="code-rule">func natReceive(remote, extPort) {
-  if lan, ok := table[extPort, remote]; ok { forward(lan) }
-  else { drop() } // unsolicited inbound dropped
-}</pre>
-              <div class="code-block" id="natTableLog">Router NAT Table: (empty)</div>
-              <div class="status-banner" id="natSimStatus">Run step 1 to open a NAT mapping.</div>
-            </div>
+            <div class="status-banner" id="natSimStatus">Send outbound to open a NAT sticky note, then test an unsolicited stranger.</div>
           </div>
         </div>
       </section>
 
       <!-- SLIDE 3: CRYPTOKEY ROUTING -->
-      <section class="slide" data-theme="light" data-section="WireGuard Data Plane" data-title="Cryptokey Routing (AllowedIPs)" data-sub="One prefix table governs both routing and spoofing defense">
+      <section class="slide" data-theme="light" data-section="WireGuard Data Plane" data-title="Cryptokey Routing" data-sub="One prefix table governs both routing and spoofing defense">
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Cryptokey Routing</h2>
@@ -207,70 +166,47 @@
               <li><strong>Inbound</strong> — <span class="inline-code">Src</span> LPM must match key</li>
               <li><strong>Anti-spoof</strong> — <span class="inline-code">/32</span> overrides <span class="inline-code">/24</span></li>
             </ul>
+            <div class="btn-row" style="margin-top:6px;">
+              <a class="btn" href="./deep-dive.html#cryptokey">Deep dive: AllowedIPs &amp; Code →</a>
+            </div>
           </div>
 
           <div class="lab-panel" data-ui>
             <div class="lab-header">
-              <div class="lab-title">Lab 01 — Live Cryptokey Router</div>
-              <div class="seg-group">
-                <button class="seg-btn is-active" type="button" data-ck-dir="inbound">Inbound Verify</button>
-                <button class="seg-btn" type="button" data-ck-dir="outbound">Outbound Route</button>
-              </div>
+              <div class="lab-title">AllowedIPs Anti-Spoofing Check</div>
+              <span class="lab-sub">Alice: <code>/32</code> · Mallory: <code>/24</code></span>
             </div>
 
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Peer</th>
-                  <th>Public Key</th>
-                  <th>AllowedIPs</th>
-                </tr>
-              </thead>
-              <tbody id="ckPeerRows">
-                <tr data-peer="alice"><td>alice</td><td><code>+DieFXvN...</code></td><td><code>10.0.0.2/32</code></td></tr>
-                <tr data-peer="mallory"><td>mallory</td><td><code>3N4cW161...</code></td><td><code>10.0.0.0/24</code></td></tr>
-                <tr data-peer="exit"><td>exit-node</td><td><code>quZSnpWX...</code></td><td><code>0.0.0.0/0</code></td></tr>
-              </tbody>
-            </table>
+            <div class="diagram-box">
+              <svg viewBox="0 0 560 200" role="img" aria-label="Cryptokey routing spoof check between Alice, Mallory, and WireGuard">
+                <line id="ckAliceLine" x1="154" y1="56" x2="396" y2="96" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="5 5" />
+                <line id="ckMalloryLine" x1="154" y1="146" x2="396" y2="108" stroke="#dc2626" stroke-width="3" class="wire-flow" />
 
-            <div class="field-row" id="ckInboundControls">
-              <label class="lab-sub" for="ckAuthPeer">Decrypted with key:</label>
-              <select id="ckAuthPeer" class="select-input">
-                <option value="mallory">mallory (3N4cW161...)</option>
-                <option value="alice">alice (+DieFXvN...)</option>
-                <option value="exit">exit-node (quZSnpWX...)</option>
-              </select>
-              <label class="lab-sub" for="ckSrcIp">Inner Src IP:</label>
-              <select id="ckSrcIp" class="select-input">
-                <option value="10.0.0.2">10.0.0.2 (Alice's IP — spoof!)</option>
-                <option value="10.0.0.99">10.0.0.99 (Mallory's subnet)</option>
-                <option value="1.1.1.1">1.1.1.1 (Internet)</option>
-              </select>
-              <button class="btn btn-primary" type="button" id="btnCkEval">Check Packet</button>
+                <rect id="ckAliceBox" x="20" y="30" width="134" height="52" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="87" y="52" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Alice</text>
+                <text x="87" y="69" text-anchor="middle" fill="#52525b" font-size="10.5">10.0.0.2/32</text>
+
+                <rect id="ckMalloryBox" x="20" y="120" width="134" height="52" rx="6" fill="#fdecec" stroke="#dc2626" stroke-width="2" />
+                <text x="87" y="142" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Mallory</text>
+                <text x="87" y="159" text-anchor="middle" fill="#dc2626" font-size="10.5">10.0.0.0/24</text>
+
+                <rect x="396" y="72" width="144" height="58" rx="6" fill="#141416" />
+                <text x="468" y="97" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">WireGuard</text>
+                <text id="ckWgSub" x="468" y="114" text-anchor="middle" fill="#f8d7e5" font-size="10.5">LPM(10.0.0.2) = Alice</text>
+              </svg>
             </div>
 
-            <div class="field-row" id="ckOutboundControls" style="display:none">
-              <label class="lab-sub" for="ckDstIp">Packet Dst IP:</label>
-              <select id="ckDstIp" class="select-input">
-                <option value="10.0.0.2">10.0.0.2</option>
-                <option value="10.0.0.99">10.0.0.99</option>
-                <option value="8.8.8.8">8.8.8.8</option>
-              </select>
-              <button class="btn btn-primary" type="button" id="btnCkRoute">Route Packet</button>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" id="btnCkAlice">Alice sends Src 10.0.0.2</button>
+              <button class="btn btn-danger" type="button" id="btnCkSpoof">Mallory spoofs Src 10.0.0.2</button>
             </div>
 
-            <pre class="code-rule" id="ckCodeRule">func onInbound(authKey, pkt) {
-  owner := longestPrefixMatch(pkt.Src)
-  if owner != authKey { return DROP } // anti-spoof
-  deliver(pkt)
-}</pre>
-
-            <div class="status-banner is-bad" id="ckResult"></div>
+            <div class="status-banner is-bad" id="ckResult">DROP: Decrypted with Mallory's key, but longest-prefix match for 10.0.0.2 belongs to Alice (/32).</div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 4: NOISE HANDSHAKE & ROAMING (CLEAN VISUAL + DEEP DIVE LINK) -->
+      <!-- SLIDE 4: ROAMING & SILENCE -->
       <section class="slide" data-theme="dark" data-section="WireGuard Data Plane" data-title="Silent, Fast & Seamless Roaming" data-sub="UDP transport, zero scanner footprint, and network switching">
         <div class="slide-inner split">
           <div class="slide-copy">
@@ -281,7 +217,7 @@
               <li><strong>Authenticated roaming</strong> — Wi-Fi to 5G without reconnect</li>
             </ul>
             <div class="btn-row" style="margin-top:6px;">
-              <a class="btn" href="./deep-dive.html" target="_blank" rel="noopener">Open Lab 02 Deep-Dive Article →</a>
+              <a class="btn" href="./deep-dive.html#noise">Deep dive: Noise_IK &amp; Replay →</a>
             </div>
           </div>
 
@@ -293,11 +229,8 @@
 
             <div class="diagram-box">
               <svg viewBox="0 0 560 220" role="img" aria-label="WireGuard roaming between Wi-Fi and 5G and dropping port scans">
-                <!-- Wi-Fi link -->
                 <line id="roamWifiLine" x1="146" y1="68" x2="414" y2="110" stroke="#0f9d68" stroke-width="3" class="wire-flow" />
-                <!-- 5G link -->
                 <line id="roam5gLine" x1="146" y1="154" x2="414" y2="116" stroke="#3f3f46" stroke-width="2" stroke-dasharray="5 5" />
-                <!-- Scanner link -->
                 <line id="roamScanLine" x1="280" y1="194" x2="414" y2="132" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="4 4" />
 
                 <rect id="roamWifiBox" x="24" y="42" width="122" height="50" rx="6" fill="#242429" stroke="#0f9d68" stroke-width="2" />
@@ -328,7 +261,7 @@
       </section>
 
       <!-- SLIDE 5: THE WIREGUARD WALL -->
-      <section class="slide" data-theme="dark" data-section="The Turning Point" data-title="The Raw WireGuard Wall" data-sub="Why a great tunnel protocol is still painful at 20+ machines">
+      <section class="slide" data-theme="dark" data-section="The Turning Point" data-title="What WireGuard Deliberately Leaves Out" data-sub="Why a great tunnel protocol is still painful at 20+ machines">
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">What WireGuard Deliberately Leaves Out</h2>
@@ -338,11 +271,14 @@
               <li><strong>NAT deadlock</strong> — two firewalled peers stall</li>
               <li><strong>Keys only</strong> — no identity or port ACLs</li>
             </ul>
+            <div class="btn-row" style="margin-top:6px;">
+              <a class="btn" href="./deep-dive.html#wall">Deep dive: The Raw Mesh Wall →</a>
+            </div>
           </div>
 
           <div class="accent-card" data-ui>
             <div class="lab-header">
-              <div class="lab-title">Lab 03 — Mesh Blast Radius</div>
+              <div class="lab-title">Mesh Blast Radius</div>
               <div style="font-size:28px; font-weight:700; font-variant-numeric:tabular-nums;" id="wallNodesReadout">12 nodes</div>
             </div>
 
@@ -351,10 +287,6 @@
             <div class="diagram-box" style="background:#141416; border-color:rgba(255,255,255,0.2);">
               <svg id="wallMeshSvg" viewBox="0 0 420 200" role="img" aria-label="Quadratic full-mesh graph"></svg>
             </div>
-
-            <pre class="code-rule">peerStanzas := N * (N - 1)   // O(N^2) static configs
-addOneNode  := editAll(N)    // touch every machine
-natToNat    := stalemate()   // no static endpoint</pre>
 
             <div class="kpi-strip" style="background:#141416; border-color:rgba(255,255,255,0.2);">
               <div class="kpi-cell">
@@ -375,7 +307,7 @@ natToNat    := stalemate()   // no static endpoint</pre>
       </section>
 
       <!-- SLIDE 6: TAILSCALE CONTROL PLANE -->
-      <section class="slide" data-theme="light" data-section="Tailscale Control Plane" data-title="Control Plane vs Data Plane" data-sub="Centralized coordination, decentralized encrypted data">
+      <section class="slide" data-theme="light" data-section="Tailscale Control Plane" data-title="Centralized Control, Peer-to-Peer Data" data-sub="Coordination server pushes NetMaps; data stays direct">
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Centralized Control, Peer-to-Peer Data</h2>
@@ -384,45 +316,50 @@ natToNat    := stalemate()   // no static endpoint</pre>
               <li><strong>Auto IPAM</strong> — unique <span class="inline-code">100.64.0.0/10</span> IPs</li>
               <li><strong>Blind server</strong> — private keys stay on device</li>
             </ul>
+            <div class="btn-row" style="margin-top:6px;">
+              <a class="btn" href="./deep-dive.html#control-plane">Deep dive: NetMap Sandbox →</a>
+            </div>
           </div>
 
           <div class="lab-panel" data-ui>
             <div class="lab-header">
-              <div>
-                <div class="lab-title">Lab 04 — Live Coordination Server &amp; NetMap</div>
-                <div class="lab-sub" id="cpRevBadge">NetMap Revision 2</div>
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-primary" type="button" id="btnCpAdd">Add Node</button>
-                <button class="btn" type="button" id="btnCpRotate">Rotate Bob's NodeKey</button>
-                <button class="btn btn-danger" type="button" id="btnCpRevoke">Revoke Last</button>
-              </div>
+              <div class="lab-title">Control Plane vs Data Plane</div>
+              <span class="lab-sub" id="cpRevBadge">NetMap rev 2</span>
             </div>
 
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Device</th>
-                  <th>Tailscale IP</th>
-                  <th>NodeKey (WG)</th>
-                  <th>Private Key on Coord</th>
-                </tr>
-              </thead>
-              <tbody id="cpTableBody"></tbody>
-            </table>
+            <div class="diagram-box">
+              <svg viewBox="0 0 560 220" role="img" aria-label="Control plane pushing NetMap above direct WireGuard data plane">
+                <line x1="280" y1="74" x2="105" y2="142" stroke="#a1a1aa" stroke-width="1.8" stroke-dasharray="4 4" />
+                <line x1="280" y1="74" x2="455" y2="142" stroke="#a1a1aa" stroke-width="1.8" stroke-dasharray="4 4" />
+                <line x1="162" y1="168" x2="398" y2="168" stroke="#d6157f" stroke-width="3.5" class="wire-flow" />
 
-            <pre class="code-rule">// Coordination Server sees PUBLIC keys only
-func pushNetMap(machineKey) NetMap {
-  return NetMap{Self: me, Peers: publicKeysAndEndpoints()}
-}</pre>
+                <rect x="172" y="18" width="216" height="56" rx="6" fill="#141416" />
+                <text x="280" y="42" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">Coordination Server</text>
+                <text id="cpCoordSub" x="280" y="60" text-anchor="middle" fill="#f8d7e5" font-size="10.5">Pushes NetMap rev 2 (public keys only)</text>
 
-            <div class="status-banner is-ok" id="cpStatus"></div>
+                <rect x="28" y="140" width="134" height="54" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="95" y="163" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Alice</text>
+                <text x="95" y="180" text-anchor="middle" fill="#52525b" font-size="10">100.64.0.1</text>
+
+                <rect x="398" y="140" width="134" height="54" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="465" y="163" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Bob</text>
+                <text id="cpBobKeySvg" x="465" y="180" text-anchor="middle" fill="#52525b" font-size="10">Node: iQCjBtgl…</text>
+
+                <text x="280" y="158" text-anchor="middle" fill="#d6157f" font-size="11" font-weight="600">Direct Encrypted WireGuard</text>
+              </svg>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" id="btnCpRotate">Rotate Bob's NodeKey (O(1) Sync)</button>
+            </div>
+
+            <div class="status-banner is-ok" id="cpStatus">Coord distributes public keys and IPs — private keys never leave Alice or Bob.</div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 7: NAT TRAVERSAL & BIRTHDAY PARADOX -->
-      <section class="slide" data-theme="light" data-section="NAT Traversal" data-title="STUN, Hole Punching & The Birthday Paradox" data-sub="How two firewalled laptops establish direct UDP">
+      <!-- SLIDE 7: NAT TRAVERSAL -->
+      <section class="slide" data-theme="light" data-section="NAT Traversal" data-title="Punching Holes Through NAT" data-sub="STUN, simultaneous UDP punching, and the birthday paradox">
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Punching Holes Through NAT</h2>
@@ -431,41 +368,45 @@ func pushNetMap(machineKey) NetMap {
               <li><strong>Hard NAT (EDM)</strong> — new port per peer</li>
               <li><strong>Birthday spray</strong> — <span class="inline-code">512 × 512</span> → <strong>&gt;98%</strong> hit</li>
             </ul>
+            <div class="btn-row" style="margin-top:6px;">
+              <a class="btn" href="./deep-dive.html#nat-traversal">Deep dive: NAT Port Grid Lab →</a>
+            </div>
           </div>
 
           <div class="lab-panel" data-ui>
             <div class="lab-header">
-              <div class="lab-title">Lab 05 — NAT Hole-Punching Simulator</div>
-              <div class="field-row">
-                <select id="natModeA" class="select-input" aria-label="NAT A type">
-                  <option value="EIM">Side A: Easy NAT (EIM)</option>
-                  <option value="EDM">Side A: Hard NAT (EDM)</option>
-                </select>
-                <select id="natModeB" class="select-input" aria-label="NAT B type">
-                  <option value="EIM">Side B: Easy NAT (EIM)</option>
-                  <option value="EDM" selected>Side B: Hard NAT (EDM)</option>
-                </select>
+              <div class="lab-title">Easy vs Hard NAT Traversal</div>
+              <span class="lab-sub" id="natModeBadge">Scenario: Easy ↔ Easy</span>
+            </div>
+
+            <div class="kpi-strip">
+              <div class="kpi-cell">
+                <span class="kpi-label">Method</span>
+                <span class="kpi-value accent" id="natMethodVal">STUN</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-label">Packets</span>
+                <span class="kpi-value" id="natPktsVal">2</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-label">Direct UDP</span>
+                <span class="kpi-value" id="natHitVal">Yes</span>
               </div>
             </div>
 
             <div class="btn-row">
-              <button class="btn btn-primary" type="button" id="btnNatPunch">1. Run STUN + Simultaneous Punch</button>
-              <button class="btn" type="button" id="btnNatBirthday">2. Run Birthday Paradox Spray</button>
+              <button class="btn btn-primary" type="button" data-nat-case="ee">Easy ↔ Easy</button>
+              <button class="btn" type="button" data-nat-case="eh">Easy ↔ Hard (Birthday)</button>
+              <button class="btn btn-danger" type="button" data-nat-case="hh">Hard ↔ Hard</button>
             </div>
 
-            <div class="port-grid" id="portGrid" aria-label="Ephemeral port collision visualization"></div>
-
-            <pre class="code-rule">// Easy (EIM) &lt;-&gt; Hard (EDM) over 64,511 ports
-for range 512 { easy.Send(hardIP, randPort()) } // open pinholes
-for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% collision</pre>
-
-            <div class="status-banner" id="natTravResult">Pick NAT modes and run a punch.</div>
+            <div class="status-banner is-ok" id="natCaseResult">Both routers keep stable ports — simultaneous UDP probes open both pinholes in 2 packets.</div>
           </div>
         </div>
       </section>
 
       <!-- SLIDE 8: DERP & MAGICSOCK -->
-      <section class="slide" data-theme="dark" data-section="Connectivity Layer" data-title="DERP Relays, Disco & MagicSock" data-sub="Instant connectivity first, silent upgrade to direct UDP in the background">
+      <section class="slide" data-theme="dark" data-section="Connectivity Layer" data-title="Start Fast on DERP, Upgrade to Direct" data-sub="Instant HTTPS/443 relay first, silent upgrade to direct UDP">
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Start Fast on DERP, Upgrade to Direct</h2>
@@ -474,22 +415,20 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% collision</pre>
               <li><strong>Disco probes</strong> — hole-punch in parallel</li>
               <li><strong>Live flip</strong> — direct UDP with automatic fallback</li>
             </ul>
+            <div class="btn-row" style="margin-top:6px;">
+              <a class="btn" href="./deep-dive.html#derp-magicsock">Deep dive: MagicSock &amp; Code →</a>
+            </div>
           </div>
 
           <div class="lab-panel" data-ui>
             <div class="lab-header">
-              <div>
-                <div class="lab-title">Lab 06 — MagicSock Live Path Controller</div>
-                <div class="lab-sub">Active path: <strong id="msPathBadge" style="color:var(--warn)">DERP (TCP/443)</strong></div>
-              </div>
-              <span class="lab-sub" id="msCounters">Direct: 0 · DERP: 0</span>
+              <div class="lab-title">MagicSock Path Switcher</div>
+              <span class="lab-sub">Active: <strong id="msPathBadge" style="color:var(--warn)">DERP (TCP/443)</strong></span>
             </div>
 
             <div class="diagram-box">
               <svg viewBox="0 0 560 220" role="img" aria-label="MagicSock path diagram between Alice, Bob, and DERP relay">
-                <!-- DERP path -->
                 <path id="msDerpPath" d="M 79 132 Q 115 44 200 44 M 360 44 Q 445 44 481 132" fill="none" stroke="#d97706" stroke-width="3" class="wire-flow" />
-                <!-- Direct path -->
                 <line id="msDirectPath" x1="120" y1="158" x2="440" y2="158" stroke="#3f3f46" stroke-width="2" stroke-dasharray="5 5" />
 
                 <rect x="200" y="22" width="160" height="44" rx="6" fill="#242429" stroke="#d97706" stroke-width="1.5" />
@@ -509,25 +448,17 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% collision</pre>
             </div>
 
             <div class="btn-row">
-              <button class="btn btn-primary" type="button" id="btnMsSend">1. Send WG Frame</button>
-              <button class="btn" type="button" id="btnMsUpgrade">2. Run Disco Upgrade</button>
-              <button class="btn btn-danger" type="button" id="btnMsBreak">3. Reboot NAT (Fallback)</button>
+              <button class="btn btn-primary" type="button" id="btnMsUpgrade">Upgrade via Disco → Direct UDP</button>
+              <button class="btn btn-danger" type="button" id="btnMsBreak">Reboot NAT → Fallback</button>
             </div>
 
-            <pre class="code-rule">func send(peer, wgFrame) {
-  if ep, ok := directPath[peer]; ok &amp;&amp; sendUDP(ep, wgFrame) {
-    return DIRECT
-  }
-  return relayDERP(peer.NodeKey, wgFrame) // instant TCP/443
-}</pre>
-
-            <div class="code-block" id="msLog">Ready — send frame #1 to start on DERP.</div>
+            <div class="status-banner is-warn" id="msStatus">Packet #1 ships immediately via DERP (encrypted end-to-end) — zero wait for hole punching.</div>
           </div>
         </div>
       </section>
 
       <!-- SLIDE 9: TAILNET FEATURES -->
-      <section class="slide" data-theme="light" data-section="Policy & Zero Trust" data-title="ACLs, MagicDNS, Routing & Tailnet Lock" data-sub="Enterprise features layered cleanly on top of NetMap + AllowedIPs">
+      <section class="slide" data-theme="light" data-section="Policy & Zero Trust" data-title="Built Right on Top of NetMap" data-sub="ACLs, MagicDNS, Subnet Routers, Exit Nodes & Tailnet Lock">
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Built Right on Top of NetMap</h2>
@@ -537,92 +468,65 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% collision</pre>
               <li><strong>Subnets &amp; Exit</strong> — advertised <span class="inline-code">AllowedIPs</span></li>
               <li><strong>Tailnet Lock</strong> — Ed25519 signs trusted keys</li>
             </ul>
+            <div class="btn-row" style="margin-top:6px;">
+              <a class="btn" href="./deep-dive.html#tailnet-features">Deep dive: Policy &amp; Lock Sandbox →</a>
+            </div>
           </div>
 
           <div class="lab-panel" data-ui>
             <div class="lab-header">
-              <div class="lab-title">Lab 07 — Tailnet Feature Sandbox</div>
-              <div class="seg-group">
-                <button class="seg-btn is-active" type="button" data-tn-tab="acl">ACLs</button>
-                <button class="seg-btn" type="button" data-tn-tab="route">DNS + Routes</button>
-                <button class="seg-btn" type="button" data-tn-tab="lock">Tailnet Lock</button>
-              </div>
+              <div class="lab-title">Tailnet Superpowers</div>
+              <span class="lab-sub">Click any capability</span>
             </div>
 
-            <!-- ACL Tab -->
-            <div id="tnTabAcl" style="display:grid; gap:12px;">
-              <div class="lab-sub">Compiled rule on <code>prod-db (100.64.0.50)</code>: allow <code>eng-laptop</code> on <code>TCP :5432</code> only.</div>
-              <div class="field-row">
-                <select id="aclCaller" class="select-input">
-                  <option value="eng">Caller: eng-laptop (100.64.0.10)</option>
-                  <option value="intern">Caller: intern-laptop (100.64.0.20)</option>
-                </select>
-                <select id="aclPort" class="select-input">
-                  <option value="5432">Port: TCP 5432 (Postgres)</option>
-                  <option value="22">Port: TCP 22 (SSH)</option>
-                </select>
-                <button class="btn btn-primary" type="button" id="btnAclEval">Evaluate at Receiver</button>
-              </div>
-              <pre class="code-rule">// Enforced at RECEIVER after WireGuard decryption
-if !packetFilter.Allow(verifiedSrcIP, pkt.DstPort) {
-  return DROP
-}</pre>
-              <div class="status-banner is-ok" id="aclResult"></div>
+            <div class="layer-stack">
+              <button class="layer-btn is-active" type="button" data-feat="acl">
+                <span><strong>Receiver ACLs</strong> — drop unauthorized ports locally</span>
+                <span class="layer-tag">PacketFilter</span>
+              </button>
+              <button class="layer-btn" type="button" data-feat="dns">
+                <span><strong>MagicDNS</strong> — <code>prod-db</code> → <code>100.64.0.50</code></span>
+                <span class="layer-tag">100.100.100.100</span>
+              </button>
+              <button class="layer-btn" type="button" data-feat="route">
+                <span><strong>Subnets &amp; Exit</strong> — LAN <code>/24</code> or internet <code>/0</code></span>
+                <span class="layer-tag">AllowedIPs</span>
+              </button>
+              <button class="layer-btn" type="button" data-feat="lock">
+                <span><strong>Tailnet Lock</strong> — blocks rogue keys from hacked Coord</span>
+                <span class="layer-tag">Ed25519</span>
+              </button>
             </div>
 
-            <!-- DNS + Route Tab -->
-            <div id="tnTabRoute" style="display:none; gap:12px;">
-              <div class="field-row">
-                <input id="dnsQuery" class="text-input mono" type="text" value="prod-db" style="width:170px" />
-                <button class="btn" type="button" data-route-preset="prod-db">prod-db</button>
-                <button class="btn" type="button" data-route-preset="192.168.10.42">192.168.10.42</button>
-                <button class="btn" type="button" data-route-preset="1.1.1.1">1.1.1.1</button>
-              </div>
-              <pre class="code-rule">ip   := magicDNS.Resolve(query)    // 100.100.100.100
-peer := longestPrefixMatch(ip)     // /32 &gt; /24 subnet &gt; /0 exit</pre>
-              <div class="status-banner" id="routeResult"></div>
-            </div>
-
-            <!-- Tailnet Lock Tab -->
-            <div id="tnTabLock" style="display:none; gap:12px;">
-              <div class="btn-row">
-                <button class="btn btn-primary" type="button" id="btnLockLegit">Verify Signed Peer</button>
-                <button class="btn btn-danger" type="button" id="btnLockRogue">Inject Rogue Peer</button>
-              </div>
-              <pre class="code-rule">if !ed25519.Verify(authorityPub, peer.NodeKey, peer.Sig) {
-  return REJECT_ROGUE_PEER
-}</pre>
-              <div class="code-block" id="lockLog">Run Ed25519 peer verification.</div>
-              <div class="status-banner" id="lockResult">Alice admits only NodeKeys signed by your authority.</div>
-            </div>
+            <div class="status-banner is-ok" id="featBanner">No central firewall bottleneck — prod-db evaluates compiled ACL rules locally after WireGuard decryption.</div>
           </div>
         </div>
       </section>
 
       <!-- SLIDE 10: FULL ARCHITECTURE RECAP -->
-      <section class="slide" data-theme="dark" data-section="Summary" data-title="The Complete Stack" data-sub="Inspect any layer and run its matching Go lab in this repository">
+      <section class="slide" data-theme="dark" data-section="Summary" data-title="One Clean Layered Architecture" data-sub="Inspect any layer and jump straight into its deep-dive lab">
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">One Clean Layered Architecture</h2>
             <div class="layer-stack" id="layerStack">
               <button class="layer-btn is-active" type="button" data-layer="tailnet">
-                <span><strong>Policy &amp; Trust</strong> — ACLs, MagicDNS, Subnet/Exit, Tailnet Lock</span>
+                <span><strong>Policy &amp; Trust</strong> — ACLs, MagicDNS, Subnets, Lock</span>
                 <span class="layer-tag">make lab-07</span>
               </button>
               <button class="layer-btn" type="button" data-layer="control">
-                <span><strong>Control Plane</strong> — Coord Server, NetMap, Machine/Node/Disco Keys</span>
+                <span><strong>Control Plane</strong> — Coord Server, NetMap, 3 Keys</span>
                 <span class="layer-tag">make lab-04</span>
               </button>
               <button class="layer-btn" type="button" data-layer="magicsock">
-                <span><strong>Path Layer</strong> — DERP TCP/443 Relay, Disco Probes, MagicSock</span>
+                <span><strong>Path Layer</strong> — DERP TCP/443, Disco, MagicSock</span>
                 <span class="layer-tag">make lab-06</span>
               </button>
               <button class="layer-btn" type="button" data-layer="nat">
-                <span><strong>NAT Traversal</strong> — EIM/EDM Detection, STUN, Birthday Punching</span>
+                <span><strong>NAT Traversal</strong> — STUN, EIM/EDM, Birthday Spray</span>
                 <span class="layer-tag">make lab-05</span>
               </button>
               <button class="layer-btn" type="button" data-layer="wg">
-                <span><strong>WireGuard Data Plane</strong> — Cryptokey Routing + Noise_IK Encryption</span>
+                <span><strong>WireGuard Data Plane</strong> — Cryptokey + Noise_IK</span>
                 <span class="layer-tag">make lab-01 / 02</span>
               </button>
             </div>
@@ -635,10 +539,9 @@ peer := longestPrefixMatch(ip)     // /32 &gt; /24 subnet &gt; /0 exit</pre>
             </div>
             <p class="lead" style="font-size:15.5px; color:var(--ink);" id="layerDetailOwns"></p>
             <div class="status-banner is-warn" id="layerDetailBreaks"></div>
-            <div class="code-block" id="layerDetailCode"></div>
             <div class="btn-row">
-              <button class="btn btn-primary" type="button" data-goto="0">Back to start</button>
-              <button class="btn" type="button" id="btnSummaryGrid">Jump to any slide (G)</button>
+              <a class="btn btn-primary" id="layerDeepLink" href="./deep-dive.html#tailnet-features">Open Deep Dive →</a>
+              <button class="btn" type="button" data-goto="0">Back to start</button>
             </div>
           </div>
         </div>
@@ -651,7 +554,7 @@ peer := longestPrefixMatch(ip)     // /32 &gt; /24 subnet &gt; /0 exit</pre>
         <div class="progress-wrap" aria-hidden="true">
           <div class="progress-fill" id="progressFill"></div>
         </div>
-        <span class="hint-keys">Arrows / Space to navigate · N notes · G grid</span>
+        <span class="hint-keys">Arrows / Space · N notes · G grid</span>
       </div>
       <div class="nav-controls">
         <button class="chrome-btn" id="btnPrev" type="button">Previous</button>
