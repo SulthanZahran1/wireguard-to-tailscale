@@ -206,6 +206,60 @@
     });
   });
 
+  // --- Chapter 4: Raw wg0.conf Viewer ---
+  const wgConfs = {
+    laptop: `[Interface]
+# Node: laptop (behind Home NAT)
+Address = 10.0.0.2/32
+PrivateKey = D76THyGP...
+ListenPort = 51820
+
+[Peer] # vps-hub
+PublicKey = Irg+uOjf...
+AllowedIPs = 10.0.0.1/32
+Endpoint = 203.0.113.10:51820   # reachable public VPS
+
+[Peer] # phone
+PublicKey = gm+kgQUj...
+AllowedIPs = 10.0.0.3/32
+# Endpoint = ??? (behind 5G CGNAT — cannot initiate!)
+
+[Peer] # home-nas
+PublicKey = 9zBREsFJ...
+AllowedIPs = 10.0.0.4/32
+# Endpoint = ??? (behind NAT — stalemate!)`,
+    vps: `[Interface]
+# Node: vps-hub (static public IP)
+Address = 10.0.0.1/32
+PrivateKey = k9mQx11A...
+ListenPort = 51820
+
+[Peer] # laptop
+PublicKey = 4cV2pL9z...
+AllowedIPs = 10.0.0.2/32
+# Must wait for laptop to dial in first
+
+[Peer] # phone
+PublicKey = gm+kgQUj...
+AllowedIPs = 10.0.0.3/32
+# Must wait for phone to dial in first
+
+[Peer] # home-nas
+PublicKey = 9zBREsFJ...
+AllowedIPs = 10.0.0.4/32
+# Every time you add a 21st machine, you must edit ALL 20 configs!`
+  };
+  function showWgConf(which) {
+    document.getElementById("ddWgConf").textContent = wgConfs[which];
+    document.querySelectorAll("[data-wg-node]").forEach((b) => {
+      b.classList.toggle("btn-primary", b.dataset.wgNode === which);
+    });
+  }
+  document.querySelectorAll("[data-wg-node]").forEach((b) => {
+    b.addEventListener("click", () => showWgConf(b.dataset.wgNode));
+  });
+  showWgConf("laptop");
+
   // --- Chapter 5: Control Plane ---
   function randKey() {
     const c = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
