@@ -31,19 +31,15 @@
         <div class="slide-inner split">
           <div class="slide-copy">
             <h1 class="hero-title">From WireGuard to Tailscale</h1>
-            <p class="lead">How a 4,000-line encrypted tunnel becomes a zero-config peer-to-peer mesh — without putting a central VPN bottleneck in the middle of your traffic.</p>
             <div class="btn-row">
               <button class="btn btn-primary" type="button" data-goto="1">Start walkthrough</button>
-              <button class="btn" type="button" id="heroModeToggle">Switch topology preview</button>
+              <button class="btn" type="button" id="heroModeToggle">Switch topology</button>
             </div>
           </div>
 
           <div class="lab-panel" data-ui>
             <div class="lab-header">
-              <div>
-                <div class="lab-title" id="heroTopoTitle">Peer-to-Peer Mesh (Tailscale on WireGuard)</div>
-                <div class="lab-sub" id="heroTopoSub">Control server exchanges keys and endpoints. Encrypted data flows direct.</div>
-              </div>
+              <div class="lab-title" id="heroTopoTitle">Peer-to-Peer Mesh</div>
               <div class="seg-group" role="tablist" aria-label="VPN architecture comparison">
                 <button class="seg-btn" type="button" data-hero-mode="hub">Traditional VPN</button>
                 <button class="seg-btn is-active" type="button" data-hero-mode="mesh">WireGuard + Tailscale</button>
@@ -127,11 +123,10 @@
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Three Primitives Before WireGuard</h2>
-            <p class="lead">Everything in WireGuard and Tailscale builds on three simple building blocks — no prior networking background needed.</p>
             <ul class="point-list">
-              <li><strong>CIDR prefix (<span class="inline-code">/N</span>):</strong> freezes the first <span class="inline-code">N</span> of 32 bits. <span class="inline-code">/32</span> is 1 machine; <span class="inline-code">/16</span> is 65,536; <span class="inline-code">/0</span> is the whole internet.</li>
-              <li><strong>Encapsulation:</strong> your private overlay packet (<span class="inline-code">10.0.0.1 → 10.0.0.2</span>) is encrypted inside a public UDP envelope so ISPs can route it without reading it.</li>
-              <li><strong>NAT sticky notes:</strong> your home router collapses many LAN devices onto one public IP using ports — and drops any inbound packet it did not expect.</li>
+              <li><strong>CIDR (<span class="inline-code">/N</span>)</strong> — freezes first <span class="inline-code">N</span> of 32 bits</li>
+              <li><strong>Encapsulation</strong> — private IP inside public UDP</li>
+              <li><strong>NAT</strong> — maps ports, drops unsolicited packets</li>
             </ul>
           </div>
 
@@ -187,8 +182,8 @@
                 </div>
               </div>
 
-              <div class="code-block" id="natTableLog">Router NAT Table: (empty — send an outbound packet first)</div>
-              <div class="status-banner" id="natSimStatus">Click step 1 to see your Wi-Fi router rewrite your private IP and jot down a sticky note.</div>
+              <div class="code-block" id="natTableLog">Router NAT Table: (empty)</div>
+              <div class="status-banner" id="natSimStatus">Run step 1 to open a NAT mapping.</div>
             </div>
           </div>
         </div>
@@ -199,11 +194,10 @@
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Cryptokey Routing</h2>
-            <p class="lead">WireGuard binds each peer's public key to a list of <span class="inline-code">AllowedIPs</span>. That single table runs in both directions.</p>
             <ul class="point-list">
-              <li><strong>Outbound routing:</strong> find the longest-prefix match for the packet's destination IP, then encrypt to that peer's public key.</li>
-              <li><strong>Inbound reverse-path check:</strong> after decrypting with Peer X's key, look up the packet's inner source IP. Longest-prefix match must resolve back to Peer X.</li>
-              <li><strong>Anti-spoofing by design:</strong> even if Mallory owns <span class="inline-code">10.0.0.0/24</span>, she cannot impersonate Alice at <span class="inline-code">10.0.0.2/32</span>.</li>
+              <li><strong>Outbound</strong> — <span class="inline-code">Dst</span> LPM picks peer key</li>
+              <li><strong>Inbound</strong> — <span class="inline-code">Src</span> LPM must match key</li>
+              <li><strong>Anti-spoof</strong> — <span class="inline-code">/32</span> overrides <span class="inline-code">/24</span></li>
             </ul>
           </div>
 
@@ -267,11 +261,11 @@
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">1-RTT Handshake &amp; Seamless Roaming</h2>
-            <p class="lead">WireGuard uses a fixed cryptographic suite: X25519 key agreement, ChaCha20-Poly1305 encryption, and BLAKE2s hashing inside the Noise_IK pattern.</p>
             <ul class="point-list">
-              <li><strong>Silent on bad packets:</strong> unknown peer, bad tag, or replayed timestamp produces zero bytes back — invisible to port scans.</li>
-              <li><strong>Replay sliding window:</strong> accepts out-of-order UDP counters while silently dropping duplicates.</li>
-              <li><strong>Authenticated roaming:</strong> walk from Wi-Fi to 5G and your peer silently updates your outer IP the moment a valid encrypted frame arrives.</li>
+              <li><strong>Fixed crypto</strong> — X25519, ChaCha20-Poly1305, BLAKE2s</li>
+              <li><strong>Silent drop</strong> — zero reply to invalid packets</li>
+              <li><strong>Replay window</strong> — out-of-order OK, duplicates dropped</li>
+              <li><strong>Roaming</strong> — Wi-Fi to 5G without reconnecting</li>
             </ul>
           </div>
 
@@ -314,21 +308,17 @@
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">What WireGuard Deliberately Leaves Out</h2>
-            <p class="lead">WireGuard gives you a rock-solid encrypted pipe — and stops there on purpose. Scaling raw WireGuard across real teams hits four immediate walls.</p>
             <ul class="point-list">
-              <li><strong>Quadratic config drift:</strong> an <span class="inline-code">N</span>-node mesh needs <span class="inline-code">N × (N − 1)</span> peer entries. Adding one laptop means editing every other machine.</li>
-              <li><strong>Manual IPAM &amp; key rotation:</strong> no built-in way to assign unique overlay IPs or revoke a stolen laptop without touching every peer.</li>
-              <li><strong>NAT-to-NAT stalemate:</strong> two devices behind home Wi-Fi and 5G cannot initiate a raw WireGuard handshake to each other.</li>
-              <li><strong>Zero identity or policy layer:</strong> WireGuard only knows raw public keys, never users, roles, or port-level ACLs.</li>
+              <li><strong>O(N²) configs</strong> — <span class="inline-code">N × (N − 1)</span> peer entries</li>
+              <li><strong>Manual IPAM</strong> — hand-managed IPs &amp; key rotation</li>
+              <li><strong>NAT deadlock</strong> — two firewalled peers stall</li>
+              <li><strong>Keys only</strong> — no identity or port ACLs</li>
             </ul>
           </div>
 
           <div class="accent-card" data-ui>
             <div class="lab-header">
-              <div>
-                <div class="lab-title">Lab 03 — Mesh Blast Radius Simulator</div>
-                <div class="lab-sub">Drag fleet size to watch static WireGuard config complexity explode.</div>
-              </div>
+              <div class="lab-title">Lab 03 — Mesh Blast Radius</div>
               <div style="font-size:28px; font-weight:700; font-variant-numeric:tabular-nums;" id="wallNodesReadout">12 nodes</div>
             </div>
 
@@ -361,11 +351,10 @@
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Centralized Control, Peer-to-Peer Data</h2>
-            <p class="lead">Tailscale solves the WireGuard wall by splitting the system in two: a central <strong>Coordination Server</strong> pushes <span class="inline-code">NetMap</span> updates, while your packets still travel directly over WireGuard.</p>
             <ul class="point-list">
-              <li><strong>Three distinct keys:</strong> <span class="inline-code">MachineKey</span> (long-lived device identity with Coord), <span class="inline-code">NodeKey</span> (rotatable WireGuard key), and <span class="inline-code">DiscoKey</span> (path discovery probes).</li>
-              <li><strong>Automatic IPAM:</strong> assigns unique <span class="inline-code">100.64.0.0/10</span> (RFC 6598 CGNAT) addresses with zero collisions.</li>
-              <li><strong>Zero payload visibility:</strong> private keys never leave the device. Coord sees who may talk — never what they say.</li>
+              <li><strong>Three keys</strong> — <span class="inline-code">MachineKey</span>, <span class="inline-code">NodeKey</span>, <span class="inline-code">DiscoKey</span></li>
+              <li><strong>Auto IPAM</strong> — unique <span class="inline-code">100.64.0.0/10</span> IPs</li>
+              <li><strong>Blind server</strong> — private keys stay on device</li>
             </ul>
           </div>
 
@@ -404,11 +393,10 @@
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Punching Holes Through NAT</h2>
-            <p class="lead">Two laptops behind NATs face a deadlock: neither router accepts unsolicited inbound packets. Tailscale breaks it by exploiting how NATs allocate ports.</p>
             <ul class="point-list">
-              <li><strong>Easy NAT (EIM):</strong> always maps your local socket to the <em>same</em> external port regardless of destination. STUN reveals it; simultaneous UDP probes open both pinholes.</li>
-              <li><strong>Hard NAT (EDM):</strong> assigns a <em>fresh</em> external port per destination, breaking naive 1-to-1 STUN punching.</li>
-              <li><strong>Birthday Paradox trick:</strong> Easy sprays ~512 pinholes to random ports while Hard opens ~512 sockets toward Easy's known port — over 64,511 ports, collision probability exceeds <strong>98%</strong>.</li>
+              <li><strong>Easy NAT (EIM)</strong> — stable port, STUN punch works</li>
+              <li><strong>Hard NAT (EDM)</strong> — new port per peer</li>
+              <li><strong>Birthday spray</strong> — <span class="inline-code">512 × 512</span> → <strong>&gt;98%</strong> hit</li>
             </ul>
           </div>
 
@@ -434,7 +422,7 @@
 
             <div class="port-grid" id="portGrid" aria-label="Ephemeral port collision visualization"></div>
 
-            <div class="status-banner" id="natTravResult">Select NAT types and run a punch to see whether direct UDP connects.</div>
+            <div class="status-banner" id="natTravResult">Pick NAT modes and run a punch.</div>
           </div>
         </div>
       </section>
@@ -444,11 +432,10 @@
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Start Fast on DERP, Upgrade to Direct</h2>
-            <p class="lead">Waiting for NAT traversal before sending packet #1 feels slow and fragile. Tailscale flips the order with <strong>DERP</strong> and <strong>MagicSock</strong>.</p>
             <ul class="point-list">
-              <li><strong>DERP (HTTPS/TCP 443):</strong> relays already-encrypted WireGuard frames addressed by destination <span class="inline-code">NodeKey</span>. Firewalls almost never block port 443, and DERP sees only ciphertext.</li>
-              <li><strong>Disco probes:</strong> while data flows over DERP, MagicSock sends <span class="inline-code">CallMeMaybe</span> + UDP <span class="inline-code">Ping/Pong</span> in parallel.</li>
-              <li><strong>Seamless upgrade &amp; fallback:</strong> the moment a direct UDP <span class="inline-code">Pong</span> lands, MagicSock flips to direct — and falls back to DERP if the NAT reboots.</li>
+              <li><strong>DERP (TCP/443)</strong> — instant encrypted relay</li>
+              <li><strong>Disco probes</strong> — hole-punch in parallel</li>
+              <li><strong>Live flip</strong> — direct UDP with automatic fallback</li>
             </ul>
           </div>
 
@@ -490,7 +477,7 @@
               <button class="btn btn-danger" type="button" id="btnMsBreak">3. Reboot NAT (Fallback)</button>
             </div>
 
-            <div class="code-block" id="msLog">Ready. Send frame #1 to see immediate zero-stall delivery via DERP.</div>
+            <div class="code-block" id="msLog">Ready — send frame #1 to start on DERP.</div>
           </div>
         </div>
       </section>
@@ -500,12 +487,11 @@
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">Built Right on Top of NetMap</h2>
-            <p class="lead">Once every node receives an authenticated NetMap and speaks WireGuard, four major capabilities drop out with almost no extra infrastructure.</p>
             <ul class="point-list">
-              <li><strong>Receiver-enforced ACLs:</strong> policy compiles into per-node <span class="inline-code">PacketFilter</span> rules evaluated at the destination after decryption.</li>
-              <li><strong>MagicDNS:</strong> short names like <span class="inline-code">prod-db</span> resolve locally via <span class="inline-code">100.100.100.100</span>.</li>
-              <li><strong>Subnet Routers &amp; Exit Nodes:</strong> just peers advertising <span class="inline-code">192.168.10.0/24</span> or <span class="inline-code">0.0.0.0/0</span> in <span class="inline-code">AllowedIPs</span>.</li>
-              <li><strong>Tailnet Lock:</strong> signs legitimate <span class="inline-code">NodeKey</span>s with your Ed25519 signing keys so even a compromised coordination server cannot inject a rogue peer.</li>
+              <li><strong>ACLs</strong> — enforced at the receiving node</li>
+              <li><strong>MagicDNS</strong> — local names via <span class="inline-code">100.100.100.100</span></li>
+              <li><strong>Subnets &amp; Exit</strong> — advertised <span class="inline-code">AllowedIPs</span></li>
+              <li><strong>Tailnet Lock</strong> — Ed25519 signs trusted keys</li>
             </ul>
           </div>
 
@@ -549,13 +535,12 @@
 
             <!-- Tailnet Lock Tab -->
             <div id="tnTabLock" style="display:none; gap:12px;">
-              <div class="lab-sub">Trust boundary test: what if an attacker compromises the Coordination Server and pushes a rogue peer key into Alice's NetMap?</div>
               <div class="btn-row">
                 <button class="btn btn-primary" type="button" id="btnLockLegit">Verify Signed Peer</button>
-                <button class="btn btn-danger" type="button" id="btnLockRogue">Inject Rogue Peer (Coord Hack)</button>
+                <button class="btn btn-danger" type="button" id="btnLockRogue">Inject Rogue Peer</button>
               </div>
-              <div class="code-block" id="lockLog">Select a scenario to run Ed25519 Tailnet Lock verification.</div>
-              <div class="status-banner" id="lockResult">With Tailnet Lock enabled, Alice only adds WireGuard peers whose NodeKey carries a valid signature from your signing authority.</div>
+              <div class="code-block" id="lockLog">Run Ed25519 peer verification.</div>
+              <div class="status-banner" id="lockResult">Alice admits only NodeKeys signed by your authority.</div>
             </div>
           </div>
         </div>
@@ -566,7 +551,6 @@
         <div class="slide-inner split">
           <div class="slide-copy">
             <h2 class="slide-title">One Clean Layered Architecture</h2>
-            <p class="lead">Every layer solves one concrete job and delegates the rest. Click any layer to inspect what it owns, what breaks without it, and how to run it locally.</p>
             <div class="layer-stack" id="layerStack">
               <button class="layer-btn is-active" type="button" data-layer="tailnet">
                 <span><strong>Policy &amp; Trust</strong> — ACLs, MagicDNS, Subnet/Exit, Tailnet Lock</span>

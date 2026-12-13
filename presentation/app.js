@@ -15,70 +15,80 @@
   const speakerNotes = [
     {
       points: [
-        "Open with the core contrast: traditional VPNs force every packet through a central server (bottleneck, latency, single point of failure).",
-        "Click the toggle live: WireGuard gives fast direct encrypted tunnels, and Tailscale adds the control plane + NAT traversal so you never configure tunnels by hand."
+        "Core thesis: How a 4,000-line encrypted tunnel becomes a zero-config peer-to-peer mesh — without putting a central VPN bottleneck in the middle of your traffic.",
+        "Traditional VPNs force every packet through a central VPS gateway (latency, bottleneck, single point of failure).",
+        "Click the topology toggle live: WireGuard gives fast direct encrypted tunnels, and Tailscale adds the control plane + NAT traversal so you never configure tunnels by hand."
       ],
       qa: "Audience question to expect: 'Wait, isn't Tailscale still centralized?' Answer: Control plane is centralized, data plane is peer-to-peer. We prove how on Slide 6."
     },
     {
       points: [
-        "Keep networking zero-jargon: CIDR /N just freezes N of 32 bits. Click 10.20.1.5 vs 10.20.9.9 to show Longest Prefix Match.",
-        "Switch to the Envelope + NAT tab: show the outer public header vs encrypted inner payload, then click Stranger Probes Router to set up the NAT deadlock."
+        "Everything in WireGuard and Tailscale builds on three simple building blocks — no prior networking background needed.",
+        "CIDR /N freezes the first N of 32 bits: /32 is 1 machine, /16 is 65,536, /0 is the whole internet. Click 10.20.1.5 vs 10.20.9.9 to show Longest Prefix Match.",
+        "Encapsulation: your private overlay packet (10.0.0.1 -> 10.0.0.2) is encrypted inside a public UDP envelope so ISPs can route it without reading it.",
+        "NAT sticky notes: your home router collapses many LAN devices onto one public IP using ports — and drops any unsolicited inbound packet."
       ],
       qa: "Key takeaway to emphasize: ports are how one public IP serves an entire home LAN, and routers drop unsolicited inbound packets."
     },
     {
       points: [
-        "WireGuard's magic trick is collapsing routing and identity into one table: AllowedIPs.",
-        "Run the Mallory spoof live: even though 10.0.0.2 is inside Mallory's /24, Longest Prefix Match says 10.0.0.2/32 belongs to Alice, so WireGuard drops the packet."
+        "WireGuard binds each peer's public key to a list of AllowedIPs. That single table runs in both directions.",
+        "Outbound: find the longest-prefix match for the packet's destination IP, then encrypt to that peer's public key.",
+        "Inbound: after decrypting with Peer X's key, look up the inner source IP — LPM must resolve back to Peer X. Run the Mallory spoof live: even though 10.0.0.2 sits inside Mallory's /24, Alice's /32 wins so WireGuard drops it."
       ],
       qa: "Point out the practical consequence: a compromised branch gateway cannot spoof packets pretending to be your laptop."
     },
     {
       points: [
-        "Walk through steps 1 to 5 live. Highlight why WireGuard stays silent on bad packets: port scanners cannot even tell a WireGuard port is listening.",
+        "WireGuard uses a fixed cryptographic suite (X25519 key agreement, ChaCha20-Poly1305 encryption, BLAKE2s hashing) inside the 1-RTT Noise_IK handshake.",
+        "Walk through steps 1 to 5 live. Unknown peer, bad tag, or replayed timestamp produces zero bytes back — invisible to port scanners.",
         "Show step 4 (Wi-Fi -> 5G roaming) and step 5 (forged hijack) back to back: roaming only updates the endpoint after AEAD verification passes."
       ],
       qa: "Why no cipher negotiation? Fixed modern primitives eliminate downgrade attacks and keep the kernel implementation tiny (~4,000 lines)."
     },
     {
       points: [
-        "This is the pivot slide: slide N up to 40+ nodes so the audience feels the O(N^2) config explosion visually.",
-        "Highlight the NAT-to-NAT deadlock count: raw WireGuard works great when one side is a public VPS, and stalls when both devices are behind NAT."
+        "WireGuard gives you a rock-solid encrypted pipe — and stops there on purpose. Scaling raw WireGuard across real teams hits four immediate walls.",
+        "Drag the fleet slider up to 40+ nodes: an N-node mesh needs N*(N-1) peer entries, so adding one laptop means editing every other machine.",
+        "No built-in IPAM or key revocation, two NAT-ed devices stall in deadlock, and WireGuard only knows public keys — never users, roles, or port-level ACLs."
       ],
       qa: "Emphasize that WireGuard is not broken — it deliberately leaves coordination and NAT traversal to a higher layer."
     },
     {
       points: [
-        "Directly answer the 'is Tailscale centralized?' question: Coordination Server distributes NetMaps (public keys, IPs, endpoints), never traffic.",
-        "Click Add Node and Rotate Bob's NodeKey live: notice the right column — private keys never touch the server."
+        "Tailscale solves the WireGuard wall by splitting the system in two: a central Coordination Server pushes NetMap updates, while your packets still travel directly over WireGuard.",
+        "Three distinct keys: MachineKey (long-lived device identity with Coord), NodeKey (rotatable WireGuard key), and DiscoKey (path discovery probes).",
+        "Click Add Node and Rotate Bob's NodeKey live: automatic 100.64.0.0/10 IPAM, O(1) operator updates, and private keys never leave the device."
       ],
-      qa: "Distinguish the three keys cleanly: MachineKey = device identity, NodeKey = WireGuard key (rotatable), DiscoKey = path probes."
+      qa: "Coord sees who may talk — never what they say."
     },
     {
       points: [
-        "Run Easy <-> Easy first so the audience sees STUN + simultaneous hole punching succeed.",
-        "Then switch Side B to Hard NAT (EDM): show naive punch fail because Hard NAT changes ports per destination, then click Birthday Paradox Spray to watch the magenta collision."
+        "Two laptops behind NATs face a deadlock: neither router accepts unsolicited inbound packets. Tailscale breaks it by exploiting how NATs allocate ports.",
+        "Easy NAT (EIM) always maps your socket to the same external port regardless of destination, so STUN + simultaneous UDP hole punching works in 2 packets.",
+        "Hard NAT (EDM) assigns a fresh external port per destination, breaking naive 1-to-1 STUN. Click Birthday Paradox Spray: Easy sprays ~512 pinholes while Hard opens ~512 sockets toward Easy's known port — over 64,511 ports, collision exceeds 98%."
       ],
-      qa: "Why does 512 x 512 work over 64,511 ports? Birthday paradox: 1 - (1 - 512/64511)^512 is ~98.3%!"
+      qa: "Birthday paradox math: 1 - (1 - 512/64511)^512 is ~98.3%."
     },
     {
       points: [
-        "Explain the UX breakthrough: Tailscale never makes your SSH or HTTP connection wait for hole punching.",
-        "Click 1 (DERP immediate), 2 (Disco upgrades live to Direct UDP), and 3 (NAT reboots -> instant fallback to DERP) without dropping the tunnel."
+        "Waiting for NAT traversal before sending packet #1 feels slow and fragile. Tailscale flips the order with DERP and MagicSock.",
+        "DERP (HTTPS/TCP 443) relays already-encrypted WireGuard frames addressed by destination NodeKey. Firewalls rarely block 443, and DERP sees only ciphertext.",
+        "Click 1 (DERP immediate), 2 (Disco CallMeMaybe + UDP Ping/Pong upgrades live to Direct UDP), and 3 (NAT reboots -> instant fallback to DERP) without dropping the tunnel."
       ],
-      qa: "Can DERP read your packets? No — DERP only sees the destination NodeKey header; the payload is already WireGuard-encrypted end-to-end."
+      qa: "Can DERP read your packets? Never — the payload is already WireGuard-encrypted end-to-end."
     },
     {
       points: [
-        "Click through all three tabs to show how Tailscale features reuse the exact same primitives.",
-        "End on Tailnet Lock: simulate a compromised coordination server trying to sneak a rogue key into Alice's NetMap and show Ed25519 blocking it."
+        "Once every node receives an authenticated NetMap and speaks WireGuard, four major capabilities drop out with almost no extra infrastructure.",
+        "Receiver-enforced ACLs compile into per-node PacketFilter rules evaluated at the destination after decryption. MagicDNS resolves short names locally via 100.100.100.100.",
+        "Subnet Routers (192.168.10.0/24) and Exit Nodes (0.0.0.0/0) are just peers advertising prefixes in AllowedIPs. End on Tailnet Lock: Ed25519 signing stops even a compromised Coord Server from injecting a rogue peer."
       ],
-      qa: "Note why ACLs are enforced at the receiver: no central firewall hairpin, and the receiver already cryptographically verified the sender's WireGuard key."
+      qa: "Why receiver-enforced ACLs? No central firewall hairpin, and the receiver already cryptographically verified the sender's WireGuard key."
     },
     {
       points: [
-        "Click through the 5 stack layers bottom-to-top or top-to-bottom to cement the whole mental model.",
+        "Every layer solves one concrete job and delegates the rest. Click any layer to inspect what it owns, what breaks without it, and how to run its Go lab locally.",
         "Point engineers in the room to `make test` and `make lab-01` .. `make lab-07` in this repo to run every protocol mechanic in Go."
       ],
       qa: "Great closing line: WireGuard is the engine; Tailscale is the transmission, steering, and GPS."
@@ -204,11 +214,8 @@
     document.getElementById("heroMeshGroup").style.display = isMesh ? "" : "none";
     document.getElementById("heroHubGroup").style.display = isMesh ? "none" : "";
     document.getElementById("heroTopoTitle").textContent = isMesh
-      ? "Peer-to-Peer Mesh (Tailscale on WireGuard)"
-      : "Traditional Hub-and-Spoke VPN";
-    document.getElementById("heroTopoSub").textContent = isMesh
-      ? "Control server exchanges keys and endpoints. Encrypted data flows direct."
-      : "Every packet hairpins through one central VPS gateway.";
+      ? "Peer-to-Peer Mesh"
+      : "Traditional Hub VPN";
     document.getElementById("heroKpiPath").textContent = isMesh ? "Direct" : "Hairpin";
     document.getElementById("heroKpiBottle").textContent = isMesh ? "None" : "1 VPS";
     document.getElementById("heroKpiBlind").textContent = isMesh ? "Never" : "Decrypted";
@@ -561,7 +568,7 @@
     renderCP(`Revoked ${removed.name} (${removed.ip}). Next NetMap removes its WireGuard peer from every remaining node immediately.`, "is-warn");
   });
 
-  renderCP("Every key rotation or revocation pushes a fresh NetMap automatically — O(1) operator action instead of O(N) manual edits.");
+  renderCP("O(1) control updates — NetMap syncs automatically to every peer.");
 
   // =========================================================================
   // SLIDE 7: NAT TRAVERSAL & BIRTHDAY PARADOX
@@ -785,36 +792,36 @@
     tailnet: {
       title: "Policy, DNS, Routing & Tailnet Lock",
       cmd: "make lab-07",
-      owns: "Turns a flat mesh of public keys into a usable zero-trust network: receiver-enforced ACLs, MagicDNS, Subnet Routers, Exit Nodes, and Ed25519 peer verification.",
-      breaks: "Without this layer: every peer can reach every port on every peer, you memorize raw 100.64.x.y IPs, and you must trust the Coordination Server not to inject peers.",
+      owns: "Receiver ACLs, MagicDNS, Subnet Routers, Exit Nodes, Ed25519 Tailnet Lock.",
+      breaks: "Without it: open mesh, raw 100.64.x.y IPs, blind trust in Coord.",
       code: "EvaluateInboundACL(rules, pkt)      // enforced at receiver\nResolveTailnetRoute(targets, dst)   // /32 > /24 subnet > /0 exit\nVerifyPeer(authorityPub, pub, sig)  // Ed25519 Tailnet Lock"
     },
     control: {
-      title: "Control Plane (Coord Server & NetMap)",
+      title: "Control Plane (Coord & NetMap)",
       cmd: "make lab-04",
-      owns: "Handles identity (MachineKey), rotatable WireGuard keys (NodeKey), IPAM in 100.64.0.0/10, and real-time NetMap fan-out to every device.",
-      breaks: "Without this layer: you are back to editing N*(N-1) static wg0.conf files by hand every time a laptop joins, rotates keys, or gets lost.",
+      owns: "Machine/Node/Disco keys, 100.64.0.0/10 IPAM, real-time NetMap fan-out.",
+      breaks: "Without it: hand-editing N × (N − 1) static wg0.conf files.",
       code: "coord.Register(name, machinePub, nodePub, discoPub, derp, eps)\ncoord.RotateNodeKey(machinePub, newNodePub)\ncoord.Revoke(stolenMachinePub) // O(1) push to all peers"
     },
     magicsock: {
       title: "DERP Relays, Disco & MagicSock",
       cmd: "make lab-06",
-      owns: "Sends encrypted WireGuard frames immediately over HTTPS/443 DERP relays so connections never stall, while Disco probes upgrade the path to direct UDP in the background.",
-      breaks: "Without this layer: Hard-to-Hard NAT pairs cannot talk at all, corporate firewalls blocking UDP break connectivity, and network changes stall sessions.",
+      owns: "Instant TCP/443 relay, background Disco probes, live upgrade to direct UDP.",
+      breaks: "Without it: Hard-NAT pairs fail, UDP-blocking firewalls break tunnels.",
       code: "alice.Send(bobPub, wgFrame)       // instant via DERP (TCP/443)\nalice.StartPathUpgrade(bobPub)    // Disco CallMeMaybe -> Ping/Pong\nalice.Send(bobPub, wgFrame2)      // upgraded to DIRECT UDP!"
     },
     nat: {
-      title: "NAT Traversal, STUN & Birthday Paradox",
+      title: "NAT Traversal & Birthday Paradox",
       cmd: "make lab-05",
-      owns: "Detects Easy (EIM) vs Hard (EDM) NAT mapping via STUN, coordinates simultaneous UDP hole punching, and runs birthday-paradox port spraying for Easy <-> Hard.",
-      breaks: "Without this layer: two devices behind residential or mobile NATs sit in permanent chicken-and-egg deadlock and must relay 100% of traffic.",
+      owns: "EIM/EDM detection via STUN, simultaneous UDP hole punching, birthday spray.",
+      breaks: "Without it: NAT-to-NAT deadlock forces 100% relayed traffic.",
       code: "SimultaneousPunch(easyA, intA, easyB, intB, stun) // 2 packets\nBirthdayPunch(easyA, intA, hardB, intB, 512, 512) // >98% hit"
     },
     wg: {
-      title: "WireGuard Data Plane (Cryptokey + Noise_IK)",
+      title: "WireGuard Data Plane",
       cmd: "make lab-01 && make lab-02",
-      owns: "The cryptographic foundation: AllowedIPs longest-prefix routing + reverse-path anti-spoofing, 1-RTT Noise_IK handshake, silent drops, replay protection, and endpoint roaming.",
-      breaks: "Without this layer: none of the higher layers have fast, auditable, end-to-end encrypted kernel/userspace transport.",
+      owns: "Cryptokey Routing (AllowedIPs), 1-RTT Noise_IK, silent drop, roaming.",
+      breaks: "Without it: no fast, auditable end-to-end encrypted transport.",
       code: "router.ValidateInbound(authPeerKey, pkt) // LPM reverse-path check\nalice.Initiate(bobPub)                   // X25519 + BLAKE2s + ChaCha20\nbob.Open(new5GAddr, transportMsg)        // authenticated roaming"
     }
   };
