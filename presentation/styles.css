@@ -532,7 +532,6 @@ h1, h2, h3 {
   text-align: left;
   padding: 14px 16px;
   border-radius: var(--radius-sm);
-  border: 0;
   background: var(--bg);
   color: var(--ink);
   display: flex;
@@ -540,11 +539,7 @@ h1, h2, h3 {
   justify-content: space-between;
   gap: 12px;
   font-size: 14.5px;
-  transition: background-color 160ms ease, transform 140ms ease;
-}
-
-.story-row:hover {
-  transform: translateX(4px);
+  transition: background-color 180ms ease;
 }
 
 .story-row.is-active {

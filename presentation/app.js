@@ -213,8 +213,10 @@
     }
   });
 
-  // --- SLIDE 1 ---
+  // --- SLIDE 1 (auto-cycling Old VPN <-> Direct Mesh) ---
+  let s1Mode = "mesh";
   function setS1(mode) {
+    s1Mode = mode;
     const mesh = mode === "mesh";
     document.getElementById("s1Mesh").style.display = mesh ? "" : "none";
     document.getElementById("s1Hub").style.display = mesh ? "none" : "";
@@ -224,7 +226,6 @@
     document.getElementById("s1Read").textContent = mesh ? "Never" : "Sees all";
     document.querySelectorAll("[data-s1]").forEach((b) => b.classList.toggle("is-active", b.dataset.s1 === mode));
   }
-  document.querySelectorAll("[data-s1]").forEach((b) => b.addEventListener("click", () => setS1(b.dataset.s1)));
 
   // --- BEATS ---
   const beats = { s2: 0, s4: 0, s7: 0, s8: 0, s9: 0 };
@@ -365,7 +366,6 @@
     cap.className = `story-caption ${s9Captions[idx].cls}`;
     cap.textContent = s9Captions[idx].text;
   }
-  document.querySelectorAll("[data-s9]").forEach((b) => b.addEventListener("click", () => applyS9(Number(b.dataset.s9))));
 
   const s10Specs = {
     tailnet: {
@@ -399,6 +399,8 @@
       href: "./deep-dive.html#cryptokey"
     }
   };
+  const s10Keys = ["wg", "nat", "magicsock", "control", "tailnet"];
+  let s10Idx = 4;
   function applyS10(key) {
     const s = s10Specs[key];
     document.querySelectorAll("[data-s10]").forEach((b) => b.classList.toggle("is-active", b.dataset.s10 === key));
@@ -407,24 +409,11 @@
     document.getElementById("s10Without").textContent = s.without;
     document.getElementById("s10Link").setAttribute("href", s.href);
   }
-  document.querySelectorAll("[data-s10]").forEach((b) => b.addEventListener("click", () => applyS10(b.dataset.s10)));
-
-  document.querySelectorAll("[data-beats]").forEach((bar) => {
-    const key = bar.dataset.beats;
-    bar.querySelectorAll(".beat-pill").forEach((pill) => {
-      pill.addEventListener("click", () => {
-        const idx = Number(pill.dataset.beat);
-        if (key === "s2") applyS2(idx);
-        if (key === "s4") applyS4(idx);
-        if (key === "s7") applyS7(idx);
-        if (key === "s8") applyS8(idx);
-      });
-    });
-  });
 
   setInterval(() => {
     if (paused) return;
-    if (current === 1) applyS2((beats.s2 + 1) % 3);
+    if (current === 0) setS1(s1Mode === "mesh" ? "hub" : "mesh");
+    else if (current === 1) applyS2((beats.s2 + 1) % 3);
     else if (current === 3) applyS4((beats.s4 + 1) % 3);
     else if (current === 4) {
       s5Idx = (s5Idx + 1) % s5Steps.length;
@@ -432,6 +421,10 @@
     } else if (current === 6) applyS7((beats.s7 + 1) % 3);
     else if (current === 7) applyS8((beats.s8 + 1) % 3);
     else if (current === 8) applyS9((beats.s9 + 1) % 4);
+    else if (current === 9) {
+      s10Idx = (s10Idx + 1) % s10Keys.length;
+      applyS10(s10Keys[s10Idx]);
+    }
   }, 3400);
 
   const m = window.location.hash.match(/^#slide-(\d+)$/);

@@ -41,17 +41,16 @@
               <li><strong>Tailscale</strong> - makes WireGuard automatic across any network</li>
             </ul>
             <div class="btn-row">
-              <button class="btn btn-primary" type="button" data-goto="1">Start story</button>
-              <a class="btn btn-ghost" href="./deep-dive.html">Open interactive labs →</a>
+              <a class="btn btn-primary" href="./deep-dive.html">Open interactive labs →</a>
             </div>
           </div>
 
           <div class="visual-stage">
             <div class="visual-head">
               <div class="visual-label" id="s1Title">Direct Mesh (WireGuard + Tailscale)</div>
-              <div class="seg-group">
-                <button class="seg-btn" type="button" data-s1="hub">Old VPN (Detour)</button>
-                <button class="seg-btn is-active" type="button" data-s1="mesh">Direct Mesh</button>
+              <div class="seg-group" aria-hidden="true">
+                <span class="seg-btn" data-s1="hub">Old VPN (Detour)</span>
+                <span class="seg-btn is-active" data-s1="mesh">Direct Mesh</span>
               </div>
             </div>
 
@@ -177,9 +176,9 @@
             </div>
 
             <div class="beat-bar" data-beats="s2">
-              <button class="beat-pill is-active" type="button" data-beat="0"><strong>1. Seal</strong>Private letter locks inside public envelope</button>
-              <button class="beat-pill" type="button" data-beat="1"><strong>2. Sticky Note</strong>Receptionist logs port for replies</button>
-              <button class="beat-pill" type="button" data-beat="2"><strong>3. Reject</strong>No sticky note? Dropped at the door</button>
+              <div class="beat-pill is-active" data-beat="0"><strong>1. Seal</strong>Private letter locks inside public envelope</div>
+              <div class="beat-pill" data-beat="1"><strong>2. Sticky Note</strong>Receptionist logs port for replies</div>
+              <div class="beat-pill" data-beat="2"><strong>3. Reject</strong>No sticky note? Dropped at the door</div>
             </div>
           </div>
         </div>
@@ -293,9 +292,9 @@
             </div>
 
             <div class="beat-bar" data-beats="s4">
-              <button class="beat-pill is-active" type="button" data-beat="0"><strong>On Home Wi-Fi</strong>Postcards stream smoothly</button>
-              <button class="beat-pill" type="button" data-beat="1"><strong>Walk to 5G</strong>VPS verifies key, follows new IP</button>
-              <button class="beat-pill" type="button" data-beat="2"><strong>Scanner Knocks</strong>Zero reply - invisible door</button>
+              <div class="beat-pill is-active" data-beat="0"><strong>On Home Wi-Fi</strong>Postcards stream smoothly</div>
+              <div class="beat-pill" data-beat="1"><strong>Walk to 5G</strong>VPS verifies key, follows new IP</div>
+              <div class="beat-pill" data-beat="2"><strong>Scanner Knocks</strong>Zero reply - invisible door</div>
             </div>
           </div>
         </div>
@@ -446,9 +445,9 @@
             </div>
 
             <div class="beat-bar" data-beats="s7">
-              <button class="beat-pill is-active" type="button" data-beat="0"><strong>1. Deadlock</strong>Neither receptionist expects the other</button>
-              <button class="beat-pill" type="button" data-beat="1"><strong>2. Knock Together</strong>Both write sticky notes (or roll 512)</button>
-              <button class="beat-pill" type="button" data-beat="2"><strong>3. Direct!</strong>Both doors open - packets glide through</button>
+              <div class="beat-pill is-active" data-beat="0"><strong>1. Deadlock</strong>Neither receptionist expects the other</div>
+              <div class="beat-pill" data-beat="1"><strong>2. Knock Together</strong>Both write sticky notes (or roll 512)</div>
+              <div class="beat-pill" data-beat="2"><strong>3. Direct!</strong>Both doors open - packets glide through</div>
             </div>
           </div>
         </div>
@@ -501,9 +500,9 @@
             </div>
 
             <div class="beat-bar" data-beats="s8">
-              <button class="beat-pill is-active" type="button" data-beat="0"><strong>1. Instant (0ms)</strong>Starts over normal web port 443</button>
-              <button class="beat-pill" type="button" data-beat="1"><strong>2. Knock Direct</strong>Punches a shortcut in the background</button>
-              <button class="beat-pill" type="button" data-beat="2"><strong>3. Direct!</strong>Flips mid-call - same IP, zero drop</button>
+              <div class="beat-pill is-active" data-beat="0"><strong>1. Instant (0ms)</strong>Starts over normal web port 443</div>
+              <div class="beat-pill" data-beat="1"><strong>2. Knock Direct</strong>Punches a shortcut in the background</div>
+              <div class="beat-pill" data-beat="2"><strong>3. Direct!</strong>Flips mid-call - same IP, zero drop</div>
             </div>
           </div>
         </div>
@@ -531,22 +530,22 @@
             </div>
 
             <div class="story-stack" id="s9Stack">
-              <button class="story-row is-active" type="button" data-s9="0">
+              <div class="story-row is-active" data-s9="0">
                 <span><strong>Door-Side Bouncer (ACLs)</strong> - DB itself blocks forbidden ports</span>
                 <span class="story-tag">No central checkpoint</span>
-              </button>
-              <button class="story-row" type="button" data-s9="1">
+              </div>
+              <div class="story-row" data-s9="1">
                 <span><strong>Contacts List (MagicDNS)</strong> - <code>prod-db</code> instead of numbers</span>
                 <span class="story-tag">Local lookup</span>
-              </button>
-              <button class="story-row" type="button" data-s9="2">
+              </div>
+              <div class="story-row" data-s9="2">
                 <span><strong>Office Bridge &amp; Exit Node</strong> - reach a printer or browse via home</span>
                 <span class="story-tag">Same routing table</span>
-              </button>
-              <button class="story-row" type="button" data-s9="3">
+              </div>
+              <div class="story-row" data-s9="3">
                 <span><strong>Your Wax Seal (Tailnet Lock)</strong> - you sign every real teammate</span>
                 <span class="story-tag">Hacked server blocked</span>
-              </button>
+              </div>
             </div>
 
             <div class="story-caption is-ok" id="s9Caption">Because WireGuard already proved who knocked, the database checks port permissions at its own door - less load on Tailscale and zero extra hops.</div>
@@ -560,26 +559,26 @@
           <div class="slide-copy">
             <h2 class="slide-title">The Whole Story in Five Analogies</h2>
             <div class="story-stack" id="s10Stack">
-              <button class="story-row is-active" type="button" data-s10="tailnet">
+              <div class="story-row is-active" data-s10="tailnet">
                 <span><strong>5. Bouncer &amp; Wax Seal</strong> - ACLs, MagicDNS, Tailnet Lock</span>
-                <span class="story-tag">Deep dive →</span>
-              </button>
-              <button class="story-row" type="button" data-s10="control">
+                <span class="story-tag">Chapter 8</span>
+              </div>
+              <div class="story-row" data-s10="control">
                 <span><strong>4. Central Phonebook</strong> - NetMap &amp; Passport vs Tunnel Key</span>
-                <span class="story-tag">Deep dive →</span>
-              </button>
-              <button class="story-row" type="button" data-s10="magicsock">
+                <span class="story-tag">Chapter 5</span>
+              </div>
+              <div class="story-row" data-s10="magicsock">
                 <span><strong>3. Blind Post Office</strong> - Port 443 DERP → Live Direct Flip</span>
-                <span class="story-tag">Deep dive →</span>
-              </button>
-              <button class="story-row" type="button" data-s10="nat">
+                <span class="story-tag">Chapter 7</span>
+              </div>
+              <div class="story-row" data-s10="nat">
                 <span><strong>2. Mirror &amp; Birthday Room</strong> - STUN &amp; 512-Port Punching</span>
-                <span class="story-tag">Deep dive →</span>
-              </button>
-              <button class="story-row" type="button" data-s10="wg">
+                <span class="story-tag">Chapter 6</span>
+              </div>
+              <div class="story-row" data-s10="wg">
                 <span><strong>1. Locked Postcards</strong> - WireGuard Engine &amp; Roaming</span>
-                <span class="story-tag">Deep dive →</span>
-              </button>
+                <span class="story-tag">Chapters 2-3</span>
+              </div>
             </div>
           </div>
 
@@ -591,7 +590,6 @@
             <div class="story-caption is-warn" id="s10Without">Without this layer: every connected device can touch every port, and you blindly trust the Phonebook.</div>
             <div class="btn-row">
               <a class="btn btn-primary" id="s10Link" href="./deep-dive.html#tailnet-features">Explore Interactive Lab →</a>
-              <button class="btn" type="button" data-goto="0">Replay from Slide 1</button>
             </div>
           </div>
         </div>
