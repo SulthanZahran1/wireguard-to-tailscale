@@ -6,7 +6,13 @@ Everything runs locally with no root privileges, no TUN devices, and no external
 
 ## Watch the explainer
 
-A 90-second film for people who have never configured a network: [labs.zahranm.dev/wireguard](https://labs.zahranm.dev/wireguard/). It covers the seven labs in order, with no voiceover.
+A 90-second film for people who have never configured a network: [labs.zahranm.dev/wireguard](https://labs.zahranm.dev/wireguard/). It follows the same plain-English progression as the narrative deck and seven Go labs, with no voiceover.
+
+## Presentation, Deep-Dive & Tutoring
+
+- **Interactive Narrative Deck** ([live at labs.zahranm.dev/wireguard/deck](https://labs.zahranm.dev/wireguard/deck/) · [presentation/index.html](presentation/index.html)): 6-Act story built around everyday analogies (lock & key, sealed envelope, router receptionist, postcards vs phone calls, central phonebook, Birthday Paradox room, blind post office on port 443, door-side bouncer & wax seal), with speaker notes (`N`) and slide grid (`G`).
+- **Companion Deep-Dive & Interactive Labs** ([live deep-dive](https://labs.zahranm.dev/wireguard/deck/deep-dive.html) · [presentation/deep-dive.html](presentation/deep-dive.html)): 8-chapter beginner-friendly walkthrough with browser sandboxes for CIDR matching, Cryptokey routing, replay bitmaps, raw `wg0.conf` scaling, live `NetMap`, the 192-cell Birthday Paradox port grid, MagicSock frame trace, and receiver ACLs + Tailnet Lock.
+- **Socratic Tutor Transcript & Resume Handoff** ([docs/socratic-tutor-session.md](docs/socratic-tutor-session.md)): full session log plus a copy-paste handoff prompt to resume tutoring on any device.
 
 ## Progression
 
@@ -28,13 +34,16 @@ Tailscale (Control Plane + Traversal + Policy)
 ## Quick Start
 
 ```bash
-# Launch the interactive presentation (http://127.0.0.1:4173)
+# Launch the interactive presentation + deep-dive blog (http://127.0.0.1:4173)
 make present
 
-# Run the full test suite
+# Run presentation linter + full Go test suite
 make test
 
-# Run individual lab traces
+# Run all seven lab traces in order
+make all
+
+# Or run individual lab traces
 make lab-01
 make lab-02
 make lab-03
