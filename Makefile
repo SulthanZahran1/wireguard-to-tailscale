@@ -1,7 +1,11 @@
-.PHONY: test all lab-01 lab-02 lab-03 lab-04 lab-05 lab-06 lab-07
+.PHONY: test all present lab-01 lab-02 lab-03 lab-04 lab-05 lab-06 lab-07
 
 test:
 	go test -v ./...
+
+present:
+	@echo "Opening interactive deck at http://127.0.0.1:4173"
+	python3 -m http.server 4173 --bind 127.0.0.1 --directory presentation
 
 all: lab-01 lab-02 lab-03 lab-04 lab-05 lab-06 lab-07
 

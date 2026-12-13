@@ -24,6 +24,9 @@ Tailscale (Control Plane + Traversal + Policy)
 ## Quick Start
 
 ```bash
+# Launch the interactive 10-slide presentation (http://127.0.0.1:4173)
+make present
+
 # Run the full test suite
 make test
 
