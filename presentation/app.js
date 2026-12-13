@@ -163,11 +163,11 @@
     const note = speakerNotes[current];
     if (!note) return;
     notesBody.innerHTML = `
-      <div style="font-size:13px; color:var(--muted);">Slide ${current + 1} / ${slides.length} · ${slides[current].dataset.title}</div>
-      <ul class="point-list">
-        ${note.points.map((p) => `<li style="font-size:14px;">${p}</li>`).join("")}
+      <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Slide ${String(current + 1).padStart(2, "0")} / ${slides.length} · ${slides[current].dataset.title}</div>
+      <ul>
+        ${note.points.map((p) => `<li>${p}</li>`).join("")}
       </ul>
-      <div class="notes-qa"><strong>Transition to next slide:</strong> ${note.bridge}</div>
+      <div class="notes-bridge"><strong>Transition to next slide:</strong> ${note.bridge}</div>
     `;
   }
 
@@ -176,9 +176,9 @@
       .map(
         (s, idx) => `
         <button class="overview-card ${idx === current ? "is-current" : ""}" type="button" data-jump="${idx}">
-          <span class="overview-card-num">Slide ${idx + 1} · ${s.dataset.section}</span>
-          <span class="overview-card-title">${s.dataset.title}</span>
-          <span class="overview-card-sub">${s.dataset.sub}</span>
+          <span class="overview-num">${String(idx + 1).padStart(2, "0")} · ${s.dataset.section}</span>
+          <span class="overview-title">${s.dataset.title}</span>
+          <span class="overview-sub">${s.dataset.sub}</span>
         </button>`
       )
       .join("");
@@ -195,9 +195,8 @@
     slides.forEach((s, i) => s.classList.toggle("is-active", i === clamped));
     current = clamped;
     const active = slides[current];
-    shell.dataset.theme = active.dataset.theme || "light";
     sectionTrack.textContent = active.dataset.section || "";
-    counterEl.textContent = `${current + 1} / ${slides.length}`;
+    counterEl.textContent = `${String(current + 1).padStart(2, "0")} / ${slides.length}`;
     progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
     document.getElementById("btnPrev").disabled = current === 0;
     document.getElementById("btnNext").textContent = current === slides.length - 1 ? "Restart" : "Next";
@@ -216,7 +215,7 @@
     paused = !paused;
     shell.classList.toggle("is-paused", paused);
     btnPause.setAttribute("aria-pressed", String(paused));
-    btnPause.textContent = paused ? "Play (P)" : "Pause (P)";
+    btnPause.textContent = paused ? "Play" : "Pause";
     document.querySelectorAll("svg").forEach((svg) => {
       if (paused) svg.pauseAnimations?.();
       else svg.unpauseAnimations?.();
@@ -273,13 +272,15 @@
   let s10On5G = false;
   function applyS10Roam(on5g) {
     s10On5G = on5g;
-    document.getElementById("s10Wifi").setAttribute("stroke", on5g ? "#3f3f46" : "#0f9d68");
-    document.getElementById("s10WifiBox").setAttribute("stroke", on5g ? "#3f3f46" : "#0f9d68");
+    document.getElementById("s10Wifi").setAttribute("stroke", on5g ? "#d4d4d8" : "#0f766e");
+    document.getElementById("s10WifiBox").setAttribute("stroke", on5g ? "#d4d4d8" : "#0f766e");
     document.getElementById("s10PulseWifi").style.display = on5g ? "none" : "";
-    document.getElementById("s10FiveG").setAttribute("stroke", on5g ? "#d6157f" : "#3f3f46");
-    document.getElementById("s10FiveGBox").setAttribute("stroke", on5g ? "#d6157f" : "#3f3f46");
+    document.getElementById("s10FiveG").setAttribute("stroke", on5g ? "#d6157f" : "#d4d4d8");
+    document.getElementById("s10FiveGBox").setAttribute("stroke", on5g ? "#d6157f" : "#d4d4d8");
     document.getElementById("s10Pulse5G").style.display = on5g ? "" : "none";
     document.getElementById("s10BobSub").textContent = on5g ? "Followed to 5G smoothly" : "Call never drops";
+    const st = document.getElementById("s10Status");
+    if (st) st.textContent = on5g ? "Roamed to 5G" : "Active on Wi-Fi";
   }
 
   // --- Slide 12 (index 11): Growing Mesh ---
@@ -294,13 +295,13 @@
     document.getElementById("s12Stuck").textContent = stuck.toLocaleString();
 
     const drawN = Math.min(n, 20);
-    const cx = 230, cy = 107, rx = 175, ry = 80;
+    const cx = 230, cy = 105, rx = 175, ry = 78;
     const pts = [];
     for (let i = 0; i < drawN; i++) {
       const a = (i / drawN) * Math.PI * 2 - Math.PI / 2;
       pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
     }
-    const op = Math.max(0.16, 0.58 - drawN * 0.02);
+    const op = Math.max(0.16, 0.52 - drawN * 0.018);
     let out = "";
     for (let i = 0; i < drawN; i++) {
       for (let j = i + 1; j < drawN; j++) {
@@ -308,7 +309,7 @@
       }
     }
     for (let i = 0; i < drawN; i++) {
-      out += `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${i === 0 ? 6 : 4.2}" fill="${i === 0 ? "#ffffff" : "#f8d7e5"}" />`;
+      out += `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${i === 0 ? 6 : 4.2}" fill="${i === 0 ? "#d6157f" : "#09090b"}" />`;
     }
     document.getElementById("s12MeshSvg").innerHTML = out;
   }
@@ -318,7 +319,7 @@
   let s15Beat = 0;
   function setBeatBar(key, idx) {
     const bar = document.querySelector(`[data-beats="${key}"]`);
-    if (bar) bar.querySelectorAll(".beat-pill").forEach((p, i) => p.classList.toggle("is-active", i === idx));
+    if (bar) bar.querySelectorAll(".beat-step").forEach((p, i) => p.classList.toggle("is-active", i === idx));
   }
   function applyS15(idx) {
     s15Beat = idx;
@@ -330,17 +331,17 @@
     const dt = document.getElementById("s15Dot");
     const t = document.getElementById("s15Title");
     if (idx === 0) {
-      wA.setAttribute("fill", "#dc2626"); wB.setAttribute("fill", "#dc2626");
+      wA.setAttribute("fill", "#be123c"); wB.setAttribute("fill", "#be123c");
       sp.style.display = "none"; bm.style.display = "none"; dt.style.display = "none";
-      t.textContent = "Step 1 - Both Doors Locked";
+      t.textContent = "Step 1 - Both doors locked";
     } else if (idx === 1) {
       wA.setAttribute("fill", "#d6157f"); wB.setAttribute("fill", "#d6157f");
       sp.style.display = ""; bm.style.display = "none"; dt.style.display = "none";
-      t.textContent = "Step 2 - Both Knock Outbound to Write Sticky Notes";
+      t.textContent = "Step 2 - Both knock outbound to write sticky notes";
     } else {
-      wA.setAttribute("fill", "#0f9d68"); wB.setAttribute("fill", "#0f9d68");
+      wA.setAttribute("fill", "#0f766e"); wB.setAttribute("fill", "#0f766e");
       sp.style.display = "none"; bm.style.display = ""; dt.style.display = "";
-      t.textContent = "Step 3 - Direct Tunnel Open!";
+      t.textContent = "Step 3 - Direct tunnel open";
     }
   }
 
@@ -355,17 +356,17 @@
     const dirDot = document.getElementById("s17DirectDot");
     const lbl = document.getElementById("s17Label");
     if (idx === 0) {
-      arc.setAttribute("stroke", "#d97706"); arc.classList.add("wire-flow"); dDot.style.display = "";
-      dir.setAttribute("stroke", "#3f3f46"); dir.classList.remove("wire-flow"); dirDot.style.display = "none";
-      lbl.textContent = "0ms - Instant Start via Blind Post Office (443)";
+      arc.setAttribute("stroke", "#b45309"); arc.classList.add("wire-flow"); dDot.style.display = "";
+      dir.setAttribute("stroke", "#d4d4d8"); dir.classList.remove("wire-flow"); dirDot.style.display = "none";
+      lbl.textContent = "0ms - Instant start via blind post office (443)";
     } else if (idx === 1) {
-      arc.setAttribute("stroke", "#d97706"); dDot.style.display = "";
+      arc.setAttribute("stroke", "#b45309"); dDot.style.display = "";
       dir.setAttribute("stroke", "#d6157f"); dir.classList.add("wire-flow"); dirDot.style.display = "none";
-      lbl.textContent = "~200ms - Knocking for a Direct Shortcut";
+      lbl.textContent = "~200ms - Knocking for a direct shortcut";
     } else {
-      arc.setAttribute("stroke", "#3f3f46"); arc.classList.remove("wire-flow"); dDot.style.display = "none";
-      dir.setAttribute("stroke", "#0f9d68"); dir.setAttribute("stroke-width", "4"); dir.classList.add("wire-flow"); dirDot.style.display = "";
-      lbl.textContent = "Upgraded - Direct Tunnel (Same IP, Zero Drop!)";
+      arc.setAttribute("stroke", "#d4d4d8"); arc.classList.remove("wire-flow"); dDot.style.display = "none";
+      dir.setAttribute("stroke", "#0f766e"); dir.setAttribute("stroke-width", "3.5"); dir.classList.add("wire-flow"); dirDot.style.display = "";
+      lbl.textContent = "Upgraded - Direct tunnel (same IP, zero drop)";
     }
   }
 
