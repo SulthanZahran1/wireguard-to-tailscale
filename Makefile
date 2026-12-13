@@ -1,7 +1,10 @@
-.PHONY: test all present lab-01 lab-02 lab-03 lab-04 lab-05 lab-06 lab-07
+.PHONY: test lint all present lab-01 lab-02 lab-03 lab-04 lab-05 lab-06 lab-07
 
-test:
+test: lint
 	go test -v ./...
+
+lint:
+	node ./scripts/lint-presentation.mjs
 
 present:
 	@echo "Opening interactive deck at http://127.0.0.1:4173"

@@ -222,14 +222,12 @@
       padding: 16px 18px;
       overflow-x: auto;
       margin: 18px 0 22px;
-      border-left: 3px solid var(--accent);
     }
 
     .callout {
-      background: var(--surface);
-      border-left: 3px solid var(--accent);
-      border-radius: 6px;
-      padding: 15px 18px;
+      background: var(--accent-soft);
+      border-radius: var(--radius);
+      padding: 16px 20px;
       margin: 22px 0;
       font-size: 15px;
       line-height: 1.6;
@@ -237,9 +235,8 @@
 
     .callout-qa {
       background: var(--ok-soft);
-      border-left: 3px solid var(--ok);
-      border-radius: 6px;
-      padding: 15px 18px;
+      border-radius: var(--radius);
+      padding: 16px 20px;
       margin: 22px 0;
       font-size: 15px;
       line-height: 1.6;
@@ -397,17 +394,16 @@
     .data-table tr.is-bad td { background: var(--bad-soft); }
 
     .status {
-      padding: 11px 14px;
+      padding: 12px 15px;
       border-radius: 6px;
       font-size: 13.5px;
       line-height: 1.45;
-      border-left: 3px solid var(--accent);
       background: var(--accent-soft);
       color: var(--ink);
     }
-    .status.is-ok { border-left-color: var(--ok); background: var(--ok-soft); }
-    .status.is-warn { border-left-color: var(--warn); background: var(--warn-soft); }
-    .status.is-bad { border-left-color: var(--bad); background: var(--bad-soft); }
+    .status.is-ok { background: var(--ok-soft); }
+    .status.is-warn { background: var(--warn-soft); }
+    .status.is-bad { background: var(--bad-soft); }
 
     .figure-dark .status {
       color: var(--dark-ink);

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>From WireGuard to Tailscale — Interactive Deck</title>
-  <meta name="description" content="Interactive visual presentation explaining how WireGuard's encrypted data plane evolves into Tailscale's zero-config peer-to-peer mesh." />
+  <title>From WireGuard to Tailscale — Visual Explainer Deck</title>
+  <meta name="description" content="Laymen-friendly animated visual presentation explaining how WireGuard evolves into Tailscale, paired with interactive deep-dive labs." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -19,529 +19,600 @@
       </div>
       <div class="topbar-meta">
         <span class="section-track" id="sectionTrack">Opening</span>
-        <a class="chrome-btn" href="./deep-dive.html" style="text-decoration:none;">Deep Dive</a>
-        <button class="chrome-btn" id="btnOverview" type="button" aria-label="Open slide grid">Grid (G)</button>
-        <button class="chrome-btn" id="btnNotes" type="button" aria-pressed="false" aria-label="Toggle speaker notes">Notes (N)</button>
-        <button class="chrome-btn" id="btnFull" type="button" aria-label="Toggle fullscreen">Fullscreen (F)</button>
+        <button class="chrome-btn" id="btnPause" type="button" aria-pressed="false" aria-label="Pause or resume animations">Pause (P)</button>
+        <a class="chrome-btn" href="./deep-dive.html">Labs &amp; Deep Dive</a>
+        <button class="chrome-btn" id="btnOverview" type="button">Grid (G)</button>
+        <button class="chrome-btn" id="btnNotes" type="button" aria-pressed="false">Notes (N)</button>
+        <button class="chrome-btn" id="btnFull" type="button">Fullscreen (F)</button>
       </div>
     </header>
 
     <main class="stage" id="stage" aria-live="polite">
       <!-- SLIDE 1: HERO -->
-      <section class="slide is-active" data-theme="light" data-section="Opening" data-title="From WireGuard to Tailscale" data-sub="Data plane simplicity meets mesh automation">
+      <section class="slide is-active" data-theme="light" data-section="Opening" data-title="From WireGuard to Tailscale" data-sub="Direct encrypted connections without a central traffic bottleneck">
         <div class="slide-inner split">
           <div class="slide-copy">
             <h1 class="hero-title">From WireGuard to Tailscale</h1>
+            <ul class="point-list">
+              <li><strong>Old VPN</strong> — every packet detours through one server</li>
+              <li><strong>WireGuard</strong> — fast, direct encrypted tunnels</li>
+              <li><strong>Tailscale</strong> — makes WireGuard effortless at any scale</li>
+            </ul>
             <div class="btn-row">
-              <button class="btn btn-primary" type="button" data-goto="1">Start walkthrough</button>
-              <a class="btn" href="./deep-dive.html">Read deep-dive guide →</a>
+              <button class="btn btn-primary" type="button" data-goto="1">Start story</button>
+              <a class="btn btn-ghost" href="./deep-dive.html">Open interactive labs →</a>
             </div>
           </div>
 
-          <div class="lab-panel" data-ui>
-            <div class="lab-header">
-              <div class="lab-title" id="heroTopoTitle">Peer-to-Peer Mesh</div>
-              <div class="seg-group" role="tablist" aria-label="VPN architecture comparison">
-                <button class="seg-btn" type="button" data-hero-mode="hub">Traditional VPN</button>
-                <button class="seg-btn is-active" type="button" data-hero-mode="mesh">WireGuard + Tailscale</button>
+          <div class="visual-stage">
+            <div class="visual-head">
+              <div class="visual-label" id="s1Title">WireGuard + Tailscale (Direct Mesh)</div>
+              <div class="seg-group">
+                <button class="seg-btn" type="button" data-s1="hub">Traditional VPN</button>
+                <button class="seg-btn is-active" type="button" data-s1="mesh">Direct Mesh</button>
               </div>
             </div>
 
-            <div class="diagram-box">
-              <svg id="heroSvg" viewBox="0 0 600 300" role="img" aria-label="Comparison between central hub VPN and peer-to-peer mesh">
-                <g id="heroHubGroup" style="display:none">
-                  <line x1="100" y1="90" x2="300" y2="150" stroke="#dc2626" stroke-width="2.5" class="wire-flow" />
-                  <line x1="300" y1="150" x2="500" y2="90" stroke="#dc2626" stroke-width="2.5" class="wire-flow" />
-                  <line x1="100" y1="220" x2="300" y2="150" stroke="#dc2626" stroke-width="2.5" class="wire-flow" />
-                  <line x1="300" y1="150" x2="500" y2="220" stroke="#dc2626" stroke-width="2.5" class="wire-flow" />
+            <div class="visual-canvas">
+              <svg viewBox="0 0 600 300" role="img" aria-label="Animated comparison of hub VPN versus peer-to-peer mesh">
+                <!-- Hub mode -->
+                <g id="s1Hub" style="display:none">
+                  <path id="hubP1" d="M 100 95 L 300 150 L 500 95" fill="none" stroke="#dc2626" stroke-width="3" class="wire-flow" />
+                  <path id="hubP2" d="M 100 225 L 300 150 L 500 225" fill="none" stroke="#dc2626" stroke-width="3" class="wire-flow" />
+                  <circle cx="100" cy="95" r="5.5" fill="#dc2626"><animateMotion dur="2.4s" repeatCount="indefinite" path="M 0 0 L 200 55 L 400 0" /></circle>
+                  <circle cx="100" cy="225" r="5.5" fill="#dc2626"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M 0 0 L 200 -75 L 400 0" /></circle>
 
-                  <rect x="225" y="114" width="150" height="72" rx="8" fill="#141416" />
-                  <text x="300" y="145" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">Central VPN Server</text>
-                  <text x="300" y="165" text-anchor="middle" fill="#f8d7e5" font-size="11">All packets hairpin here</text>
+                  <rect x="220" y="116" width="160" height="68" rx="8" fill="#141416" />
+                  <text x="300" y="146" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">Central VPN Server</text>
+                  <text x="300" y="165" text-anchor="middle" fill="#f8d7e5" font-size="11">Traffic bottleneck</text>
                 </g>
 
-                <g id="heroMeshGroup">
-                  <line x1="300" y1="54" x2="100" y2="115" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 4" />
-                  <line x1="300" y1="54" x2="500" y2="115" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 4" />
-                  <line x1="300" y1="54" x2="100" y2="225" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 4" />
-                  <line x1="300" y1="54" x2="500" y2="225" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 4" />
+                <!-- Mesh mode -->
+                <g id="s1Mesh">
+                  <line x1="300" y1="54" x2="100" y2="115" stroke="#d4d4d8" stroke-width="1.5" stroke-dasharray="4 4" />
+                  <line x1="300" y1="54" x2="500" y2="115" stroke="#d4d4d8" stroke-width="1.5" stroke-dasharray="4 4" />
+                  <line x1="300" y1="54" x2="100" y2="225" stroke="#d4d4d8" stroke-width="1.5" stroke-dasharray="4 4" />
+                  <line x1="300" y1="54" x2="500" y2="225" stroke="#d4d4d8" stroke-width="1.5" stroke-dasharray="4 4" />
 
-                  <line x1="100" y1="125" x2="500" y2="125" stroke="#d6157f" stroke-width="3" class="wire-flow" />
-                  <line x1="100" y1="125" x2="500" y2="235" stroke="#d6157f" stroke-width="2.5" class="wire-flow-slow" />
-                  <line x1="100" y1="235" x2="500" y2="125" stroke="#d6157f" stroke-width="2.5" class="wire-flow-slow" />
-                  <line x1="100" y1="235" x2="500" y2="235" stroke="#0f9d68" stroke-width="2.5" class="wire-flow" />
+                  <line x1="150" y1="122" x2="450" y2="122" stroke="#d6157f" stroke-width="3" class="wire-flow" />
+                  <line x1="150" y1="122" x2="450" y2="232" stroke="#d6157f" stroke-width="2" stroke-opacity="0.45" />
+                  <line x1="150" y1="232" x2="450" y2="122" stroke="#d6157f" stroke-width="2" stroke-opacity="0.45" />
+                  <line x1="150" y1="232" x2="450" y2="232" stroke="#0f9d68" stroke-width="3" class="wire-flow" />
 
-                  <rect x="208" y="18" width="184" height="44" rx="6" fill="#f4f4f5" stroke="#d4d4d8" />
-                  <text x="300" y="38" text-anchor="middle" fill="#09090b" font-size="12" font-weight="600">Coordination Server</text>
-                  <text x="300" y="53" text-anchor="middle" fill="#52525b" font-size="10.5">Public keys + NetMap only</text>
+                  <circle cx="150" cy="122" r="5.5" fill="#d6157f"><animateMotion dur="1.7s" repeatCount="indefinite" path="M 0 0 L 300 0" /></circle>
+                  <circle cx="450" cy="122" r="5.5" fill="#d6157f"><animateMotion dur="1.7s" begin="0.85s" repeatCount="indefinite" path="M 0 0 L -300 0" /></circle>
+                  <circle cx="150" cy="232" r="5.5" fill="#0f9d68"><animateMotion dur="2s" repeatCount="indefinite" path="M 0 0 L 300 0" /></circle>
+
+                  <rect x="210" y="18" width="180" height="44" rx="6" fill="#f4f4f5" />
+                  <text x="300" y="38" text-anchor="middle" fill="#09090b" font-size="12" font-weight="600">Control Plane</text>
+                  <text x="300" y="53" text-anchor="middle" fill="#52525b" font-size="10.5">Introduces devices only</text>
                 </g>
 
-                <g>
-                  <rect x="34" y="100" width="116" height="46" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                  <text x="92" y="121" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Laptop</text>
-                  <text x="92" y="137" text-anchor="middle" fill="#52525b" font-size="10.5">100.64.0.1</text>
+                <!-- Devices -->
+                <rect x="34" y="98" width="116" height="48" rx="7" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="92" y="120" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Your Laptop</text>
+                <text x="92" y="136" text-anchor="middle" fill="#52525b" font-size="10.5">Home Wi-Fi</text>
 
-                  <rect x="450" y="100" width="116" height="46" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                  <text x="508" y="121" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Prod DB</text>
-                  <text x="508" y="137" text-anchor="middle" fill="#52525b" font-size="10.5">100.64.0.2</text>
+                <rect x="450" y="98" width="116" height="48" rx="7" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="508" y="120" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Work Server</text>
+                <text x="508" y="136" text-anchor="middle" fill="#52525b" font-size="10.5">Cloud / Office</text>
 
-                  <rect x="34" y="210" width="116" height="46" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                  <text x="92" y="231" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Phone (5G)</text>
-                  <text x="92" y="247" text-anchor="middle" fill="#52525b" font-size="10.5">100.64.0.3</text>
+                <rect x="34" y="208" width="116" height="48" rx="7" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="92" y="230" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Phone</text>
+                <text x="92" y="246" text-anchor="middle" fill="#52525b" font-size="10.5">5G Cellular</text>
 
-                  <rect x="450" y="210" width="116" height="46" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                  <text x="508" y="231" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Office NAS</text>
-                  <text x="508" y="247" text-anchor="middle" fill="#52525b" font-size="10.5">100.64.0.4</text>
-                </g>
+                <rect x="450" y="208" width="116" height="48" rx="7" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="508" y="230" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Home NAS</text>
+                <text x="508" y="246" text-anchor="middle" fill="#52525b" font-size="10.5">Private LAN</text>
               </svg>
             </div>
 
             <div class="kpi-strip">
-              <div class="kpi-cell">
-                <span class="kpi-label">Data path</span>
-                <span class="kpi-value accent" id="heroKpiPath">Direct</span>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-label">Single bottleneck</span>
-                <span class="kpi-value" id="heroKpiBottle">None</span>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-label">Server sees payload</span>
-                <span class="kpi-value" id="heroKpiBlind">Never</span>
-              </div>
+              <div class="kpi-cell"><span class="kpi-label">Data path</span><span class="kpi-value accent" id="s1Path">Direct</span></div>
+              <div class="kpi-cell"><span class="kpi-label">Bottleneck</span><span class="kpi-value" id="s1Bottle">None</span></div>
+              <div class="kpi-cell"><span class="kpi-label">Server reads data</span><span class="kpi-value" id="s1Read">Never</span></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 2: THREE PRIMITIVES -->
-      <section class="slide" data-theme="light" data-section="Foundations" data-title="Three Primitives Before WireGuard" data-sub="CIDR prefixes, packet encapsulation, and NAT sticky notes">
+      <!-- SLIDE 2: ENVELOPE & HOME ROUTER -->
+      <section class="slide" data-theme="light" data-section="Foundations" data-title="Envelopes & The Home Router" data-sub="Why private devices hide behind one public address">
         <div class="slide-inner split">
           <div class="slide-copy">
-            <h2 class="slide-title">Three Primitives Before WireGuard</h2>
+            <h2 class="slide-title">Envelopes &amp; Your Home Router</h2>
             <ul class="point-list">
-              <li><strong>CIDR (<span class="inline-code">/N</span>)</strong> — freezes first <span class="inline-code">N</span> of 32 bits</li>
-              <li><strong>Encapsulation</strong> — private IP inside public UDP</li>
-              <li><strong>NAT</strong> — maps ports, drops unsolicited packets</li>
+              <li><strong>Address blocks</strong> — routers match the most specific address</li>
+              <li><strong>Sealed envelope</strong> — private packet rides inside public UDP</li>
+              <li><strong>Router receptionist</strong> — remembers outbound calls, blocks strangers</li>
             </ul>
-            <div class="btn-row" style="margin-top:6px;">
-              <a class="btn" href="./deep-dive.html#primitives">Deep dive: CIDR &amp; NAT Lab →</a>
+            <div class="btn-row">
+              <a class="btn btn-ghost" href="./deep-dive.html#primitives">Try CIDR &amp; NAT Lab →</a>
             </div>
           </div>
 
-          <div class="lab-panel" data-ui>
-            <div class="lab-header">
-              <div class="lab-title">Packet Envelope &amp; Home NAT</div>
-              <span class="lab-sub" id="primBadge">Home NAT: waiting</span>
+          <div class="visual-stage">
+            <div class="visual-head">
+              <div class="visual-label">How a packet leaves home Wi-Fi</div>
             </div>
 
-            <div class="envelope-outer">
-              <div class="envelope-hdr">
-                <span>OUTER UDP (ISP sees this)</span>
-                <span id="natOuterFlow">198.51.100.42:49152 → 203.0.113.5:51820</span>
-              </div>
-              <div class="envelope-inner">
-                <span>INNER PACKET (encrypted)</span>
-                <span id="natInnerFlow">10.0.0.1 → 10.0.0.2</span>
-              </div>
+            <div class="visual-canvas">
+              <svg viewBox="0 0 600 250" role="img" aria-label="Animated packet sealing into an envelope and passing through home NAT while a stranger is blocked">
+                <!-- Paths -->
+                <line x1="126" y1="95" x2="255" y2="95" stroke="#d6157f" stroke-width="3" class="wire-flow" />
+                <line x1="355" y1="95" x2="474" y2="95" stroke="#0f9d68" stroke-width="3" class="wire-flow" />
+                <line id="s2StrangerLine" x1="474" y1="196" x2="364" y2="140" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 5" />
+
+                <!-- Moving outbound packet -->
+                <g id="s2PacketDot">
+                  <rect x="-18" y="-12" width="36" height="24" rx="4" fill="#141416" />
+                  <rect x="-11" y="-6" width="22" height="12" rx="2" fill="#d6157f" />
+                  <animateMotion dur="3.2s" repeatCount="indefinite" path="M 126 95 L 474 95" />
+                </g>
+
+                <!-- Bouncing stranger packet -->
+                <circle r="6" fill="#dc2626">
+                  <animateMotion dur="2.4s" repeatCount="indefinite" path="M 474 196 L 366 140 L 420 175" />
+                </circle>
+
+                <!-- Laptop -->
+                <rect x="20" y="65" width="106" height="60" rx="7" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="73" y="90" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Laptop</text>
+                <text x="73" y="108" text-anchor="middle" fill="#52525b" font-size="10.5">Private LAN</text>
+
+                <!-- Home Router NAT -->
+                <rect x="255" y="54" width="100" height="86" rx="8" fill="#141416" />
+                <text x="305" y="83" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="600">Home NAT</text>
+                <text x="305" y="102" text-anchor="middle" fill="#f8d7e5" font-size="10">Stamps port</text>
+                <text x="305" y="118" text-anchor="middle" fill="#a1a1aa" font-size="10">Drops strangers</text>
+
+                <!-- Cloud Server -->
+                <rect x="474" y="65" width="106" height="60" rx="7" fill="#ffffff" stroke="#0f9d68" stroke-width="2" />
+                <text x="527" y="90" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Cloud VPS</text>
+                <text x="527" y="108" text-anchor="middle" fill="#0f9d68" font-size="10.5">Public IP</text>
+
+                <!-- Stranger -->
+                <rect x="474" y="172" width="106" height="48" rx="7" fill="#fdecec" stroke="#dc2626" stroke-width="1.5" />
+                <text x="527" y="193" text-anchor="middle" fill="#09090b" font-size="12" font-weight="600">Stranger</text>
+                <text x="527" y="209" text-anchor="middle" fill="#dc2626" font-size="10">Blocked at NAT</text>
+              </svg>
             </div>
 
-            <div class="btn-row">
-              <button class="btn btn-primary" type="button" id="btnNatSend">Send Outbound → VPS</button>
-              <button class="btn btn-danger" type="button" id="btnNatStranger">Stranger Probes Router</button>
+            <div class="beat-bar" data-beats="s2">
+              <button class="beat-pill is-active" type="button" data-beat="0"><strong>1. Seal</strong>Private packet locks inside public UDP</button>
+              <button class="beat-pill" type="button" data-beat="1"><strong>2. Stamp</strong>Home router tracks one return port</button>
+              <button class="beat-pill" type="button" data-beat="2"><strong>3. Shield</strong>Unsolicited strangers get dropped</button>
             </div>
-
-            <div class="status-banner" id="natSimStatus">Send outbound to open a NAT sticky note, then test an unsolicited stranger.</div>
           </div>
         </div>
       </section>
 
       <!-- SLIDE 3: CRYPTOKEY ROUTING -->
-      <section class="slide" data-theme="light" data-section="WireGuard Data Plane" data-title="Cryptokey Routing" data-sub="One prefix table governs both routing and spoofing defense">
+      <section class="slide" data-theme="light" data-section="WireGuard" data-title="One Key, One Address" data-sub="WireGuard verifies both who encrypted the packet and who owns the IP">
         <div class="slide-inner split">
           <div class="slide-copy">
-            <h2 class="slide-title">Cryptokey Routing</h2>
+            <h2 class="slide-title">One Key, One Address</h2>
             <ul class="point-list">
-              <li><strong>Outbound</strong> — <span class="inline-code">Dst</span> LPM picks peer key</li>
-              <li><strong>Inbound</strong> — <span class="inline-code">Src</span> LPM must match key</li>
-              <li><strong>Anti-spoof</strong> — <span class="inline-code">/32</span> overrides <span class="inline-code">/24</span></li>
+              <li><strong>Sending</strong> — destination IP picks the encryption key</li>
+              <li><strong>Receiving</strong> — sender's key must match the IP's owner</li>
+              <li><strong>Impersonation blocked</strong> — even a trusted peer can't fake another</li>
             </ul>
-            <div class="btn-row" style="margin-top:6px;">
-              <a class="btn" href="./deep-dive.html#cryptokey">Deep dive: AllowedIPs &amp; Code →</a>
+            <div class="btn-row">
+              <a class="btn btn-ghost" href="./deep-dive.html#cryptokey">Try Cryptokey Lab &amp; Code →</a>
             </div>
           </div>
 
-          <div class="lab-panel" data-ui>
-            <div class="lab-header">
-              <div class="lab-title">AllowedIPs Anti-Spoofing Check</div>
-              <span class="lab-sub">Alice: <code>/32</code> · Mallory: <code>/24</code></span>
+          <div class="visual-stage">
+            <div class="visual-head">
+              <div class="visual-label">WireGuard's Identity Gate</div>
             </div>
 
-            <div class="diagram-box">
-              <svg viewBox="0 0 560 200" role="img" aria-label="Cryptokey routing spoof check between Alice, Mallory, and WireGuard">
-                <line id="ckAliceLine" x1="154" y1="56" x2="396" y2="96" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="5 5" />
-                <line id="ckMalloryLine" x1="154" y1="146" x2="396" y2="108" stroke="#dc2626" stroke-width="3" class="wire-flow" />
+            <div class="visual-canvas">
+              <svg viewBox="0 0 600 240" role="img" aria-label="Alice's genuine packet passes through WireGuard while Mallory's spoofed packet is blocked">
+                <!-- Alice valid lane -->
+                <line x1="156" y1="70" x2="365" y2="112" stroke="#0f9d68" stroke-width="3" class="wire-flow" />
+                <line x1="485" y1="115" x2="576" y2="115" stroke="#0f9d68" stroke-width="3" class="wire-flow" />
+                <circle r="6" fill="#0f9d68">
+                  <animateMotion dur="2.2s" repeatCount="indefinite" path="M 156 70 L 365 112 L 576 115" />
+                </circle>
 
-                <rect id="ckAliceBox" x="20" y="30" width="134" height="52" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                <text x="87" y="52" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Alice</text>
-                <text x="87" y="69" text-anchor="middle" fill="#52525b" font-size="10.5">10.0.0.2/32</text>
+                <!-- Mallory spoof lane (bounces back!) -->
+                <line x1="156" y1="172" x2="360" y2="128" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 5" />
+                <circle r="6" fill="#dc2626">
+                  <animateMotion dur="2.4s" repeatCount="indefinite" path="M 156 172 L 352 130 L 290 165" />
+                </circle>
 
-                <rect id="ckMalloryBox" x="20" y="120" width="134" height="52" rx="6" fill="#fdecec" stroke="#dc2626" stroke-width="2" />
-                <text x="87" y="142" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Mallory</text>
-                <text x="87" y="159" text-anchor="middle" fill="#dc2626" font-size="10.5">10.0.0.0/24</text>
+                <!-- Alice -->
+                <rect x="20" y="42" width="136" height="56" rx="7" fill="#e6f6ef" stroke="#0f9d68" stroke-width="2" />
+                <text x="88" y="66" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Alice's Key</text>
+                <text x="88" y="84" text-anchor="middle" fill="#0f9d68" font-size="10.5">Claims Alice's IP ✓</text>
 
-                <rect x="396" y="72" width="144" height="58" rx="6" fill="#141416" />
-                <text x="468" y="97" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">WireGuard</text>
-                <text id="ckWgSub" x="468" y="114" text-anchor="middle" fill="#f8d7e5" font-size="10.5">LPM(10.0.0.2) = Alice</text>
+                <!-- Mallory -->
+                <rect x="20" y="144" width="136" height="56" rx="7" fill="#fdecec" stroke="#dc2626" stroke-width="2" />
+                <text x="88" y="168" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Mallory's Key</text>
+                <text x="88" y="186" text-anchor="middle" fill="#dc2626" font-size="10.5">Fakes Alice's IP ✕</text>
+
+                <!-- Gate -->
+                <rect x="365" y="76" width="120" height="84" rx="8" fill="#141416" />
+                <text x="425" y="108" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">WireGuard</text>
+                <text x="425" y="128" text-anchor="middle" fill="#f8d7e5" font-size="10">Key ↔ IP Match</text>
+                <text x="425" y="144" text-anchor="middle" fill="#0f9d68" font-size="10">Most-specific wins</text>
               </svg>
             </div>
 
-            <div class="btn-row">
-              <button class="btn btn-primary" type="button" id="btnCkAlice">Alice sends Src 10.0.0.2</button>
-              <button class="btn btn-danger" type="button" id="btnCkSpoof">Mallory spoofs Src 10.0.0.2</button>
-            </div>
-
-            <div class="status-banner is-bad" id="ckResult">DROP: Decrypted with Mallory's key, but longest-prefix match for 10.0.0.2 belongs to Alice (/32).</div>
+            <div class="story-caption is-ok">Even if Mallory owns an entire subnet, WireGuard checks the most-specific owner — Alice's exact address always belongs to Alice's key alone.</div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 4: ROAMING & SILENCE -->
-      <section class="slide" data-theme="dark" data-section="WireGuard Data Plane" data-title="Silent, Fast & Seamless Roaming" data-sub="UDP transport, zero scanner footprint, and network switching">
+      <!-- SLIDE 4: SEAMLESS ROAMING & SILENCE -->
+      <section class="slide" data-theme="dark" data-section="WireGuard" data-title="Walk From Wi-Fi to 5G Mid-Call" data-sub="Invisible to internet scanners and immune to network drops">
         <div class="slide-inner split">
           <div class="slide-copy">
-            <h2 class="slide-title">Silent, Fast &amp; Seamless Roaming</h2>
+            <h2 class="slide-title">Walk From Wi-Fi to 5G Mid-Call</h2>
             <ul class="point-list">
-              <li><strong>UDP transport</strong> — avoids TCP-over-TCP retry storms</li>
-              <li><strong>Silent on bad packets</strong> — invisible to port scanners</li>
-              <li><strong>Authenticated roaming</strong> — Wi-Fi to 5G without reconnect</li>
+              <li><strong>Built on UDP</strong> — no sluggish retry storms on bad Wi-Fi</li>
+              <li><strong>Completely silent</strong> — port scanners see nothing at all</li>
+              <li><strong>Seamless roaming</strong> — switch networks without reconnecting</li>
             </ul>
-            <div class="btn-row" style="margin-top:6px;">
-              <a class="btn" href="./deep-dive.html#noise">Deep dive: Noise_IK &amp; Replay →</a>
+            <div class="btn-row">
+              <a class="btn" href="./deep-dive.html#noise">Try Handshake &amp; Replay Lab →</a>
             </div>
           </div>
 
-          <div class="lab-panel" data-ui>
-            <div class="lab-header">
-              <div class="lab-title">Roaming &amp; Scanner Silence</div>
-              <span class="lab-sub" id="roamEndpointBadge">Alice endpoint: 198.51.100.10:51820</span>
+          <div class="visual-stage">
+            <div class="visual-head">
+              <div class="visual-label" id="s4Label">Live Network Switch (Zero Disconnect)</div>
             </div>
 
-            <div class="diagram-box">
-              <svg viewBox="0 0 560 220" role="img" aria-label="WireGuard roaming between Wi-Fi and 5G and dropping port scans">
-                <line id="roamWifiLine" x1="146" y1="68" x2="414" y2="110" stroke="#0f9d68" stroke-width="3" class="wire-flow" />
-                <line id="roam5gLine" x1="146" y1="154" x2="414" y2="116" stroke="#3f3f46" stroke-width="2" stroke-dasharray="5 5" />
-                <line id="roamScanLine" x1="280" y1="194" x2="414" y2="132" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="4 4" />
+            <div class="visual-canvas">
+              <svg viewBox="0 0 600 240" role="img" aria-label="Alice switching seamlessly from Wi-Fi to 5G while scanner packets vanish">
+                <line id="s4Wifi" x1="156" y1="66" x2="430" y2="112" stroke="#0f9d68" stroke-width="3.5" class="wire-flow" />
+                <line id="s4FiveG" x1="156" y1="154" x2="430" y2="120" stroke="#3f3f46" stroke-width="2" stroke-dasharray="5 5" />
+                <line x1="305" y1="200" x2="430" y2="136" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 4" stroke-opacity="0.6" />
 
-                <rect id="roamWifiBox" x="24" y="42" width="122" height="50" rx="6" fill="#242429" stroke="#0f9d68" stroke-width="2" />
-                <text x="85" y="64" text-anchor="middle" fill="#fafafa" font-size="12.5" font-weight="600">Alice (Wi-Fi)</text>
-                <text x="85" y="80" text-anchor="middle" fill="#a1a1aa" font-size="10">198.51.100.10</text>
+                <!-- Continuous encrypted pulse on active path -->
+                <circle id="s4PulseWifi" r="6" fill="#0f9d68">
+                  <animateMotion dur="1.6s" repeatCount="indefinite" path="M 156 66 L 430 112" />
+                </circle>
+                <circle id="s4Pulse5G" r="6" fill="#d6157f" style="display:none">
+                  <animateMotion dur="1.6s" repeatCount="indefinite" path="M 156 154 L 430 120" />
+                </circle>
+                <!-- Scanner ping fading out -->
+                <circle r="4.5" fill="#dc2626">
+                  <animateMotion dur="2.2s" repeatCount="indefinite" path="M 305 200 L 424 139" />
+                  <animate attributeName="opacity" values="0.9;0.9;0" dur="2.2s" repeatCount="indefinite" />
+                </circle>
 
-                <rect id="roam5gBox" x="24" y="128" width="122" height="50" rx="6" fill="#242429" stroke="#3f3f46" stroke-width="1.5" />
-                <text x="85" y="150" text-anchor="middle" fill="#a1a1aa" font-size="12.5" font-weight="600">Alice (5G)</text>
-                <text x="85" y="166" text-anchor="middle" fill="#71717a" font-size="10">203.0.113.77</text>
+                <rect id="s4WifiBox" x="24" y="40" width="132" height="52" rx="7" fill="#1c1c20" stroke="#0f9d68" stroke-width="2" />
+                <text x="90" y="63" text-anchor="middle" fill="#fafafa" font-size="13" font-weight="600">Alice · Wi-Fi</text>
+                <text x="90" y="80" text-anchor="middle" fill="#a1a1aa" font-size="10.5">Home network</text>
 
-                <rect x="414" y="84" width="122" height="56" rx="6" fill="#242429" stroke="#fafafa" stroke-width="1.5" />
-                <text x="475" y="108" text-anchor="middle" fill="#fafafa" font-size="13" font-weight="600">Bob (VPS)</text>
-                <text x="475" y="125" text-anchor="middle" fill="#a1a1aa" font-size="10">UDP :51820</text>
+                <rect id="s4FiveGBox" x="24" y="128" width="132" height="52" rx="7" fill="#1c1c20" stroke="#3f3f46" stroke-width="1.5" />
+                <text x="90" y="151" text-anchor="middle" fill="#fafafa" font-size="13" font-weight="600">Alice · 5G</text>
+                <text x="90" y="168" text-anchor="middle" fill="#a1a1aa" font-size="10.5">Mobile carrier</text>
 
-                <rect id="roamScanBox" x="200" y="176" width="144" height="34" rx="6" fill="#242429" stroke="#3f3f46" stroke-width="1.5" />
-                <text x="272" y="197" text-anchor="middle" fill="#a1a1aa" font-size="11.5">Port Scanner</text>
+                <rect x="430" y="84" width="140" height="62" rx="8" fill="#26262c" stroke="#fafafa" stroke-width="1.5" />
+                <text x="500" y="111" text-anchor="middle" fill="#fafafa" font-size="13.5" font-weight="600">Work Server</text>
+                <text id="s4BobSub" x="500" y="130" text-anchor="middle" fill="#0f9d68" font-size="10.5">Session uninterrupted</text>
+
+                <rect x="220" y="186" width="150" height="34" rx="6" fill="#2e1315" />
+                <text x="295" y="207" text-anchor="middle" fill="#fca5a5" font-size="11">Scanner → 0 bytes back</text>
               </svg>
             </div>
 
-            <div class="btn-row">
-              <button class="btn btn-primary" type="button" id="btnRoamToggle">Switch Alice: Wi-Fi → 5G</button>
-              <button class="btn btn-danger" type="button" id="btnRoamScan">Probe with Scanner</button>
+            <div class="beat-bar" data-beats="s4">
+              <button class="beat-pill is-active" type="button" data-beat="0"><strong>On Home Wi-Fi</strong>Encrypted stream flows live</button>
+              <button class="beat-pill" type="button" data-beat="1"><strong>Walk Outside (5G)</strong>Server follows new IP instantly</button>
+              <button class="beat-pill" type="button" data-beat="2"><strong>Scanner Probes</strong>Zero reply — completely invisible</button>
             </div>
-
-            <div class="status-banner is-ok" id="roamStatus">Tunnel active on Wi-Fi — SSH stays connected if Alice's IP changes.</div>
           </div>
         </div>
       </section>
 
       <!-- SLIDE 5: THE WIREGUARD WALL -->
-      <section class="slide" data-theme="dark" data-section="The Turning Point" data-title="What WireGuard Deliberately Leaves Out" data-sub="Why a great tunnel protocol is still painful at 20+ machines">
+      <section class="slide" data-theme="dark" data-section="The Turning Point" data-title="Why Raw WireGuard Stops Scaling" data-sub="Great encrypted pipe — painful manual setup past a handful of devices">
         <div class="slide-inner split">
           <div class="slide-copy">
-            <h2 class="slide-title">What WireGuard Deliberately Leaves Out</h2>
+            <h2 class="slide-title">Why Raw WireGuard Stops Scaling</h2>
             <ul class="point-list">
-              <li><strong>O(N²) configs</strong> — <span class="inline-code">N × (N − 1)</span> peer entries</li>
-              <li><strong>Manual IPAM</strong> — hand-managed IPs &amp; key rotation</li>
-              <li><strong>NAT deadlock</strong> — two firewalled peers stall</li>
-              <li><strong>Keys only</strong> — no identity or port ACLs</li>
+              <li><strong>Config explosion</strong> — every device must know every other device</li>
+              <li><strong>Lost laptop panic</strong> — revoke it by hand on every machine</li>
+              <li><strong>Two routers stall</strong> — neither home Wi-Fi nor 5G lets the other in</li>
+              <li><strong>No team rules</strong> — raw keys only, zero user permissions</li>
             </ul>
-            <div class="btn-row" style="margin-top:6px;">
-              <a class="btn" href="./deep-dive.html#wall">Deep dive: The Raw Mesh Wall →</a>
-            </div>
-          </div>
-
-          <div class="accent-card" data-ui>
-            <div class="lab-header">
-              <div class="lab-title">Mesh Blast Radius</div>
-              <div style="font-size:28px; font-weight:700; font-variant-numeric:tabular-nums;" id="wallNodesReadout">12 nodes</div>
-            </div>
-
-            <input id="wallSlider" class="accent-slider" type="range" min="3" max="60" value="12" aria-label="Number of nodes in raw WireGuard mesh" />
-
-            <div class="diagram-box" style="background:#141416; border-color:rgba(255,255,255,0.2);">
-              <svg id="wallMeshSvg" viewBox="0 0 420 200" role="img" aria-label="Quadratic full-mesh graph"></svg>
-            </div>
-
-            <div class="kpi-strip" style="background:#141416; border-color:rgba(255,255,255,0.2);">
-              <div class="kpi-cell">
-                <span class="kpi-label">Peer stanzas</span>
-                <span class="kpi-value" style="color:#ffffff" id="wallStanzas">132</span>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-label">Edits to add 1 node</span>
-                <span class="kpi-value" style="color:#ffffff" id="wallAddEdits">12</span>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-label">NAT-to-NAT deadlocks</span>
-                <span class="kpi-value" style="color:#f8d7e5" id="wallDeadlocks">55</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SLIDE 6: TAILSCALE CONTROL PLANE -->
-      <section class="slide" data-theme="light" data-section="Tailscale Control Plane" data-title="Centralized Control, Peer-to-Peer Data" data-sub="Coordination server pushes NetMaps; data stays direct">
-        <div class="slide-inner split">
-          <div class="slide-copy">
-            <h2 class="slide-title">Centralized Control, Peer-to-Peer Data</h2>
-            <ul class="point-list">
-              <li><strong>Three keys</strong> — <span class="inline-code">MachineKey</span>, <span class="inline-code">NodeKey</span>, <span class="inline-code">DiscoKey</span></li>
-              <li><strong>Auto IPAM</strong> — unique <span class="inline-code">100.64.0.0/10</span> IPs</li>
-              <li><strong>Blind server</strong> — private keys stay on device</li>
-            </ul>
-            <div class="btn-row" style="margin-top:6px;">
-              <a class="btn" href="./deep-dive.html#control-plane">Deep dive: NetMap Sandbox →</a>
-            </div>
-          </div>
-
-          <div class="lab-panel" data-ui>
-            <div class="lab-header">
-              <div class="lab-title">Control Plane vs Data Plane</div>
-              <span class="lab-sub" id="cpRevBadge">NetMap rev 2</span>
-            </div>
-
-            <div class="diagram-box">
-              <svg viewBox="0 0 560 220" role="img" aria-label="Control plane pushing NetMap above direct WireGuard data plane">
-                <line x1="280" y1="74" x2="105" y2="142" stroke="#a1a1aa" stroke-width="1.8" stroke-dasharray="4 4" />
-                <line x1="280" y1="74" x2="455" y2="142" stroke="#a1a1aa" stroke-width="1.8" stroke-dasharray="4 4" />
-                <line x1="162" y1="168" x2="398" y2="168" stroke="#d6157f" stroke-width="3.5" class="wire-flow" />
-
-                <rect x="172" y="18" width="216" height="56" rx="6" fill="#141416" />
-                <text x="280" y="42" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="600">Coordination Server</text>
-                <text id="cpCoordSub" x="280" y="60" text-anchor="middle" fill="#f8d7e5" font-size="10.5">Pushes NetMap rev 2 (public keys only)</text>
-
-                <rect x="28" y="140" width="134" height="54" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                <text x="95" y="163" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Alice</text>
-                <text x="95" y="180" text-anchor="middle" fill="#52525b" font-size="10">100.64.0.1</text>
-
-                <rect x="398" y="140" width="134" height="54" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                <text x="465" y="163" text-anchor="middle" fill="#09090b" font-size="12.5" font-weight="600">Bob</text>
-                <text id="cpBobKeySvg" x="465" y="180" text-anchor="middle" fill="#52525b" font-size="10">Node: iQCjBtgl…</text>
-
-                <text x="280" y="158" text-anchor="middle" fill="#d6157f" font-size="11" font-weight="600">Direct Encrypted WireGuard</text>
-              </svg>
-            </div>
-
             <div class="btn-row">
-              <button class="btn btn-primary" type="button" id="btnCpRotate">Rotate Bob's NodeKey (O(1) Sync)</button>
-            </div>
-
-            <div class="status-banner is-ok" id="cpStatus">Coord distributes public keys and IPs — private keys never leave Alice or Bob.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SLIDE 7: NAT TRAVERSAL -->
-      <section class="slide" data-theme="light" data-section="NAT Traversal" data-title="Punching Holes Through NAT" data-sub="STUN, simultaneous UDP punching, and the birthday paradox">
-        <div class="slide-inner split">
-          <div class="slide-copy">
-            <h2 class="slide-title">Punching Holes Through NAT</h2>
-            <ul class="point-list">
-              <li><strong>Easy NAT (EIM)</strong> — stable port, STUN punch works</li>
-              <li><strong>Hard NAT (EDM)</strong> — new port per peer</li>
-              <li><strong>Birthday spray</strong> — <span class="inline-code">512 × 512</span> → <strong>&gt;98%</strong> hit</li>
-            </ul>
-            <div class="btn-row" style="margin-top:6px;">
-              <a class="btn" href="./deep-dive.html#nat-traversal">Deep dive: NAT Port Grid Lab →</a>
+              <a class="btn" href="./deep-dive.html#wall">Inspect raw wg0.conf wall →</a>
             </div>
           </div>
 
-          <div class="lab-panel" data-ui>
-            <div class="lab-header">
-              <div class="lab-title">Easy vs Hard NAT Traversal</div>
-              <span class="lab-sub" id="natModeBadge">Scenario: Easy ↔ Easy</span>
+          <div class="visual-stage visual-stage-accent">
+            <div class="visual-head">
+              <div class="visual-label">Growing a manual WireGuard mesh</div>
+              <div style="font-size:28px; font-weight:700; font-variant-numeric:tabular-nums;" id="s5Count">4 devices</div>
+            </div>
+
+            <div class="visual-canvas">
+              <svg id="s5MeshSvg" viewBox="0 0 460 220" role="img" aria-label="Animated mesh graph growing from 4 to 30 nodes"></svg>
             </div>
 
             <div class="kpi-strip">
-              <div class="kpi-cell">
-                <span class="kpi-label">Method</span>
-                <span class="kpi-value accent" id="natMethodVal">STUN</span>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-label">Packets</span>
-                <span class="kpi-value" id="natPktsVal">2</span>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-label">Direct UDP</span>
-                <span class="kpi-value" id="natHitVal">Yes</span>
-              </div>
+              <div class="kpi-cell"><span class="kpi-label">Manual config entries</span><span class="kpi-value" style="color:#ffffff" id="s5Stanzas">12</span></div>
+              <div class="kpi-cell"><span class="kpi-label">Files to edit for +1 laptop</span><span class="kpi-value" style="color:#ffffff" id="s5Edits">4</span></div>
+              <div class="kpi-cell"><span class="kpi-label">Stuck router-to-router pairs</span><span class="kpi-value" style="color:#f8d7e5" id="s5Stuck">3</span></div>
             </div>
-
-            <div class="btn-row">
-              <button class="btn btn-primary" type="button" data-nat-case="ee">Easy ↔ Easy</button>
-              <button class="btn" type="button" data-nat-case="eh">Easy ↔ Hard (Birthday)</button>
-              <button class="btn btn-danger" type="button" data-nat-case="hh">Hard ↔ Hard</button>
-            </div>
-
-            <div class="status-banner is-ok" id="natCaseResult">Both routers keep stable ports — simultaneous UDP probes open both pinholes in 2 packets.</div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 8: DERP & MAGICSOCK -->
-      <section class="slide" data-theme="dark" data-section="Connectivity Layer" data-title="Start Fast on DERP, Upgrade to Direct" data-sub="Instant HTTPS/443 relay first, silent upgrade to direct UDP">
+      <!-- SLIDE 6: CENTRAL PHONEBOOK, DIRECT CALLS -->
+      <section class="slide" data-theme="light" data-section="Enter Tailscale" data-title="Central Phonebook, Direct Calls" data-sub="Tailscale centralizes coordination so your data stays peer-to-peer">
         <div class="slide-inner split">
           <div class="slide-copy">
-            <h2 class="slide-title">Start Fast on DERP, Upgrade to Direct</h2>
+            <h2 class="slide-title">Central Phonebook, Direct Calls</h2>
             <ul class="point-list">
-              <li><strong>DERP (TCP/443)</strong> — instant encrypted relay</li>
-              <li><strong>Disco probes</strong> — hole-punch in parallel</li>
-              <li><strong>Live flip</strong> — direct UDP with automatic fallback</li>
+              <li><strong>Phonebook (Control)</strong> — hands out addresses and public keys</li>
+              <li><strong>Phone call (Data)</strong> — encrypted directly device-to-device</li>
+              <li><strong>Zero eavesdropping</strong> — private keys never leave your hardware</li>
             </ul>
-            <div class="btn-row" style="margin-top:6px;">
-              <a class="btn" href="./deep-dive.html#derp-magicsock">Deep dive: MagicSock &amp; Code →</a>
+            <div class="btn-row">
+              <a class="btn btn-ghost" href="./deep-dive.html#control-plane">Try NetMap Control Lab →</a>
             </div>
           </div>
 
-          <div class="lab-panel" data-ui>
-            <div class="lab-header">
-              <div class="lab-title">MagicSock Path Switcher</div>
-              <span class="lab-sub">Active: <strong id="msPathBadge" style="color:var(--warn)">DERP (TCP/443)</strong></span>
+          <div class="visual-stage">
+            <div class="visual-head">
+              <div class="visual-label">How Tailscale Splits Control from Data</div>
             </div>
 
-            <div class="diagram-box">
-              <svg viewBox="0 0 560 220" role="img" aria-label="MagicSock path diagram between Alice, Bob, and DERP relay">
-                <path id="msDerpPath" d="M 79 132 Q 115 44 200 44 M 360 44 Q 445 44 481 132" fill="none" stroke="#d97706" stroke-width="3" class="wire-flow" />
-                <line id="msDirectPath" x1="120" y1="158" x2="440" y2="158" stroke="#3f3f46" stroke-width="2" stroke-dasharray="5 5" />
+            <div class="visual-canvas">
+              <svg viewBox="0 0 600 250" role="img" aria-label="Central phonebook distributing address cards while encrypted traffic flows directly between devices">
+                <!-- Phonebook lines -->
+                <line x1="300" y1="78" x2="115" y2="162" stroke="#a1a1aa" stroke-width="1.8" stroke-dasharray="4 4" />
+                <line x1="300" y1="78" x2="485" y2="162" stroke="#a1a1aa" stroke-width="1.8" stroke-dasharray="4 4" />
+                <!-- Tiny NetMap cards dropping from Phonebook -->
+                <rect x="-8" y="-5" width="16" height="10" rx="2" fill="#52525b">
+                  <animateMotion dur="3s" repeatCount="indefinite" path="M 300 78 L 115 162" />
+                </rect>
+                <rect x="-8" y="-5" width="16" height="10" rx="2" fill="#52525b">
+                  <animateMotion dur="3s" repeatCount="indefinite" path="M 300 78 L 485 162" />
+                </rect>
 
-                <rect x="200" y="22" width="160" height="44" rx="6" fill="#242429" stroke="#d97706" stroke-width="1.5" />
-                <text x="280" y="42" text-anchor="middle" fill="#fafafa" font-size="12" font-weight="600">DERP Relay (443)</text>
-                <text x="280" y="57" text-anchor="middle" fill="#a1a1aa" font-size="10">Forwards by NodeKey only</text>
+                <!-- Direct encrypted data highway -->
+                <line x1="176" y1="190" x2="424" y2="190" stroke="#d6157f" stroke-width="4" class="wire-flow" />
+                <circle cx="176" cy="190" r="6" fill="#d6157f"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 0 0 L 248 0" /></circle>
+                <circle cx="424" cy="190" r="6" fill="#d6157f"><animateMotion dur="1.5s" begin="0.75s" repeatCount="indefinite" path="M 0 0 L -248 0" /></circle>
 
-                <rect x="24" y="132" width="110" height="52" rx="6" fill="#242429" stroke="#fafafa" stroke-width="1.5" />
-                <text x="79" y="155" text-anchor="middle" fill="#fafafa" font-size="13" font-weight="600">Alice</text>
-                <text x="79" y="172" text-anchor="middle" fill="#a1a1aa" font-size="10">Home NAT</text>
+                <!-- Coordination Server -->
+                <rect x="180" y="18" width="240" height="60" rx="8" fill="#141416" />
+                <text x="300" y="44" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="600">Tailscale "Phonebook"</text>
+                <text x="300" y="63" text-anchor="middle" fill="#f8d7e5" font-size="10.5">Public keys + IP directory only</text>
 
-                <rect x="426" y="132" width="110" height="52" rx="6" fill="#242429" stroke="#fafafa" stroke-width="1.5" />
-                <text x="481" y="155" text-anchor="middle" fill="#fafafa" font-size="13" font-weight="600">Bob</text>
-                <text x="481" y="172" text-anchor="middle" fill="#a1a1aa" font-size="10">Office NAT</text>
+                <!-- Alice & Bob -->
+                <rect x="34" y="162" width="142" height="58" rx="7" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="105" y="187" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Alice's Laptop</text>
+                <text x="105" y="205" text-anchor="middle" fill="#52525b" font-size="10.5">Keeps private key</text>
 
-                <text id="msDirectLabel" x="280" y="180" text-anchor="middle" fill="#a1a1aa" font-size="11">Direct UDP: pinholes closed</text>
+                <rect x="424" y="162" width="142" height="58" rx="7" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="495" y="187" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Bob's Server</text>
+                <text x="495" y="205" text-anchor="middle" fill="#52525b" font-size="10.5">Keeps private key</text>
+
+                <text x="300" y="176" text-anchor="middle" fill="#d6157f" font-size="11.5" font-weight="600">Direct Encrypted Data</text>
               </svg>
             </div>
 
-            <div class="btn-row">
-              <button class="btn btn-primary" type="button" id="btnMsUpgrade">Upgrade via Disco → Direct UDP</button>
-              <button class="btn btn-danger" type="button" id="btnMsBreak">Reboot NAT → Fallback</button>
-            </div>
-
-            <div class="status-banner is-warn" id="msStatus">Packet #1 ships immediately via DERP (encrypted end-to-end) — zero wait for hole punching.</div>
+            <div class="story-caption is-ok">Even if the Phonebook server goes offline for a few minutes, your existing direct WireGuard tunnels keep running uninterrupted.</div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 9: TAILNET FEATURES -->
-      <section class="slide" data-theme="light" data-section="Policy & Zero Trust" data-title="Built Right on Top of NetMap" data-sub="ACLs, MagicDNS, Subnet Routers, Exit Nodes & Tailnet Lock">
+      <!-- SLIDE 7: PUNCHING HOLES THROUGH TWO FIREWALLS -->
+      <section class="slide" data-theme="light" data-section="NAT Traversal" data-title="Punching Through Two Firewalls" data-sub="How two locked home routers open doors to each other">
         <div class="slide-inner split">
           <div class="slide-copy">
-            <h2 class="slide-title">Built Right on Top of NetMap</h2>
+            <h2 class="slide-title">Punching Through Two Firewalls</h2>
             <ul class="point-list">
-              <li><strong>ACLs</strong> — enforced at the receiving node</li>
-              <li><strong>MagicDNS</strong> — local names via <span class="inline-code">100.100.100.100</span></li>
-              <li><strong>Subnets &amp; Exit</strong> — advertised <span class="inline-code">AllowedIPs</span></li>
-              <li><strong>Tailnet Lock</strong> — Ed25519 signs trusted keys</li>
+              <li><strong>Ask a mirror (STUN)</strong> — each laptop learns its public port</li>
+              <li><strong>Fire at the same instant</strong> — both routers open their own door</li>
+              <li><strong>Strict firewall?</strong> — Birthday Paradox spraying hits <strong>&gt;98%</strong></li>
             </ul>
-            <div class="btn-row" style="margin-top:6px;">
-              <a class="btn" href="./deep-dive.html#tailnet-features">Deep dive: Policy &amp; Lock Sandbox →</a>
+            <div class="btn-row">
+              <a class="btn btn-ghost" href="./deep-dive.html#nat-traversal">Try Birthday Paradox Port Grid →</a>
             </div>
           </div>
 
-          <div class="lab-panel" data-ui>
-            <div class="lab-header">
-              <div class="lab-title">Tailnet Superpowers</div>
-              <span class="lab-sub">Click any capability</span>
+          <div class="visual-stage">
+            <div class="visual-head">
+              <div class="visual-label" id="s7Title">3-Step Firewall Hole Punch</div>
             </div>
 
-            <div class="layer-stack">
-              <button class="layer-btn is-active" type="button" data-feat="acl">
-                <span><strong>Receiver ACLs</strong> — drop unauthorized ports locally</span>
-                <span class="layer-tag">PacketFilter</span>
-              </button>
-              <button class="layer-btn" type="button" data-feat="dns">
-                <span><strong>MagicDNS</strong> — <code>prod-db</code> → <code>100.64.0.50</code></span>
-                <span class="layer-tag">100.100.100.100</span>
-              </button>
-              <button class="layer-btn" type="button" data-feat="route">
-                <span><strong>Subnets &amp; Exit</strong> — LAN <code>/24</code> or internet <code>/0</code></span>
-                <span class="layer-tag">AllowedIPs</span>
-              </button>
-              <button class="layer-btn" type="button" data-feat="lock">
-                <span><strong>Tailnet Lock</strong> — blocks rogue keys from hacked Coord</span>
-                <span class="layer-tag">Ed25519</span>
-              </button>
+            <div class="visual-canvas">
+              <svg viewBox="0 0 600 240" role="img" aria-label="Three-beat animated NAT hole punching sequence">
+                <!-- STUN Mirror top -->
+                <g id="s7StunGroup">
+                  <line x1="205" y1="115" x2="275" y2="54" stroke="#a1a1aa" stroke-width="1.8" stroke-dasharray="4 4" />
+                  <line x1="395" y1="115" x2="325" y2="54" stroke="#a1a1aa" stroke-width="1.8" stroke-dasharray="4 4" />
+                  <rect x="235" y="14" width="130" height="42" rx="6" fill="#f4f4f5" />
+                  <text x="300" y="34" text-anchor="middle" fill="#09090b" font-size="12" font-weight="600">STUN Mirror</text>
+                  <text x="300" y="48" text-anchor="middle" fill="#52525b" font-size="10">Reveals public ports</text>
+                </g>
+
+                <!-- Firewall shields -->
+                <rect id="s7WallA" x="195" y="96" width="14" height="96" rx="4" fill="#dc2626" />
+                <rect id="s7WallB" x="391" y="96" width="14" height="96" rx="4" fill="#dc2626" />
+
+                <!-- Direct punched beam -->
+                <line id="s7Beam" x1="126" y1="144" x2="474" y2="144" stroke="#0f9d68" stroke-width="4" class="wire-flow" style="display:none" />
+                <circle id="s7Dot" r="6" fill="#0f9d68" style="display:none">
+                  <animateMotion dur="1.4s" repeatCount="indefinite" path="M 126 144 L 474 144" />
+                </circle>
+
+                <!-- Simultaneous punch sparks -->
+                <g id="s7PunchSparks" style="display:none">
+                  <line x1="126" y1="136" x2="386" y2="136" stroke="#d6157f" stroke-width="3" class="wire-flow" />
+                  <line x1="474" y1="154" x2="214" y2="154" stroke="#d6157f" stroke-width="3" class="wire-flow" />
+                </g>
+
+                <!-- Devices -->
+                <rect x="20" y="114" width="106" height="60" rx="7" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="73" y="141" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Alice</text>
+                <text x="73" y="159" text-anchor="middle" fill="#52525b" font-size="10">Home Router</text>
+
+                <rect x="474" y="114" width="106" height="60" rx="7" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
+                <text x="527" y="141" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Bob</text>
+                <text x="527" y="159" text-anchor="middle" fill="#52525b" font-size="10">Coffee Wi-Fi</text>
+              </svg>
             </div>
 
-            <div class="status-banner is-ok" id="featBanner">No central firewall bottleneck — prod-db evaluates compiled ACL rules locally after WireGuard decryption.</div>
+            <div class="beat-bar" data-beats="s7">
+              <button class="beat-pill is-active" type="button" data-beat="0"><strong>1. Deadlock</strong>Both firewalls block strangers</button>
+              <button class="beat-pill" type="button" data-beat="1"><strong>2. Simultaneous Punch</strong>Both fire out to open pinholes</button>
+              <button class="beat-pill" type="button" data-beat="2"><strong>3. Direct Tunnel</strong>Packets glide straight through</button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 10: FULL ARCHITECTURE RECAP -->
-      <section class="slide" data-theme="dark" data-section="Summary" data-title="One Clean Layered Architecture" data-sub="Inspect any layer and jump straight into its deep-dive lab">
+      <!-- SLIDE 8: INSTANT RELAY -> SILENT DIRECT UPGRADE -->
+      <section class="slide" data-theme="dark" data-section="Connectivity" data-title="Zero Wait: Relay First, Upgrade Live" data-sub="Traffic flows in milliseconds over port 443, then silently switches direct">
         <div class="slide-inner split">
           <div class="slide-copy">
-            <h2 class="slide-title">One Clean Layered Architecture</h2>
-            <div class="layer-stack" id="layerStack">
-              <button class="layer-btn is-active" type="button" data-layer="tailnet">
-                <span><strong>Policy &amp; Trust</strong> — ACLs, MagicDNS, Subnets, Lock</span>
-                <span class="layer-tag">make lab-07</span>
+            <h2 class="slide-title">Zero Wait: Relay First, Upgrade Live</h2>
+            <ul class="point-list">
+              <li><strong>Instant start</strong> — encrypted relay on port 443 works everywhere</li>
+              <li><strong>Background scouts</strong> — Disco probes hunt for a direct shortcut</li>
+              <li><strong>Seamless swap</strong> — flips to direct UDP without dropping calls</li>
+            </ul>
+            <div class="btn-row">
+              <a class="btn" href="./deep-dive.html#derp-magicsock">Try MagicSock Frame Trace →</a>
+            </div>
+          </div>
+
+          <div class="visual-stage">
+            <div class="visual-head">
+              <div class="visual-label" id="s8Label">0ms — Instant Encrypted Relay</div>
+            </div>
+
+            <div class="visual-canvas">
+              <svg viewBox="0 0 600 230" role="img" aria-label="Encrypted traffic starting over DERP relay and upgrading live to direct UDP">
+                <path id="s8DerpArc" d="M 88 140 Q 130 46 218 46 M 382 46 Q 470 46 512 140" fill="none" stroke="#d97706" stroke-width="3.5" class="wire-flow" />
+                <line id="s8DirectLine" x1="146" y1="168" x2="454" y2="168" stroke="#3f3f46" stroke-width="2" stroke-dasharray="5 5" />
+
+                <!-- Moving DERP dot -->
+                <circle id="s8DerpDot" r="6" fill="#d97706">
+                  <animateMotion dur="2s" repeatCount="indefinite" path="M 88 140 Q 130 46 218 46 L 382 46 Q 470 46 512 140" />
+                </circle>
+                <!-- Moving Direct dot -->
+                <circle id="s8DirectDot" r="6" fill="#0f9d68" style="display:none">
+                  <animateMotion dur="1.3s" repeatCount="indefinite" path="M 146 168 L 454 168" />
+                </circle>
+
+                <rect x="218" y="22" width="164" height="48" rx="7" fill="#26262c" stroke="#d97706" stroke-width="1.5" />
+                <text x="300" y="44" text-anchor="middle" fill="#fafafa" font-size="12.5" font-weight="600">DERP Relay (443)</text>
+                <text x="300" y="60" text-anchor="middle" fill="#a1a1aa" font-size="10">Encrypted — blind relay</text>
+
+                <rect x="28" y="140" width="118" height="54" rx="7" fill="#26262c" stroke="#fafafa" stroke-width="1.5" />
+                <text x="87" y="164" text-anchor="middle" fill="#fafafa" font-size="13" font-weight="600">Alice</text>
+                <text x="87" y="181" text-anchor="middle" fill="#a1a1aa" font-size="10">Home NAT</text>
+
+                <rect x="454" y="140" width="118" height="54" rx="7" fill="#26262c" stroke="#fafafa" stroke-width="1.5" />
+                <text x="513" y="164" text-anchor="middle" fill="#fafafa" font-size="13" font-weight="600">Bob</text>
+                <text x="513" y="181" text-anchor="middle" fill="#a1a1aa" font-size="10">Office NAT</text>
+              </svg>
+            </div>
+
+            <div class="beat-bar" data-beats="s8">
+              <button class="beat-pill is-active" type="button" data-beat="0"><strong>1. Instant (0ms)</strong>Starts immediately via port 443</button>
+              <button class="beat-pill" type="button" data-beat="1"><strong>2. Scout (~200ms)</strong>Disco probes test direct UDP</button>
+              <button class="beat-pill" type="button" data-beat="2"><strong>3. Direct!</strong>Flips silently to fastest path</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: ZERO-TRUST SUPERPOWERS -->
+      <section class="slide" data-theme="light" data-section="Policy & Trust" data-title="Zero Trust Without a Bottleneck" data-sub="Access rules, friendly names, office bridges, and tamper-proof keys">
+        <div class="slide-inner split">
+          <div class="slide-copy">
+            <h2 class="slide-title">Zero Trust Without a Bottleneck</h2>
+            <ul class="point-list">
+              <li><strong>Door-side locks</strong> — each server checks permissions itself</li>
+              <li><strong>Human names</strong> — type <code>prod-db</code> instead of numbers</li>
+              <li><strong>Office bridges</strong> — reach legacy gear or browse via home</li>
+              <li><strong>Tamper-proof keys</strong> — even a hacked server can't add a spy</li>
+            </ul>
+            <div class="btn-row">
+              <a class="btn btn-ghost" href="./deep-dive.html#tailnet-features">Try ACL &amp; Tailnet Lock Lab →</a>
+            </div>
+          </div>
+
+          <div class="visual-stage">
+            <div class="visual-head">
+              <div class="visual-label">Four Features Built on the Same Foundation</div>
+            </div>
+
+            <div class="story-stack" id="s9Stack">
+              <button class="story-row is-active" type="button" data-s9="0">
+                <span><strong>Door-Side ACLs</strong> — database blocks SSH locally</span>
+                <span class="story-tag">No firewall hairpin</span>
               </button>
-              <button class="layer-btn" type="button" data-layer="control">
-                <span><strong>Control Plane</strong> — Coord Server, NetMap, 3 Keys</span>
-                <span class="layer-tag">make lab-04</span>
+              <button class="story-row" type="button" data-s9="1">
+                <span><strong>MagicDNS</strong> — <code>prod-db</code> resolves on your laptop</span>
+                <span class="story-tag">Zero IP memorization</span>
               </button>
-              <button class="layer-btn" type="button" data-layer="magicsock">
-                <span><strong>Path Layer</strong> — DERP TCP/443, Disco, MagicSock</span>
-                <span class="layer-tag">make lab-06</span>
+              <button class="story-row" type="button" data-s9="2">
+                <span><strong>Subnets &amp; Exit Nodes</strong> — reach printers or surf via home</span>
+                <span class="story-tag">Same routing table</span>
               </button>
-              <button class="layer-btn" type="button" data-layer="nat">
-                <span><strong>NAT Traversal</strong> — STUN, EIM/EDM, Birthday Spray</span>
-                <span class="layer-tag">make lab-05</span>
+              <button class="story-row" type="button" data-s9="3">
+                <span><strong>Tailnet Lock</strong> — you cryptographically sign every device</span>
+                <span class="story-tag">Zero-trust control plane</span>
               </button>
-              <button class="layer-btn" type="button" data-layer="wg">
-                <span><strong>WireGuard Data Plane</strong> — Cryptokey + Noise_IK</span>
-                <span class="layer-tag">make lab-01 / 02</span>
+            </div>
+
+            <div class="story-caption is-ok" id="s9Caption">Because WireGuard already proved who sent the packet, the destination enforces port rules locally with zero extra hops.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: SUMMARY -->
+      <section class="slide" data-theme="dark" data-section="Summary" data-title="The Whole Story in Five Layers" data-sub="WireGuard is the engine; Tailscale is the steering, GPS, and safety system">
+        <div class="slide-inner split">
+          <div class="slide-copy">
+            <h2 class="slide-title">The Whole Story in Five Layers</h2>
+            <div class="story-stack" id="s10Stack">
+              <button class="story-row is-active" type="button" data-s10="tailnet">
+                <span><strong>5. Policy &amp; Trust</strong> — ACLs, Names, Bridges, Lock</span>
+                <span class="story-tag">Deep dive →</span>
+              </button>
+              <button class="story-row" type="button" data-s10="control">
+                <span><strong>4. Central Phonebook</strong> — Keys, IPs, Instant Sync</span>
+                <span class="story-tag">Deep dive →</span>
+              </button>
+              <button class="story-row" type="button" data-s10="magicsock">
+                <span><strong>3. Relay &amp; Upgrade</strong> — DERP 443 → Direct UDP</span>
+                <span class="story-tag">Deep dive →</span>
+              </button>
+              <button class="story-row" type="button" data-s10="nat">
+                <span><strong>2. Firewall Punching</strong> — STUN &amp; Birthday Paradox</span>
+                <span class="story-tag">Deep dive →</span>
+              </button>
+              <button class="story-row" type="button" data-s10="wg">
+                <span><strong>1. WireGuard Engine</strong> — Fast, Silent Encrypted Tunnel</span>
+                <span class="story-tag">Deep dive →</span>
               </button>
             </div>
           </div>
 
-          <div class="lab-panel" data-ui>
-            <div class="lab-header">
-              <div class="lab-title" id="layerDetailTitle">Policy &amp; Trust</div>
-              <code class="inline-code" id="layerDetailCmd">make lab-07</code>
+          <div class="visual-stage">
+            <div class="visual-head">
+              <div class="visual-label" id="s10Title">Policy &amp; Trust</div>
             </div>
-            <p class="lead" style="font-size:15.5px; color:var(--ink);" id="layerDetailOwns"></p>
-            <div class="status-banner is-warn" id="layerDetailBreaks"></div>
+            <div class="story-caption is-accent" id="s10Takeaway">Turns raw encrypted tunnels into a safe team network — with human names, door-side locks, and tamper-proof device signing.</div>
+            <div class="story-caption is-warn" id="s10Without">Without this layer: every connected device can reach every port, and you memorize raw IPs.</div>
             <div class="btn-row">
-              <a class="btn btn-primary" id="layerDeepLink" href="./deep-dive.html#tailnet-features">Open Deep Dive →</a>
-              <button class="btn" type="button" data-goto="0">Back to start</button>
+              <a class="btn btn-primary" id="s10Link" href="./deep-dive.html#tailnet-features">Explore Interactive Lab →</a>
+              <button class="btn" type="button" data-goto="0">Replay from Slide 1</button>
             </div>
           </div>
         </div>
@@ -554,7 +625,7 @@
         <div class="progress-wrap" aria-hidden="true">
           <div class="progress-fill" id="progressFill"></div>
         </div>
-        <span class="hint-keys">Arrows / Space · N notes · G grid</span>
+        <span class="hint-keys">Arrows / Space · P pause · N notes · G grid</span>
       </div>
       <div class="nav-controls">
         <button class="chrome-btn" id="btnPrev" type="button">Previous</button>
@@ -564,7 +635,7 @@
 
     <!-- Speaker Notes Drawer -->
     <aside class="notes-drawer" id="notesDrawer" aria-label="Speaker notes">
-      <div class="lab-header">
+      <div class="visual-head">
         <h3>Speaker Notes</h3>
         <button class="chrome-btn" id="btnCloseNotes" type="button">Close</button>
       </div>
@@ -573,7 +644,7 @@
 
     <!-- Slide Overview Grid -->
     <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="Slide overview grid">
-      <div class="lab-header" style="max-width:1320px; width:100%; margin:0 auto;">
+      <div class="visual-head" style="max-width:1320px; width:100%; margin:0 auto;">
         <h2 style="font-size:24px;">Slide Overview</h2>
         <button class="chrome-btn" id="btnCloseOverview" type="button">Close (Esc)</button>
       </div>
