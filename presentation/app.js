@@ -19,84 +19,143 @@
   const speakerNotes = [
     {
       points: [
-        "Start with the contrast everyone already feels: a normal VPN detours all your traffic (Laptop -> VPN's VPS -> Target), creating a single bottleneck.",
-        "WireGuard builds fast, direct locked tunnels between devices, and Tailscale makes WireGuard effortless across home Wi-Fi, 5G, and offices."
+        "Set the stage warmly: we are going to walk from zero networking background to understanding how Tailscale connects devices anywhere on earth."
       ],
-      qa: "If someone asks 'Isn't Tailscale still centralized?' - preview Slide 6: Central Phonebook, Direct Calls."
+      bridge: "Let's start with what everyone already knows: how a normal VPN works."
     },
     {
       points: [
-        "Walk through three everyday analogies (permisalan):",
-        "1) Lock & Key: you give your public lock to others and keep the private key to yourself - snoopers only see lock + lock, never key + lock.",
-        "2) Sealed Letter in an Envelope: your private packet sits locked inside a public envelope so the ISP can deliver it without reading inside.",
-        "3) Building Receptionist (NAT): your whole house shares 1 public IP using port 'room numbers' and sticky notes - strangers with no sticky note get dropped."
+        "A normal VPN (like NordVPN or an old corporate VPN) detours every packet: Laptop -> VPN's VPS -> Target.",
+        "That central VPS becomes both a traffic bottleneck and a middleman that sees your traffic."
       ],
-      qa: "Technical term if asked: CIDR /N freezes N of 32 bits (/32 = 1 house, /24 = 256, /16 = 65,536, /0 = everywhere)."
+      bridge: "So that raises the obvious question..."
     },
     {
       points: [
-        "Explain WireGuard's 'Exact House Beats the Whole Street' rule: every IP prefix is tied to one key in both directions.",
-        "Even if Mallory owns the whole street (/24), Alice's exact house (/32) is more specific - so if Mallory sends an envelope with Alice's return address, WireGuard drops it."
+        "Pause for 2 seconds on this question: what if your laptop could talk straight to your server with nobody in the middle?",
+        "Sounds simple, right? To see why it's actually tricky, we only need 3 everyday rules about the internet."
       ],
-      qa: "Technical term: Cryptokey Routing (AllowedIPs) using Longest Prefix Match."
+      bridge: "Here is Rule #1: how two strangers keep secrets over public Wi-Fi."
     },
     {
       points: [
-        "Phone Call (TCP) vs Postcards (UDP): most apps inside your tunnel already use TCP. Running TCP inside TCP triggers a retry storm on bad Wi-Fi.",
-        "Silent mail slot: unlike SSH (port 22 answers every knock), WireGuard returns zero bytes to unknown keys or scanners.",
-        "Walking Wi-Fi -> 5G: because postcards aren't tied to one IP, the VPS verifies your key and silently updates your return address without dropping SSH."
+        "Use the lock-and-key analogy: you give your open padlock (public key) to everyone, and keep the secret key (private key) to yourself.",
+        "Creating a shared secret requires private + public, while an eavesdropper on Wi-Fi only ever sees public + public."
       ],
-      qa: "How does UDP stop replayed postcards if they arrive out of order? A sliding checklist (bitmap) of seen packet counters."
+      bridge: "Okay, now our letter is locked. Rule #2: how does it cross the public internet?"
     },
     {
       points: [
-        "Why raw WireGuard stops scaling: it is decentralized by design, so every laptop holds a manual list of every other laptop (N × (N − 1)).",
-        "Lose 1 laptop out of 20? You have to edit all 19 other machines by hand.",
-        "Worse: two laptops behind home Wi-Fi and 5G hit a chicken-and-egg deadlock - neither receptionist expects the other, so whoever knocks first gets dropped!"
+        "Private addresses like 10.0.0.1 only exist inside your private network - your ISP has no clue where 10.0.0.2 lives.",
+        "So we put the locked private letter inside a normal public envelope addressed to the other machine's real internet IP. Your ISP reads the outside only."
       ],
-      qa: "Note the distinction: roaming works toward a public VPS, whereas NAT-to-NAT from scratch stalls in raw WireGuard."
+      bridge: "One last rule before WireGuard - Rule #3: what happens when that envelope hits your home Wi-Fi router?"
     },
     {
       points: [
-        "Tailscale's big insight: Central Phonebook (control plane), Direct Calls (data plane).",
-        "Passport (MachineKey) vs Tunnel Key (NodeKey): keeping the passport constant means you can rotate your WireGuard key without losing your IP.",
-        "If the Phonebook goes offline for 5 minutes, existing direct calls keep talking - you just can't update the mesh until it's back."
+        "Your ISP only gives your whole home ONE public IP, even though you have 10 devices on Wi-Fi.",
+        "Your router acts like a building receptionist (NAT): it uses port 'room numbers' to share that 1 IP, writes a temporary sticky note when you send a packet out, and drops any stranger who knocks without a sticky note."
       ],
-      qa: "Coord builds the NetMap (public locks + IPs), never sees private keys, and never touches direct data."
+      bridge: "Keep that receptionist in mind - she's going to cause a huge plot twist in 5 minutes! First, let's see what WireGuard builds from these 3 rules."
     },
     {
       points: [
-        "How Tailscale breaks the chicken-and-egg deadlock:",
-        "1) Ask a 'What's my IP & port?' mirror (STUN).",
-        "2) Both knock at the exact same moment - even if Alice's first packet gets dropped at Bob's door, sending it forces Alice's receptionist to write a sticky note so Bob's reply walks right in!",
-        "3) Strict corporate/5G router (Hard NAT) rolls a fresh random port per peer? Use the Birthday Room trick: 23 people share a birthday, and 512 × 512 random ports collide >98% of the time!"
+        "WireGuard takes those exact 3 rules and packages them into ~4,000 lines of crystal-clear kernel code.",
+        "It makes three clever engineering choices that make it way faster and safer than older VPNs."
       ],
-      qa: "Why not spray 10,000 ports? Cheap home routers have small sticky-note tables and could choke."
+      bridge: "Choice #1 is how it stops one machine from impersonating another."
     },
     {
       points: [
-        "What if annoying hotel/office Wi-Fi blocks UDP, or both sides are behind strict Hard NATs?",
-        "Tailscale starts packet #1 immediately through a Blind Post Office (DERP) on normal web port 443 - firewalls never block 443 because it breaks the normal internet.",
-        "DERP cannot read your sealed letters, and the moment direct hole punching succeeds, Tailscale flips live to direct while your inner IP stays identical."
+        "WireGuard binds every IP prefix to a public key in one table (AllowedIPs) and always picks the most-specific match.",
+        "Even if Mallory owns the whole street (/24), Alice owns exact House #2 (/32). If Mallory sends an envelope claiming to be House #2, WireGuard checks 'House #2 belongs to Alice, not Mallory' and drops it."
       ],
-      qa: "Technical names: DERP (Detoured Encrypted Routing Protocol) + MagicSock + Disco probes."
+      bridge: "Now Choice #2: how should WireGuard actually ship these locked envelopes?"
     },
     {
       points: [
-        "Four safeguards built right on top of the NetMap:",
+        "Compare TCP (phone call: confirms every word, retries when noisy) vs UDP (postcards: just drop them through a mail slot).",
+        "Apps inside your tunnel already use TCP. Running TCP inside TCP triggers a retry storm on bad Wi-Fi - AND unlike SSH port 22, UDP lets WireGuard return zero bytes to port scanners."
+      ],
+      bridge: "And because UDP postcards aren't tied to a single IP address, we get Choice #3 for free..."
+    },
+    {
+      points: [
+        "Walk out of your house and switch from Wi-Fi onto 5G mid-SSH session.",
+        "Because the VPS verifies Alice's cryptographic key first and then silently updates Alice's return address, her call never drops."
+      ],
+      bridge: "Wait - if WireGuard is this fast, tiny, and seamless... why does Tailscale even exist?"
+    },
+    {
+      points: [
+        "This is the plot twist of the whole talk: everything we just saw worked great between your laptop and ONE static public VPS.",
+        "Now imagine trying to connect 20 laptops directly to each other with raw WireGuard."
+      ],
+      bridge: "Here is Wall #1..."
+    },
+    {
+      points: [
+        "WireGuard is decentralized by design - there is no central server. Every laptop must store a manual list of all other laptops: N x (N - 1).",
+        "With 20 laptops that's 380 entries. If 1 laptop gets stolen at a cafe, you have to manually edit all 19 other machines."
+      ],
+      bridge: "Even if you wrote a script to edit all 20 config files, you immediately slam into Wall #2..."
+    },
+    {
+      points: [
+        "Remember our building receptionist from Slide 6? Now BOTH Laptop A (home Wi-Fi) and Laptop B (5G) sit behind receptionists!",
+        "Neither knows the other's dynamic port, and whoever knocks first gets dropped at the door - a total chicken-and-egg deadlock."
+      ],
+      bridge: "That exact wall is why Tailscale was built. Let's watch Tailscale knock down each wall one by one."
+    },
+    {
+      points: [
+        "Fix #1: Central Phonebook (control plane), Direct Calls (data plane). Tailscale's server hands out public locks and IPs (NetMap), while your private keys and actual calls stay device-to-device.",
+        "Passport (MachineKey) vs Tunnel Key (NodeKey) keeps your IP stable when rotating keys - and if the Phonebook goes down for 5 minutes, live calls keep talking!"
+      ],
+      bridge: "The Phonebook solved Wall #1 (380 manual configs). Now how does Tailscale break Wall #2 - the chicken-and-egg deadlock?"
+    },
+    {
+      points: [
+        "Fix #2: Both sides ask a 'What's my IP & port?' mirror (STUN), share those ports via the Phonebook, and knock at the exact same instant.",
+        "Even though Alice's first packet gets dropped at Bob's door, sending it forced ALICE'S receptionist to write a sticky note - so 50ms later, Bob's packet walks right through!"
+      ],
+      bridge: "That works great for home Wi-Fi routers. What if Bob is on a strict corporate or 5G router that rolls a brand-new random port every time?"
+    },
+    {
+      points: [
+        "Fix #2b: The Birthday Room trick! Just like only 23 random people are needed before two share a birthday (253 pairs), Alice sprays 512 outbound sticky notes while Bob's strict router rolls 512 random ports toward Alice's 1 fixed port.",
+        "512 x 512 = 262,144 pairs across 65,000 ports gives a >98% chance of collision!"
+      ],
+      bridge: "And what if BOTH sides are behind strict routers, or annoying hotel Wi-Fi blocks UDP completely?"
+    },
+    {
+      points: [
+        "Fix #3: The Blind Post Office (DERP) running on normal web port 443 - firewalls almost never block 443 because it breaks the normal internet.",
+        "Packet #1 starts immediately via DERP (still WireGuard-encrypted, so DERP is completely blind!), while Tailscale silently punches a direct shortcut in the background and flips live with zero disconnect."
+      ],
+      bridge: "Once every device has a synced Phonebook and instant direct/relayed tunnels, four final safeguards drop right into place."
+    },
+    {
+      points: [
         "1) Door-Side Bouncer (ACLs): the database itself blocks forbidden ports locally - less load on Tailscale, zero middleman.",
-        "2) Contacts List (MagicDNS): type prod-db instead of memorizing numbers.",
-        "3) Office Bridge & Exit Node: literally just AllowedIPs (/24 for an office printer, 0.0.0.0/0 for browsing via home).",
-        "4) Your Wax Seal (Tailnet Lock): you sign every real teammate's NodeKey so even a hacked Phonebook cannot sneak in a stranger."
+        "2) Contacts List (MagicDNS): type prod-db instead of raw numbers.",
+        "3) Office Bridge (/24) & Home Exit (0.0.0.0/0): literally just extra rows in WireGuard's address table.",
+        "4) Your Wax Seal (Tailnet Lock): your devices SIGN every real teammate's key so even a hacked Phonebook can't sneak in a spy!"
       ],
-      qa: "Be precise on stage: Tailnet Lock SIGNS each NodeKey (authenticity); WireGuard ENCRYPTS traffic (confidentiality)."
+      bridge: "Let's wrap the entire story into one single sentence."
     },
     {
       points: [
-        "Recap the five analogies bottom-to-top: Locked Postcards -> Mirror & Birthday Room -> Blind Post Office -> Central Phonebook -> Door-Side Bouncer & Wax Seal.",
-        "One-sentence takeaway: WireGuard is the fast, silent engine; Tailscale is the phonebook, firewall-puncher, and safety system."
+        "Deliver the closing punchline clearly: WireGuard is the fast, silent engine; Tailscale is the phonebook, the shortcuts, and the safety system."
       ],
-      qa: "Invite engineers in the room to try the interactive labs in the companion deep-dive page or run `make test` in the repo."
+      bridge: "And if anyone wants to poke at real code or interactive labs after this talk..."
+    },
+    {
+      points: [
+        "Point the audience to the companion deep-dive blog and the 7 runnable Go labs (`make test` / `make present`).",
+        "Open the floor for Q&A!"
+      ],
+      bridge: "Thank you - happy to take questions!"
     }
   ];
 
@@ -104,11 +163,11 @@
     const note = speakerNotes[current];
     if (!note) return;
     notesBody.innerHTML = `
-      <div style="font-size:13px; color:var(--muted);">Slide ${current + 1}: ${slides[current].dataset.title}</div>
+      <div style="font-size:13px; color:var(--muted);">Slide ${current + 1} / ${slides.length} · ${slides[current].dataset.title}</div>
       <ul class="point-list">
         ${note.points.map((p) => `<li style="font-size:14px;">${p}</li>`).join("")}
       </ul>
-      <div class="notes-qa"><strong>Q&amp;A Cue:</strong> ${note.qa}</div>
+      <div class="notes-qa"><strong>Transition to next slide:</strong> ${note.bridge}</div>
     `;
   }
 
@@ -151,9 +210,6 @@
   document.getElementById("btnNext").addEventListener("click", () => {
     if (current === slides.length - 1) goTo(0);
     else goTo(current + 1);
-  });
-  document.querySelectorAll("[data-goto]").forEach((el) => {
-    el.addEventListener("click", () => goTo(Number(el.dataset.goto)));
   });
 
   function togglePause() {
@@ -213,59 +269,32 @@
     }
   });
 
-  // --- SLIDE 1 (auto-cycling Old VPN <-> Direct Mesh) ---
-  let s1Mode = "mesh";
-  function setS1(mode) {
-    s1Mode = mode;
-    const mesh = mode === "mesh";
-    document.getElementById("s1Mesh").style.display = mesh ? "" : "none";
-    document.getElementById("s1Hub").style.display = mesh ? "none" : "";
-    document.getElementById("s1Title").textContent = mesh ? "Direct Mesh (WireGuard + Tailscale)" : "Old VPN (Detour Through 1 VPS)";
-    document.getElementById("s1Path").textContent = mesh ? "Direct" : "Detour";
-    document.getElementById("s1Bottle").textContent = mesh ? "None" : "1 VPS";
-    document.getElementById("s1Read").textContent = mesh ? "Never" : "Sees all";
-    document.querySelectorAll("[data-s1]").forEach((b) => b.classList.toggle("is-active", b.dataset.s1 === mode));
+  // --- Slide 10 (index 9): Wi-Fi <-> 5G Roaming ---
+  let s10On5G = false;
+  function applyS10Roam(on5g) {
+    s10On5G = on5g;
+    document.getElementById("s10Wifi").setAttribute("stroke", on5g ? "#3f3f46" : "#0f9d68");
+    document.getElementById("s10WifiBox").setAttribute("stroke", on5g ? "#3f3f46" : "#0f9d68");
+    document.getElementById("s10PulseWifi").style.display = on5g ? "none" : "";
+    document.getElementById("s10FiveG").setAttribute("stroke", on5g ? "#d6157f" : "#3f3f46");
+    document.getElementById("s10FiveGBox").setAttribute("stroke", on5g ? "#d6157f" : "#3f3f46");
+    document.getElementById("s10Pulse5G").style.display = on5g ? "" : "none";
+    document.getElementById("s10BobSub").textContent = on5g ? "Followed to 5G smoothly" : "Call never drops";
   }
 
-  // --- BEATS ---
-  const beats = { s2: 0, s4: 0, s7: 0, s8: 0, s9: 0 };
-
-  function setBeatUI(key, idx) {
-    beats[key] = idx;
-    const bar = document.querySelector(`[data-beats="${key}"]`);
-    if (bar) bar.querySelectorAll(".beat-pill").forEach((p, i) => p.classList.toggle("is-active", i === idx));
-  }
-
-  function applyS2(idx) {
-    setBeatUI("s2", idx);
-    document.getElementById("s2StrangerLine").setAttribute("stroke-opacity", idx === 2 ? "1" : "0.35");
-  }
-
-  function applyS4(idx) {
-    setBeatUI("s4", idx);
-    const on5g = idx === 1;
-    document.getElementById("s4Wifi").setAttribute("stroke", on5g ? "#3f3f46" : "#0f9d68");
-    document.getElementById("s4WifiBox").setAttribute("stroke", on5g ? "#3f3f46" : "#0f9d68");
-    document.getElementById("s4PulseWifi").style.display = on5g ? "none" : "";
-    document.getElementById("s4FiveG").setAttribute("stroke", on5g ? "#d6157f" : "#3f3f46");
-    document.getElementById("s4FiveGBox").setAttribute("stroke", on5g ? "#d6157f" : "#3f3f46");
-    document.getElementById("s4Pulse5G").style.display = on5g ? "" : "none";
-    document.getElementById("s4BobSub").textContent =
-      idx === 2 ? "Stranger ignored (0 bytes)" : on5g ? "Followed to 5G smoothly" : "Call never drops";
-  }
-
-  const s5Steps = [4, 10, 20, 30];
-  let s5Idx = 1;
-  function renderS5(n) {
+  // --- Slide 12 (index 11): Growing Mesh ---
+  const s12Steps = [4, 10, 20, 30];
+  let s12Idx = 2;
+  function renderS12(n) {
     const stanzas = n * (n - 1);
     const stuck = ((n - 1) * (n - 2)) / 2;
-    document.getElementById("s5Count").textContent = `${n} laptops`;
-    document.getElementById("s5Stanzas").textContent = stanzas.toLocaleString();
-    document.getElementById("s5Edits").textContent = String(n - 1);
-    document.getElementById("s5Stuck").textContent = stuck.toLocaleString();
+    document.getElementById("s12Count").textContent = `${n} laptops`;
+    document.getElementById("s12Stanzas").textContent = stanzas.toLocaleString();
+    document.getElementById("s12Edits").textContent = String(n - 1);
+    document.getElementById("s12Stuck").textContent = stuck.toLocaleString();
 
     const drawN = Math.min(n, 20);
-    const cx = 230, cy = 110, rx = 175, ry = 82;
+    const cx = 230, cy = 107, rx = 175, ry = 80;
     const pts = [];
     for (let i = 0; i < drawN; i++) {
       const a = (i / drawN) * Math.PI * 2 - Math.PI / 2;
@@ -281,151 +310,74 @@
     for (let i = 0; i < drawN; i++) {
       out += `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${i === 0 ? 6 : 4.2}" fill="${i === 0 ? "#ffffff" : "#f8d7e5"}" />`;
     }
-    document.getElementById("s5MeshSvg").innerHTML = out;
+    document.getElementById("s12MeshSvg").innerHTML = out;
   }
-  renderS5(s5Steps[s5Idx]);
+  renderS12(s12Steps[s12Idx]);
 
-  function applyS7(idx) {
-    setBeatUI("s7", idx);
-    const wallA = document.getElementById("s7WallA");
-    const wallB = document.getElementById("s7WallB");
-    const sparks = document.getElementById("s7PunchSparks");
-    const beam = document.getElementById("s7Beam");
-    const dot = document.getElementById("s7Dot");
-    const title = document.getElementById("s7Title");
-
+  // --- Slide 15 (index 14): STUN Hole Punch ---
+  let s15Beat = 0;
+  function setBeatBar(key, idx) {
+    const bar = document.querySelector(`[data-beats="${key}"]`);
+    if (bar) bar.querySelectorAll(".beat-pill").forEach((p, i) => p.classList.toggle("is-active", i === idx));
+  }
+  function applyS15(idx) {
+    s15Beat = idx;
+    setBeatBar("s15", idx);
+    const wA = document.getElementById("s15WallA");
+    const wB = document.getElementById("s15WallB");
+    const sp = document.getElementById("s15Sparks");
+    const bm = document.getElementById("s15Beam");
+    const dt = document.getElementById("s15Dot");
+    const t = document.getElementById("s15Title");
     if (idx === 0) {
-      wallA.setAttribute("fill", "#dc2626");
-      wallB.setAttribute("fill", "#dc2626");
-      sparks.style.display = "none";
-      beam.style.display = "none";
-      dot.style.display = "none";
-      title.textContent = "Step 1 - Chicken-and-Egg Deadlock";
+      wA.setAttribute("fill", "#dc2626"); wB.setAttribute("fill", "#dc2626");
+      sp.style.display = "none"; bm.style.display = "none"; dt.style.display = "none";
+      t.textContent = "Step 1 - Both Doors Locked";
     } else if (idx === 1) {
-      wallA.setAttribute("fill", "#d6157f");
-      wallB.setAttribute("fill", "#d6157f");
-      sparks.style.display = "";
-      beam.style.display = "none";
-      dot.style.display = "none";
-      title.textContent = "Step 2 - Both Knock Outbound to Write Sticky Notes";
+      wA.setAttribute("fill", "#d6157f"); wB.setAttribute("fill", "#d6157f");
+      sp.style.display = ""; bm.style.display = "none"; dt.style.display = "none";
+      t.textContent = "Step 2 - Both Knock Outbound to Write Sticky Notes";
     } else {
-      wallA.setAttribute("fill", "#0f9d68");
-      wallB.setAttribute("fill", "#0f9d68");
-      sparks.style.display = "none";
-      beam.style.display = "";
-      dot.style.display = "";
-      title.textContent = "Step 3 - Both Doors Open · Direct Tunnel Live!";
+      wA.setAttribute("fill", "#0f9d68"); wB.setAttribute("fill", "#0f9d68");
+      sp.style.display = "none"; bm.style.display = ""; dt.style.display = "";
+      t.textContent = "Step 3 - Direct Tunnel Open!";
     }
   }
 
-  function applyS8(idx) {
-    setBeatUI("s8", idx);
-    const arc = document.getElementById("s8DerpArc");
-    const derpDot = document.getElementById("s8DerpDot");
-    const direct = document.getElementById("s8DirectLine");
-    const directDot = document.getElementById("s8DirectDot");
-    const lbl = document.getElementById("s8Label");
-
+  // --- Slide 17 (index 16): DERP -> Direct ---
+  let s17Beat = 0;
+  function applyS17(idx) {
+    s17Beat = idx;
+    setBeatBar("s17", idx);
+    const arc = document.getElementById("s17DerpArc");
+    const dDot = document.getElementById("s17DerpDot");
+    const dir = document.getElementById("s17DirectLine");
+    const dirDot = document.getElementById("s17DirectDot");
+    const lbl = document.getElementById("s17Label");
     if (idx === 0) {
-      arc.setAttribute("stroke", "#d97706");
-      arc.classList.add("wire-flow");
-      derpDot.style.display = "";
-      direct.setAttribute("stroke", "#3f3f46");
-      direct.classList.remove("wire-flow");
-      directDot.style.display = "none";
+      arc.setAttribute("stroke", "#d97706"); arc.classList.add("wire-flow"); dDot.style.display = "";
+      dir.setAttribute("stroke", "#3f3f46"); dir.classList.remove("wire-flow"); dirDot.style.display = "none";
       lbl.textContent = "0ms - Instant Start via Blind Post Office (443)";
     } else if (idx === 1) {
-      arc.setAttribute("stroke", "#d97706");
-      derpDot.style.display = "";
-      direct.setAttribute("stroke", "#d6157f");
-      direct.classList.add("wire-flow");
-      directDot.style.display = "none";
+      arc.setAttribute("stroke", "#d97706"); dDot.style.display = "";
+      dir.setAttribute("stroke", "#d6157f"); dir.classList.add("wire-flow"); dirDot.style.display = "none";
       lbl.textContent = "~200ms - Knocking for a Direct Shortcut";
     } else {
-      arc.setAttribute("stroke", "#3f3f46");
-      arc.classList.remove("wire-flow");
-      derpDot.style.display = "none";
-      direct.setAttribute("stroke", "#0f9d68");
-      direct.setAttribute("stroke-width", "4");
-      direct.classList.add("wire-flow");
-      directDot.style.display = "";
+      arc.setAttribute("stroke", "#3f3f46"); arc.classList.remove("wire-flow"); dDot.style.display = "none";
+      dir.setAttribute("stroke", "#0f9d68"); dir.setAttribute("stroke-width", "4"); dir.classList.add("wire-flow"); dirDot.style.display = "";
       lbl.textContent = "Upgraded - Direct Tunnel (Same IP, Zero Drop!)";
     }
   }
 
-  const s9Captions = [
-    { cls: "is-ok", text: "Because WireGuard already proved who knocked, the database checks port permissions at its own door - less load on Tailscale and zero extra hops." },
-    { cls: "is-ok", text: "Type ssh prod-db instead of memorizing numbers - every device resolves friendly names locally." },
-    { cls: "is-ok", text: "Reach an office printer (/24) or surf through your home Wi-Fi (0.0.0.0/0) using the exact same address table." },
-    { cls: "is-accent", text: "You stamp every real teammate's key with your own wax seal (signing key) - even a hacked Phonebook can't sneak in a stranger." }
-  ];
-  function applyS9(idx) {
-    beats.s9 = idx;
-    document.querySelectorAll("[data-s9]").forEach((b, i) => b.classList.toggle("is-active", i === idx));
-    const cap = document.getElementById("s9Caption");
-    cap.className = `story-caption ${s9Captions[idx].cls}`;
-    cap.textContent = s9Captions[idx].text;
-  }
-
-  const s10Specs = {
-    tailnet: {
-      title: "5. Bouncer & Wax Seal",
-      takeaway: "Each server checks its own door (ACLs), devices get friendly names (MagicDNS), and your own wax seal (Tailnet Lock) blocks rogue keys even if the Phonebook is hacked.",
-      without: "Without this layer: every connected device can touch every port, and you blindly trust the Phonebook.",
-      href: "./deep-dive.html#tailnet-features"
-    },
-    control: {
-      title: "4. Central Phonebook",
-      takeaway: "Hands out everyone's locks and addresses automatically - and separates your permanent passport (MachineKey) from your rotating tunnel key (NodeKey).",
-      without: "Without this layer: you edit N × (N − 1) configs by hand whenever a laptop joins or gets stolen.",
-      href: "./deep-dive.html#control-plane"
-    },
-    magicsock: {
-      title: "3. Blind Post Office",
-      takeaway: "Starts instantly over normal web port 443 (DERP) so annoying Wi-Fi never blocks you, then flips silently to direct while your IP stays identical.",
-      without: "Without this layer: strict hotel Wi-Fi or Hard ↔ Hard routers leave you stuck.",
-      href: "./deep-dive.html#derp-magicsock"
-    },
-    nat: {
-      title: "2. Mirror & Birthday Room",
-      takeaway: "Asks a 'what's my IP' mirror (STUN), knocks together to write sticky notes, and uses the Birthday Room trick (512 × 512) to beat strict routers.",
-      without: "Without this layer: two devices behind home Wi-Fi and 5G stay stuck in chicken-and-egg deadlock.",
-      href: "./deep-dive.html#nat-traversal"
-    },
-    wg: {
-      title: "1. Locked Postcards",
-      takeaway: "Fast, silent WireGuard tunnel: exact house beats the whole street, UDP postcards prevent retry storms, and calls survive walking from Wi-Fi to 5G.",
-      without: "Without this layer: none of the higher layers have a fast, auditable encrypted pipe.",
-      href: "./deep-dive.html#cryptokey"
-    }
-  };
-  const s10Keys = ["wg", "nat", "magicsock", "control", "tailnet"];
-  let s10Idx = 4;
-  function applyS10(key) {
-    const s = s10Specs[key];
-    document.querySelectorAll("[data-s10]").forEach((b) => b.classList.toggle("is-active", b.dataset.s10 === key));
-    document.getElementById("s10Title").textContent = s.title;
-    document.getElementById("s10Takeaway").textContent = s.takeaway;
-    document.getElementById("s10Without").textContent = s.without;
-    document.getElementById("s10Link").setAttribute("href", s.href);
-  }
-
   setInterval(() => {
     if (paused) return;
-    if (current === 0) setS1(s1Mode === "mesh" ? "hub" : "mesh");
-    else if (current === 1) applyS2((beats.s2 + 1) % 3);
-    else if (current === 3) applyS4((beats.s4 + 1) % 3);
-    else if (current === 4) {
-      s5Idx = (s5Idx + 1) % s5Steps.length;
-      renderS5(s5Steps[s5Idx]);
-    } else if (current === 6) applyS7((beats.s7 + 1) % 3);
-    else if (current === 7) applyS8((beats.s8 + 1) % 3);
-    else if (current === 8) applyS9((beats.s9 + 1) % 4);
-    else if (current === 9) {
-      s10Idx = (s10Idx + 1) % s10Keys.length;
-      applyS10(s10Keys[s10Idx]);
-    }
-  }, 3400);
+    if (current === 9) applyS10Roam(!s10On5G);
+    else if (current === 11) {
+      s12Idx = (s12Idx + 1) % s12Steps.length;
+      renderS12(s12Steps[s12Idx]);
+    } else if (current === 14) applyS15((s15Beat + 1) % 3);
+    else if (current === 16) applyS17((s17Beat + 1) % 3);
+  }, 3200);
 
   const m = window.location.hash.match(/^#slide-(\d+)$/);
   goTo(m ? Number(m[1]) - 1 : 0);
