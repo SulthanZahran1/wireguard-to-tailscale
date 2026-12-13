@@ -19,73 +19,84 @@
   const speakerNotes = [
     {
       points: [
-        "Open with the visual contrast: traditional VPNs force every packet to detour through one central server (bottleneck, higher latency).",
-        "WireGuard creates fast direct encrypted tunnels, and Tailscale makes WireGuard work automatically across phones, laptops, and offices.",
-        "Toggle Traditional VPN vs Direct Mesh live while introducing the talk."
+        "Start with the contrast everyone already feels: a normal VPN detours all your traffic (Laptop -> VPN's VPS -> Target), creating a single bottleneck.",
+        "WireGuard builds fast, direct locked tunnels between devices, and Tailscale makes WireGuard effortless across home Wi-Fi, 5G, and offices."
       ],
-      qa: "If someone asks 'Wait, isn't Tailscale still centralized?' - preview Slide 6: central phonebook, direct calls."
+      qa: "If someone asks 'Isn't Tailscale still centralized?' - preview Slide 6: Central Phonebook, Direct Calls."
     },
     {
       points: [
-        "Use everyday metaphors: an IP address is a street address, a sealed WireGuard packet is a private letter inside a public outer envelope.",
-        "Your home Wi-Fi router is a building receptionist: it remembers every outbound letter you sent (port sticky note) and throws away unsolicited strangers at the door."
+        "Walk through three everyday analogies (permisalan):",
+        "1) Lock & Key: you give your public lock to others and keep the private key to yourself - snoopers only see lock + lock, never key + lock.",
+        "2) Sealed Letter in an Envelope: your private packet sits locked inside a public envelope so the ISP can deliver it without reading inside.",
+        "3) Building Receptionist (NAT): your whole house shares 1 public IP using port 'room numbers' and sticky notes - strangers with no sticky note get dropped."
       ],
-      qa: "Want to show the math behind /32 vs /16 or NAT tables? Click 'Try CIDR & NAT Lab' to jump into the blog."
+      qa: "Technical term if asked: CIDR /N freezes N of 32 bits (/32 = 1 house, /24 = 256, /16 = 65,536, /0 = everywhere)."
     },
     {
       points: [
-        "WireGuard ties every IP address to a single cryptographic key - one table handles both routing and security.",
-        "Point to the red bouncing dot: even if Mallory is a valid device on the network, she cannot pretend to be Alice because Alice's specific IP belongs only to Alice's key."
+        "Explain WireGuard's 'Exact House Beats the Whole Street' rule: every IP prefix is tied to one key in both directions.",
+        "Even if Mallory owns the whole street (/24), Alice's exact house (/32) is more specific - so if Mallory sends an envelope with Alice's return address, WireGuard drops it."
       ],
-      qa: "Engineers can try the full outbound/inbound table and Go rule in Chapter 2 of the deep-dive blog."
+      qa: "Technical term: Cryptokey Routing (AllowedIPs) using Longest Prefix Match."
     },
     {
       points: [
-        "Walk through the three beats: on Wi-Fi, switching seamlessly to 5G mid-call without reconnecting, and port scanners getting complete silence.",
-        "Why UDP instead of TCP? Running TCP inside TCP causes retry storms on flaky Wi-Fi."
+        "Phone Call (TCP) vs Postcards (UDP): most apps inside your tunnel already use TCP. Running TCP inside TCP triggers a retry storm on bad Wi-Fi.",
+        "Silent mail slot: unlike SSH (port 22 answers every knock), WireGuard returns zero bytes to unknown keys or scanners.",
+        "Walking Wi-Fi -> 5G: because postcards aren't tied to one IP, the VPS verifies your key and silently updates your return address without dropping SSH."
       ],
-      qa: "All Noise_IK crypto details, sliding replay bitmap, and the 1-line roaming security bug are in Chapter 3 of the blog."
+      qa: "How does UDP stop replayed postcards if they arrive out of order? A sliding checklist (bitmap) of seen packet counters."
     },
     {
       points: [
-        "Let the animated mesh grow from 4 → 12 → 24 → 40 devices so the room visually feels the quadratic config tangle.",
-        "WireGuard isn't broken - it deliberately leaves key distribution, NAT traversal, and permissions to a higher layer."
+        "Why raw WireGuard stops scaling: it is decentralized by design, so every laptop holds a manual list of every other laptop (N × (N − 1)).",
+        "Lose 1 laptop out of 20? You have to edit all 19 other machines by hand.",
+        "Worse: two laptops behind home Wi-Fi and 5G hit a chicken-and-egg deadlock - neither receptionist expects the other, so whoever knocks first gets dropped!"
       ],
-      qa: "Chapter 4 of the blog shows an actual generated wg0.conf with missing NAT endpoints."
+      qa: "Note the distinction: roaming works toward a public VPS, whereas NAT-to-NAT from scratch stalls in raw WireGuard."
     },
     {
       points: [
-        "The 'Central Phonebook, Direct Calls' metaphor is the clearest way to explain Tailscale to anyone.",
-        "Tailscale's Coordination Server hands out public keys and addresses, then gets out of the way. Your private keys never leave your device."
+        "Tailscale's big insight: Central Phonebook (control plane), Direct Calls (data plane).",
+        "Passport (MachineKey) vs Tunnel Key (NodeKey): keeping the passport constant means you can rotate your WireGuard key without losing your IP.",
+        "If the Phonebook goes offline for 5 minutes, existing direct calls keep talking - you just can't update the mesh until it's back."
       ],
-      qa: "What if the Phonebook server has an outage? Existing WireGuard tunnels keep running!"
+      qa: "Coord builds the NetMap (public locks + IPs), never sees private keys, and never touches direct data."
     },
     {
       points: [
-        "Let the 3-beat firewall movie play: both routers block strangers -> both ask a STUN mirror and punch out simultaneously -> direct packets flow through.",
-        "Mention the Birthday Paradox for strict corporate/5G NATs: spraying 512 ports hits with >98% probability."
+        "How Tailscale breaks the chicken-and-egg deadlock:",
+        "1) Ask a 'What's my IP & port?' mirror (STUN).",
+        "2) Both knock at the exact same moment - even if Alice's first packet gets dropped at Bob's door, sending it forces Alice's receptionist to write a sticky note so Bob's reply walks right in!",
+        "3) Strict corporate/5G router (Hard NAT) rolls a fresh random port per peer? Use the Birthday Room trick: 23 people share a birthday, and 512 × 512 random ports collide >98% of the time!"
       ],
-      qa: "Want to prove the Birthday Paradox live? Click 'Try Birthday Paradox Port Grid' to run the 192-cell simulation."
+      qa: "Why not spray 10,000 ports? Cheap home routers have small sticky-note tables and could choke."
     },
     {
       points: [
-        "Highlight the UX breakthrough: Tailscale never makes you wait for hole punching before packet #1 moves.",
-        "Packet #1 rides immediately over an encrypted DERP relay on port 443 (works even on strict hotel Wi-Fi), then silently upgrades to direct UDP ~200ms later."
+        "What if annoying hotel/office Wi-Fi blocks UDP, or both sides are behind strict Hard NATs?",
+        "Tailscale starts packet #1 immediately through a Blind Post Office (DERP) on normal web port 443 - firewalls never block 443 because it breaks the normal internet.",
+        "DERP cannot read your sealed letters, and the moment direct hole punching succeeds, Tailscale flips live to direct while your inner IP stays identical."
       ],
-      qa: "Can DERP read traffic? Never - it only sees the destination public key header, never the encrypted payload."
+      qa: "Technical names: DERP (Detoured Encrypted Routing Protocol) + MagicSock + Disco probes."
     },
     {
       points: [
-        "Walk through the four superpowers: Door-Side ACLs (no firewall bottleneck), MagicDNS (human names), Subnets & Exit Nodes (bridge office gear or browse from home), and Tailnet Lock (tamper-proof device signing)."
+        "Four safeguards built right on top of the NetMap:",
+        "1) Door-Side Bouncer (ACLs): the database itself blocks forbidden ports locally - less load on Tailscale, zero middleman.",
+        "2) Contacts List (MagicDNS): type prod-db instead of memorizing numbers.",
+        "3) Office Bridge & Exit Node: literally just AllowedIPs (/24 for an office printer, 0.0.0.0/0 for browsing via home).",
+        "4) Your Wax Seal (Tailnet Lock): you sign every real teammate's NodeKey so even a hacked Phonebook cannot sneak in a stranger."
       ],
-      qa: "Chapter 8 of the blog includes a live simulation of a hacked Coordination Server getting blocked by Tailnet Lock."
+      qa: "Be precise on stage: Tailnet Lock SIGNS each NodeKey (authenticity); WireGuard ENCRYPTS traffic (confidentiality)."
     },
     {
       points: [
-        "Recap bottom-to-top: WireGuard Engine -> Firewall Punching -> Relay & Upgrade -> Central Phonebook -> Policy & Trust.",
-        "Closing line: WireGuard is the engine; Tailscale is the steering, GPS, and safety system."
+        "Recap the five analogies bottom-to-top: Locked Postcards -> Mirror & Birthday Room -> Blind Post Office -> Central Phonebook -> Door-Side Bouncer & Wax Seal.",
+        "One-sentence takeaway: WireGuard is the fast, silent engine; Tailscale is the phonebook, firewall-puncher, and safety system."
       ],
-      qa: "Share the deep-dive blog URL or repo so engineers can run `make test` and explore all 7 Go labs."
+      qa: "Invite engineers in the room to try the interactive labs in the companion deep-dive page or run `make test` in the repo."
     }
   ];
 
@@ -202,37 +213,33 @@
     }
   });
 
-  // --- SLIDE 1: HUB vs MESH ---
+  // --- SLIDE 1 ---
   function setS1(mode) {
     const mesh = mode === "mesh";
     document.getElementById("s1Mesh").style.display = mesh ? "" : "none";
     document.getElementById("s1Hub").style.display = mesh ? "none" : "";
-    document.getElementById("s1Title").textContent = mesh ? "WireGuard + Tailscale (Direct Mesh)" : "Traditional VPN (Central Server)";
+    document.getElementById("s1Title").textContent = mesh ? "Direct Mesh (WireGuard + Tailscale)" : "Old VPN (Detour Through 1 VPS)";
     document.getElementById("s1Path").textContent = mesh ? "Direct" : "Detour";
-    document.getElementById("s1Bottle").textContent = mesh ? "None" : "1 Server";
+    document.getElementById("s1Bottle").textContent = mesh ? "None" : "1 VPS";
     document.getElementById("s1Read").textContent = mesh ? "Never" : "Sees all";
     document.querySelectorAll("[data-s1]").forEach((b) => b.classList.toggle("is-active", b.dataset.s1 === mode));
   }
   document.querySelectorAll("[data-s1]").forEach((b) => b.addEventListener("click", () => setS1(b.dataset.s1)));
 
-  // --- BEAT HELPER ---
+  // --- BEATS ---
   const beats = { s2: 0, s4: 0, s7: 0, s8: 0, s9: 0 };
 
   function setBeatUI(key, idx) {
     beats[key] = idx;
     const bar = document.querySelector(`[data-beats="${key}"]`);
-    if (bar) {
-      bar.querySelectorAll(".beat-pill").forEach((p, i) => p.classList.toggle("is-active", i === idx));
-    }
+    if (bar) bar.querySelectorAll(".beat-pill").forEach((p, i) => p.classList.toggle("is-active", i === idx));
   }
 
-  // Slide 2 beat
   function applyS2(idx) {
     setBeatUI("s2", idx);
     document.getElementById("s2StrangerLine").setAttribute("stroke-opacity", idx === 2 ? "1" : "0.35");
   }
 
-  // Slide 4 beat (Wi-Fi -> 5G -> Scanner)
   function applyS4(idx) {
     setBeatUI("s4", idx);
     const on5g = idx === 1;
@@ -243,18 +250,17 @@
     document.getElementById("s4FiveGBox").setAttribute("stroke", on5g ? "#d6157f" : "#3f3f46");
     document.getElementById("s4Pulse5G").style.display = on5g ? "" : "none";
     document.getElementById("s4BobSub").textContent =
-      idx === 2 ? "Scanner ignored (0 bytes)" : on5g ? "Switched to 5G seamlessly" : "Session uninterrupted";
+      idx === 2 ? "Stranger ignored (0 bytes)" : on5g ? "Followed to 5G smoothly" : "Call never drops";
   }
 
-  // Slide 5 animated mesh growth
-  const s5Steps = [4, 10, 18, 30];
+  const s5Steps = [4, 10, 20, 30];
   let s5Idx = 1;
   function renderS5(n) {
     const stanzas = n * (n - 1);
     const stuck = ((n - 1) * (n - 2)) / 2;
-    document.getElementById("s5Count").textContent = `${n} devices`;
+    document.getElementById("s5Count").textContent = `${n} laptops`;
     document.getElementById("s5Stanzas").textContent = stanzas.toLocaleString();
-    document.getElementById("s5Edits").textContent = String(n);
+    document.getElementById("s5Edits").textContent = String(n - 1);
     document.getElementById("s5Stuck").textContent = stuck.toLocaleString();
 
     const drawN = Math.min(n, 20);
@@ -278,7 +284,6 @@
   }
   renderS5(s5Steps[s5Idx]);
 
-  // Slide 7 beat (Deadlock -> Simultaneous Punch -> Open Tunnel)
   function applyS7(idx) {
     setBeatUI("s7", idx);
     const wallA = document.getElementById("s7WallA");
@@ -294,25 +299,24 @@
       sparks.style.display = "none";
       beam.style.display = "none";
       dot.style.display = "none";
-      title.textContent = "Step 1 - Both Firewalls Block Strangers";
+      title.textContent = "Step 1 - Chicken-and-Egg Deadlock";
     } else if (idx === 1) {
       wallA.setAttribute("fill", "#d6157f");
       wallB.setAttribute("fill", "#d6157f");
       sparks.style.display = "";
       beam.style.display = "none";
       dot.style.display = "none";
-      title.textContent = "Step 2 - Both Fire Out at the Same Instant";
+      title.textContent = "Step 2 - Both Knock Outbound to Write Sticky Notes";
     } else {
       wallA.setAttribute("fill", "#0f9d68");
       wallB.setAttribute("fill", "#0f9d68");
       sparks.style.display = "none";
       beam.style.display = "";
       dot.style.display = "";
-      title.textContent = "Step 3 - Direct Encrypted Tunnel Open!";
+      title.textContent = "Step 3 - Both Doors Open · Direct Tunnel Live!";
     }
   }
 
-  // Slide 8 beat (DERP -> Disco Scout -> Direct UDP)
   function applyS8(idx) {
     setBeatUI("s8", idx);
     const arc = document.getElementById("s8DerpArc");
@@ -328,14 +332,14 @@
       direct.setAttribute("stroke", "#3f3f46");
       direct.classList.remove("wire-flow");
       directDot.style.display = "none";
-      lbl.textContent = "0ms - Instant Encrypted Relay (Port 443)";
+      lbl.textContent = "0ms - Instant Start via Blind Post Office (443)";
     } else if (idx === 1) {
       arc.setAttribute("stroke", "#d97706");
       derpDot.style.display = "";
       direct.setAttribute("stroke", "#d6157f");
       direct.classList.add("wire-flow");
       directDot.style.display = "none";
-      lbl.textContent = "~200ms - Disco Scouts Probing Direct Shortcut";
+      lbl.textContent = "~200ms - Knocking for a Direct Shortcut";
     } else {
       arc.setAttribute("stroke", "#3f3f46");
       arc.classList.remove("wire-flow");
@@ -344,16 +348,15 @@
       direct.setAttribute("stroke-width", "4");
       direct.classList.add("wire-flow");
       directDot.style.display = "";
-      lbl.textContent = "Upgraded - Direct Encrypted UDP (Zero Drop!)";
+      lbl.textContent = "Upgraded - Direct Tunnel (Same IP, Zero Drop!)";
     }
   }
 
-  // Slide 9 feature story
   const s9Captions = [
-    { cls: "is-ok", text: "Because WireGuard already proved who sent the packet, the destination enforces port rules locally with zero extra hops." },
+    { cls: "is-ok", text: "Because WireGuard already proved who knocked, the database checks port permissions at its own door - less load on Tailscale and zero extra hops." },
     { cls: "is-ok", text: "Type ssh prod-db instead of memorizing numbers - every device resolves friendly names locally." },
-    { cls: "is-ok", text: "Reach office printers or browse through your home internet using the exact same routing rule." },
-    { cls: "is-accent", text: "With Tailnet Lock, you sign every trusted device yourself - even a hacked server cannot sneak a spy in." }
+    { cls: "is-ok", text: "Reach an office printer (/24) or surf through your home Wi-Fi (0.0.0.0/0) using the exact same address table." },
+    { cls: "is-accent", text: "You stamp every real teammate's key with your own wax seal (signing key) - even a hacked Phonebook can't sneak in a stranger." }
   ];
   function applyS9(idx) {
     beats.s9 = idx;
@@ -364,35 +367,34 @@
   }
   document.querySelectorAll("[data-s9]").forEach((b) => b.addEventListener("click", () => applyS9(Number(b.dataset.s9))));
 
-  // Slide 10 summary stack
   const s10Specs = {
     tailnet: {
-      title: "5. Policy & Trust",
-      takeaway: "Turns raw encrypted tunnels into a safe team network - with human names, door-side locks, and tamper-proof device signing.",
-      without: "Without this layer: every connected device can reach every port, and you memorize raw IPs.",
+      title: "5. Bouncer & Wax Seal",
+      takeaway: "Each server checks its own door (ACLs), devices get friendly names (MagicDNS), and your own wax seal (Tailnet Lock) blocks rogue keys even if the Phonebook is hacked.",
+      without: "Without this layer: every connected device can touch every port, and you blindly trust the Phonebook.",
       href: "./deep-dive.html#tailnet-features"
     },
     control: {
       title: "4. Central Phonebook",
-      takeaway: "Hands out public keys and addresses automatically across every device - private keys never leave your hardware.",
-      without: "Without this layer: you edit N × (N − 1) WireGuard config files by hand.",
+      takeaway: "Hands out everyone's locks and addresses automatically - and separates your permanent passport (MachineKey) from your rotating tunnel key (NodeKey).",
+      without: "Without this layer: you edit N × (N − 1) configs by hand whenever a laptop joins or gets stolen.",
       href: "./deep-dive.html#control-plane"
     },
     magicsock: {
-      title: "3. Relay & Silent Upgrade",
-      takeaway: "Starts traffic immediately via encrypted HTTPS/443 relays, then silently switches to direct UDP in the background.",
-      without: "Without this layer: strict firewalls stall connections or block UDP completely.",
+      title: "3. Blind Post Office",
+      takeaway: "Starts instantly over normal web port 443 (DERP) so annoying Wi-Fi never blocks you, then flips silently to direct while your IP stays identical.",
+      without: "Without this layer: strict hotel Wi-Fi or Hard ↔ Hard routers leave you stuck.",
       href: "./deep-dive.html#derp-magicsock"
     },
     nat: {
-      title: "2. Firewall Punching",
-      takeaway: "Uses STUN mirrors, simultaneous UDP hole punching, and the Birthday Paradox to connect devices behind home and 5G routers.",
-      without: "Without this layer: two devices behind routers sit in permanent deadlock.",
+      title: "2. Mirror & Birthday Room",
+      takeaway: "Asks a 'what's my IP' mirror (STUN), knocks together to write sticky notes, and uses the Birthday Room trick (512 × 512) to beat strict routers.",
+      without: "Without this layer: two devices behind home Wi-Fi and 5G stay stuck in chicken-and-egg deadlock.",
       href: "./deep-dive.html#nat-traversal"
     },
     wg: {
-      title: "1. WireGuard Engine",
-      takeaway: "Fast, silent, ~4,000-line encrypted tunnel that ties every IP to one key and survives walking from Wi-Fi to 5G.",
+      title: "1. Locked Postcards",
+      takeaway: "Fast, silent WireGuard tunnel: exact house beats the whole street, UDP postcards prevent retry storms, and calls survive walking from Wi-Fi to 5G.",
       without: "Without this layer: none of the higher layers have a fast, auditable encrypted pipe.",
       href: "./deep-dive.html#cryptokey"
     }
@@ -407,7 +409,6 @@
   }
   document.querySelectorAll("[data-s10]").forEach((b) => b.addEventListener("click", () => applyS10(b.dataset.s10)));
 
-  // Wire clickable beat pills
   document.querySelectorAll("[data-beats]").forEach((bar) => {
     const key = bar.dataset.beats;
     bar.querySelectorAll(".beat-pill").forEach((pill) => {
@@ -421,7 +422,6 @@
     });
   });
 
-  // Gentle auto-advancing explainer loop for active slide
   setInterval(() => {
     if (paused) return;
     if (current === 1) applyS2((beats.s2 + 1) % 3);
