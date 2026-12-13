@@ -51,4 +51,4 @@ Each numbered directory has:
 - Behavioral & edge-case tests (`*_test.go`)
 - A runnable trace program (`cmd/main.go`)
 
-Designed to be used alongside an interactive Socratic tutoring session — read, predict, break, and verify.
+Designed to be used alongside an interactive Socratic tutoring session - read, predict, break, and verify.
