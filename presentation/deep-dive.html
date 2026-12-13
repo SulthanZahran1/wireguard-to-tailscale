@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="./assets/fora-mark.svg" />
   <style>
     :root {
       --bg: #ffffff;
@@ -78,11 +79,11 @@
       white-space: nowrap;
     }
     .brand:hover { text-decoration: none; }
-    .brand-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 3px;
-      background: var(--accent);
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      display: block;
+      flex-shrink: 0;
     }
 
     .chapter-bar {
@@ -500,7 +501,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./index.html">
-      <span class="brand-dot" aria-hidden="true"></span>
+      <img class="brand-logo" src="./assets/fora-mark.svg" alt="FORA" width="28" height="28" />
       <span>WireGuard → Tailscale Deep Dive</span>
     </a>
     <nav class="chapter-bar" aria-label="Chapters">

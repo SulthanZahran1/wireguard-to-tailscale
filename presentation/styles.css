@@ -120,13 +120,15 @@ button { font-family: inherit; cursor: pointer; }
   color: var(--ink);
 }
 
-.brand-glyph {
-  width: 14px;
-  height: 14px;
-  background: var(--accent);
-  border-radius: 3px;
-  display: inline-block;
+.brand-logo {
+  width: 28px;
+  height: 28px;
+  display: block;
+  flex-shrink: 0;
 }
+
+.deck-shell[data-theme="light"] .brand-logo-dark { display: none; }
+.deck-shell[data-theme="dark"] .brand-logo-light { display: none; }
 
 .topbar-meta {
   display: flex;
@@ -221,8 +223,8 @@ h1, h2, h3 {
 }
 
 .hero-title {
-  font-size: clamp(42px, 5vw, 68px);
-  max-width: 15ch;
+  font-size: clamp(38px, 4.2vw, 58px);
+  max-width: 16ch;
 }
 
 .slide-title {
