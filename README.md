@@ -4,6 +4,10 @@ Hands-on Go lab repo progressing from raw **WireGuard** (data plane) through the
 
 Everything runs locally with no root privileges, no TUN devices, and no external network required.
 
+## Watch the explainer
+
+A 90-second film for people who have never configured a network: [labs.zahranm.dev/wireguard](https://labs.zahranm.dev/wireguard/). It covers the seven labs in order, with no voiceover.
+
 ## Progression
 
 ```
