@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WireGuard to Tailscale - Complete Interactive Guide</title>
+  <title>WireGuard to Tailscale - Complete Deep Dive</title>
   <meta name="description" content="A thorough, beginner-friendly engineering deep dive from networking primitives and WireGuard through Tailscale's control plane, NAT traversal, DERP/MagicSock, and zero-trust tailnet features." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,24 +13,14 @@
     :root {
       --bg: #ffffff;
       --surface: #f4f4f5;
-      --surface-2: #ececef;
       --ink: #09090b;
       --muted: #52525b;
       --border: #e4e4e7;
       --dark-bg: #141416;
-      --dark-surface: #1c1c20;
-      --dark-border: #2c2c33;
       --dark-ink: #fafafa;
-      --dark-muted: #a1a1aa;
       --accent: #d6157f;
-      --accent-hover: #b8116c;
       --accent-soft: #f8d7e5;
-      --ok: #0f9d68;
       --ok-soft: #e6f6ef;
-      --warn: #d97706;
-      --warn-soft: #fef3e2;
-      --bad: #dc2626;
-      --bad-soft: #fdecec;
       --font-sans: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "JetBrains Mono", "JetBrainsMono Nerd Font", ui-monospace, monospace;
       --radius: 8px;
@@ -51,8 +41,6 @@
 
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    button, input, select { font-family: inherit; }
-    button { cursor: pointer; }
 
     .topbar {
       position: sticky;
@@ -280,90 +268,6 @@
     .step-card strong { font-size: 14.5px; }
     .step-card span { font-size: 14px; color: var(--muted); }
 
-    /* Interactive Figure Containers */
-    .figure {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin: 24px 0 30px;
-      display: grid;
-      gap: 14px;
-    }
-
-    .figure-dark {
-      background: var(--dark-bg);
-      border-color: var(--dark-border);
-      color: var(--dark-ink);
-    }
-
-    .fig-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .fig-title { font-size: 15px; font-weight: 600; }
-    .fig-sub { font-size: 13px; color: var(--muted); }
-    .figure-dark .fig-sub { color: var(--dark-muted); }
-
-    .btn-row, .field-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn {
-      height: 35px;
-      padding: 0 13px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 500;
-      transition: transform 120ms ease, border-color 140ms ease, background-color 140ms ease;
-    }
-    .btn:hover { border-color: var(--ink); transform: translateY(-1px); }
-    .btn:active { transform: translateY(1px); }
-
-    .figure-dark .btn {
-      background: var(--dark-surface);
-      border-color: var(--dark-border);
-      color: var(--dark-ink);
-    }
-    .figure-dark .btn:hover { border-color: var(--dark-ink); }
-
-    .btn-primary {
-      background: var(--accent) !important;
-      border-color: var(--accent) !important;
-      color: #ffffff !important;
-    }
-    .btn-primary:hover { background: var(--accent-hover) !important; }
-
-    .btn-danger {
-      border-color: var(--bad) !important;
-      color: var(--bad) !important;
-    }
-    .btn-danger:hover {
-      background: var(--bad) !important;
-      color: #ffffff !important;
-    }
-
-    .text-input, .select-input {
-      height: 35px;
-      padding: 0 11px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-      font-size: 13px;
-    }
-    .text-input.mono { font-family: var(--font-mono); }
-
     .data-table {
       width: 100%;
       border-collapse: collapse;
@@ -374,7 +278,6 @@
       overflow: hidden;
       margin: 16px 0;
     }
-    .figure .data-table { margin: 0; }
     .data-table th {
       text-align: left;
       font-weight: 600;
@@ -390,290 +293,6 @@
       vertical-align: top;
     }
     .data-table tr:last-child td { border-bottom: 0; }
-    .data-table tr.is-match td { background: var(--accent-soft); font-weight: 600; }
-    .data-table tr.is-ok td { background: var(--ok-soft); }
-    .data-table tr.is-bad td { background: var(--bad-soft); }
-
-    .status {
-      padding: 12px 15px;
-      border-radius: 6px;
-      font-size: 13.5px;
-      line-height: 1.45;
-      background: var(--accent-soft);
-      color: var(--ink);
-    }
-    .status.is-ok { background: var(--ok-soft); }
-    .status.is-warn { background: var(--warn-soft); }
-    .status.is-bad { background: var(--bad-soft); }
-
-    .figure-dark .status {
-      color: var(--dark-ink);
-      background: #2b1422;
-    }
-    .figure-dark .status.is-ok { background: #102a20; }
-    .figure-dark .status.is-warn { background: #2c200e; }
-    .figure-dark .status.is-bad { background: #2e1315; }
-
-    .log-box {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      line-height: 1.58;
-      background: #0d0d0f;
-      color: var(--dark-ink);
-      border: 1px solid var(--dark-border);
-      border-radius: 6px;
-      padding: 13px;
-      white-space: pre-wrap;
-      margin: 0;
-      overflow-x: auto;
-    }
-
-    .bitmap-row {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 6px;
-    }
-    .bit-cell {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 7px 4px;
-      text-align: center;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      display: grid;
-      gap: 2px;
-    }
-    .bit-cell.is-seen {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-    }
-    .bit-cell small { font-size: 10px; opacity: 0.78; }
-
-    .port-grid {
-      display: grid;
-      grid-template-columns: repeat(32, 1fr);
-      gap: 2px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px;
-    }
-    .port-cell {
-      aspect-ratio: 1;
-      border-radius: 1px;
-      background: var(--surface-2);
-    }
-    .port-cell.is-easy { background: var(--ink); }
-    .port-cell.is-hard { background: var(--warn); }
-    .port-cell.is-hit { background: var(--accent); }
-
-    .seg-group {
-      display: inline-flex;
-      background: var(--surface-2);
-      padding: 3px;
-      border-radius: 6px;
-      gap: 2px;
-    }
-    .seg-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 5px 11px;
-      border-radius: 4px;
-    }
-    .seg-btn.is-active {
-      background: var(--bg);
-      color: var(--ink);
-    }
-
-    /* Guided visual lab primitives */
-    .lab-prompt {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--muted);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-    }
-    .lab-prompt strong {
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .pipe-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .pipe-step {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 13px;
-    }
-    .pipe-step .p-k {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-    .pipe-step strong {
-      font-size: 14px;
-      color: var(--ink);
-    }
-    .pipe-step span {
-      color: var(--muted);
-      line-height: 1.45;
-    }
-    .pipe-step.is-ok {
-      border-color: rgba(15, 118, 110, 0.35);
-      background: #f0fdfa;
-    }
-    .pipe-step.is-ok .p-k { color: #0f766e; }
-    .pipe-step.is-bad {
-      border-color: rgba(190, 18, 60, 0.35);
-      background: #fff1f2;
-    }
-    .pipe-step.is-bad .p-k { color: #be123c; }
-    .pipe-step.is-warn {
-      border-color: rgba(180, 83, 9, 0.35);
-      background: #fffbeb;
-    }
-    .pipe-step.is-warn .p-k { color: #b45309; }
-
-    .plane-stack {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .plane-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .plane-card.is-ok { border-color: rgba(15, 118, 110, 0.4); background: #f0fdfa; }
-    .plane-card.is-bad { border-color: rgba(190, 18, 60, 0.4); background: #fff1f2; }
-    .plane-card.is-warn { border-color: rgba(180, 83, 9, 0.4); background: #fffbeb; }
-    .plane-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px 8px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .plane-pill {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--ink);
-      white-space: nowrap;
-    }
-    .plane-card.is-ok .plane-pill { background: #0f766e; color: #ffffff; }
-    .plane-card.is-bad .plane-pill { background: #be123c; color: #ffffff; }
-    .plane-card.is-warn .plane-pill { background: #b45309; color: #ffffff; }
-
-    .kpi-mini-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .kpi-mini {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-    .kpi-mini span { display: block; font-size: 12px; color: var(--muted); }
-    .kpi-mini strong {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 22px;
-      color: var(--ink);
-      margin-top: 2px;
-    }
-    .kpi-mini.is-accent strong { color: var(--accent); }
-
-    .slider-bar {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 13.5px;
-      font-weight: 600;
-    }
-    .slider-bar input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent);
-    }
-
-    .ssh-hud {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .hud-stat {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .hud-stat strong {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 13.5px;
-      color: var(--ink);
-      margin-top: 3px;
-    }
-    .hud-stat.is-ok strong { color: #0f766e; }
-    .hud-stat.is-warn strong { color: #b45309; }
-
-    .svg-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-    }
-    .svg-box svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .prob-track {
-      height: 10px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .prob-fill {
-      height: 100%;
-      background: var(--accent);
-      width: 0%;
-      transition: width 260ms ease;
-    }
 
     .article a.doc-link {
       color: var(--ink);
@@ -753,11 +372,8 @@
 
     @media (max-width: 720px) {
       .chapter-bar { display: none; }
-      .bitmap-row { grid-template-columns: repeat(6, 1fr); }
       .octet-grid { grid-template-columns: repeat(2, 1fr); }
       .glossary-grid { grid-template-columns: 1fr; }
-      .pipe-grid, .plane-stack, .kpi-mini-grid { grid-template-columns: 1fr; }
-      .ssh-hud { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -789,13 +405,13 @@
 
     <div class="toc">
       <a href="#primitives">1. CIDR, Encapsulation, NAT &amp; Keys <span>(Slides 4-6)</span></a>
-      <a href="#cryptokey">2. Cryptokey Routing &amp; AllowedIPs <span>(Slide 8 · Lab 01)</span></a>
-      <a href="#noise">3. Noise_IK, Replay &amp; Roaming <span>(Slides 9-10 · Lab 02)</span></a>
-      <a href="#wall">4. The Raw WireGuard Wall <span>(Slides 12-13 · Lab 03)</span></a>
-      <a href="#control-plane">5. Control Plane, NetMap &amp; 3 Keys <span>(Slide 14 · Lab 04)</span></a>
-      <a href="#nat-traversal">6. STUN, NAT &amp; Birthday Paradox <span>(Slides 15-16 · Lab 05)</span></a>
-      <a href="#derp-magicsock">7. DERP Relays, Disco &amp; MagicSock <span>(Slide 17 · Lab 06)</span></a>
-      <a href="#tailnet-features">8. ACLs, MagicDNS, Routing &amp; Lock <span>(Slide 18 · Lab 07)</span></a>
+      <a href="#cryptokey">2. Cryptokey Routing &amp; AllowedIPs <span>(Slide 8)</span></a>
+      <a href="#noise">3. Noise_IK, Replay &amp; Roaming <span>(Slides 9-10)</span></a>
+      <a href="#wall">4. The Raw WireGuard Wall <span>(Slides 12-13)</span></a>
+      <a href="#control-plane">5. Control Plane, NetMap &amp; 3 Keys <span>(Slide 14)</span></a>
+      <a href="#nat-traversal">6. STUN, NAT &amp; Birthday Paradox <span>(Slides 15-16)</span></a>
+      <a href="#derp-magicsock">7. DERP Relays, Disco &amp; MagicSock <span>(Slide 17)</span></a>
+      <a href="#tailnet-features">8. ACLs, MagicDNS, Routing &amp; Lock <span>(Slide 18)</span></a>
       <a href="#glossary">9. ELI5 Glossary &amp; Official Docs Index <span>(24 plain-English terms)</span></a>
     </div>
 
@@ -839,24 +455,6 @@
   mask := ^uint32(0) &lt;&lt; (32 - bits)
   return (ip &amp; mask) == (prefix &amp; mask)
 }</pre>
-
-      <div class="figure" data-ui>
-        <div class="fig-head">
-          <div class="fig-title">Interactive CIDR Matcher (Exact House vs Whole Street vs World)</div>
-          <div class="field-row">
-            <input id="ddCidrInput" class="text-input mono" type="text" value="10.20.1.5" style="width:140px" />
-            <button class="btn" type="button" data-dd-cidr="10.20.1.5">Alice's House (10.20.1.5)</button>
-            <button class="btn" type="button" data-dd-cidr="10.20.9.9">Office Printer (10.20.9.9)</button>
-            <button class="btn" type="button" data-dd-cidr="1.1.1.1">Public Web (1.1.1.1)</button>
-          </div>
-        </div>
-        <p class="lab-prompt"><strong>Try this:</strong> Click all three buttons above. Notice that <code>10.20.1.5</code> matches all 3 rules at once - and WireGuard picks the highest <code>/N</code> number because an exact house beats a street.</p>
-        <table class="data-table" id="ddCidrTable">
-          <thead><tr><th>Rule</th><th>Plain Meaning</th><th>Frozen Bits</th><th>Result</th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <div class="status is-ok" id="ddCidrStatus"></div>
-      </div>
 
       <h3>B. Packet Encapsulation (Envelope Inside an Envelope)</h3>
       <p>
@@ -931,34 +529,11 @@
         Look closely at why that matters for security. Suppose Peer <strong>Alice</strong> owns <code>10.0.0.2/32</code> and Peer <strong>Mallory</strong> (say, a compromised office gateway) owns <code>10.0.0.0/24</code>. Notice that <code>10.0.0.2</code> technically falls inside Mallory's <code>/24</code>! If Mallory encrypts a packet using Mallory's own valid key and stamps <code>Src = 10.0.0.2</code> inside, decryption succeeds - yet WireGuard <strong>still drops it</strong>, because Longest Prefix Match says <code>10.0.0.2/32</code> belongs to Alice, not Mallory.
       </p>
 
-      <pre class="code-spec" id="ddCkCode">func onInbound(authKey, pkt) {
+      <pre class="code-spec">func onInbound(authKey, pkt) {
   owner := longestPrefixMatch(pkt.Src)
   if owner != authKey { return DROP } // anti-spoof
   deliver(pkt)
 }</pre>
-
-      <div class="figure" data-ui>
-        <div class="fig-head">
-          <div class="fig-title">Lab 01 - Visual Cryptokey Security Check</div>
-        </div>
-        <p class="lab-prompt"><strong>Try this:</strong> Click scenario #2 to watch Mallory use her own valid key while faking Alice's return address - Step 1 decrypts fine, then Step 3 catches the mismatch and drops it.</p>
-        <div class="btn-row">
-          <button class="btn btn-primary" type="button" data-ck-scene="spoof">2. Mallory fakes Alice's House #2 (Spoof)</button>
-          <button class="btn" type="button" data-ck-scene="alice">1. Alice sends from House #2</button>
-          <button class="btn" type="button" data-ck-scene="mallory-ok">3. Mallory sends from House #99</button>
-          <button class="btn" type="button" data-ck-scene="outbound">4. Outbound: You ping 1.1.1.1</button>
-        </div>
-        <table class="data-table">
-          <thead><tr><th>Peer</th><th>AllowedIPs (Table Rule)</th><th>Plain Meaning</th></tr></thead>
-          <tbody id="ddCkRows">
-            <tr data-peer="alice"><td><strong>alice</strong></td><td><code>10.0.0.2/32</code></td><td>Exact House #2 (1 device)</td></tr>
-            <tr data-peer="mallory"><td><strong>mallory</strong></td><td><code>10.0.0.0/24</code></td><td>Whole Street (256 houses)</td></tr>
-            <tr data-peer="exit"><td><strong>exit-node</strong></td><td><code>0.0.0.0/0</code></td><td>Entire public internet</td></tr>
-          </tbody>
-        </table>
-        <div class="pipe-grid" id="ddCkPipe"></div>
-        <div class="status is-bad" id="ddCkRes"></div>
-      </div>
 
       <div class="callout-qa">
         <strong>Classic WireGuard Gotcha (Prefix Stealing):</strong> What happens if you accidentally configure two peers on the same interface with the <em>exact same</em> prefix (e.g. both Peer 1 and Peer 2 have <code>AllowedIPs = 10.0.0.5/32</code>)? WireGuard doesn't load-balance - the second peer silently <strong>steals</strong> the prefix from the first peer, and Peer 1 stops working completely (tested in <code>TestDuplicateExactPrefixStealsRoute</code>).
@@ -1007,25 +582,8 @@
         Every encrypted WireGuard transport packet carries a strictly incrementing 64-bit <code>counter</code> (<code>0, 1, 2, …</code>) that also serves as the encryption nonce. Because UDP packets take different internet paths and can arrive out of order (<code>#2</code> arriving before <code>#1</code>), WireGuard cannot simply require <code>counter &gt; lastSeen</code> - that would drop healthy delayed packets.
       </p>
       <p>
-        Instead, each session maintains a <strong>sliding bitmask window</strong> tracking which counters below the highest seen counter have already arrived. Delayed packets inside the window are accepted once; duplicates and ancient packets are silently dropped. Try sending <code>#0 → #2 → #1</code>, then clicking <code>Replay #0</code>:
+        Instead, each session maintains a <strong>sliding bitmask window</strong> tracking which counters below the highest seen counter have already arrived. Delayed packets inside the window (for example, <code>#0 → #2 → #1</code>) are accepted once; duplicates (such as a replayed <code>#0</code>) and ancient packets are silently dropped.
       </p>
-
-      <div class="figure" data-ui>
-        <div class="fig-head">
-          <div class="fig-title">Lab 02a - Postcard Replay Checklist (Counters 0-11)</div>
-          <button class="btn" type="button" id="btnReplayReset">Reset</button>
-        </div>
-        <p class="lab-prompt"><strong>Try this:</strong> Click <code>#0</code> → <code>#2</code> → <code>#1</code> (notice late postcard <code>#1</code> is still accepted!), then click <code>Replay #0</code> to watch the duplicate get silently dropped.</p>
-        <div class="btn-row">
-          <button class="btn btn-primary" type="button" data-ctr="0">Send #0</button>
-          <button class="btn" type="button" data-ctr="2">Send #2 (arrives early)</button>
-          <button class="btn" type="button" data-ctr="1">Send #1 (delayed)</button>
-          <button class="btn" type="button" data-ctr="5">Send #5</button>
-          <button class="btn btn-danger" type="button" data-ctr="0">Replay #0 (copycat)</button>
-        </div>
-        <div class="bitmap-row" id="bitmapRow"></div>
-        <div class="status" id="replayStatus">Every bit starts at 0. Once a postcard counter arrives, its bit flips to 1 forever.</div>
-      </div>
 
       <h3>D. Authenticated Roaming &amp; The 1-Line Reorder Trap</h3>
       <p>
@@ -1041,22 +599,7 @@
 }</pre>
 
       <div class="callout">
-        <strong>The 1-line security trap:</strong> If a buggy implementation ran <code>peer.Endpoint = fromIP</code> <em>before</em> verifying <code>aeadOpen</code> and <code>replayWindow.Accept</code>, any random attacker on the internet could forge a single garbage UDP packet (or replay an old captured packet from their own IP) and overwrite Bob's endpoint for Alice - blackholing Alice's traffic! Toggle <strong>Mode: BUGGY</strong> below and click <code>5. Spoof Hijack</code> to see it happen live.
-      </div>
-
-      <div class="figure" data-ui>
-        <div class="fig-head">
-          <div class="fig-title">Lab 02b - Visual Roaming &amp; 1-Line Hijack Simulator</div>
-          <button class="btn" type="button" id="btnToggleBug">Code: Safe (Verify → Update)</button>
-        </div>
-        <p class="lab-prompt"><strong>Try this:</strong> First click <code>Walk to 5G</code> (Bob follows Alice safely). Next click <code>Attacker sends fake packet</code> (blocked!). Now toggle the code button to <strong>BUGGY</strong> and click the attacker button again to watch Bob's endpoint get hijacked.</p>
-        <div class="btn-row">
-          <button class="btn btn-primary" type="button" data-dd-act="wifi">1. Alice on Home Wi-Fi</button>
-          <button class="btn" type="button" data-dd-act="roam">2. Alice walks onto 5G</button>
-          <button class="btn btn-danger" type="button" data-dd-act="forge">3. Attacker sends fake packet</button>
-        </div>
-        <div class="pipe-grid" id="ddRoamPipe"></div>
-        <div class="status is-ok" id="ddRoamStatus"></div>
+        <strong>The 1-line security trap:</strong> If a buggy implementation ran <code>peer.Endpoint = fromIP</code> <em>before</em> verifying <code>aeadOpen</code> and <code>replayWindow.Accept</code>, any random attacker on the internet could forge a single garbage UDP packet (or replay an old captured packet from their own IP) and overwrite Bob's endpoint for Alice - blackholing Alice's traffic!
       </div>
     </section>
 
@@ -1082,25 +625,6 @@
           <tr><td><strong>4. Zero Identity / ACLs</strong></td><td>WireGuard knows only raw 32-byte keys, not people, teams, or ports.</td><td>Once a peer connects, it can reach every port unless you hand-write <code>iptables</code>.</td></tr>
         </tbody>
       </table>
-
-      <div class="figure" data-ui>
-        <div class="fig-head">
-          <div class="fig-title">Lab 03 - Watch Manual wg0.conf Files Explode</div>
-          <span class="fig-sub mono" id="ddWallLabel">20 devices</span>
-        </div>
-        <p class="lab-prompt"><strong>Try this:</strong> Drag the team slider from 2 to 50 laptops. Notice how adding just one machine forces you to edit every existing file, while every laptop-to-laptop pair lacks a reachable <code>Endpoint</code>.</p>
-        <div class="slider-bar">
-          <span>Team size:</span>
-          <input id="ddWallSlider" type="range" min="2" max="50" value="20" />
-          <span class="mono" id="ddWallVal">20</span>
-        </div>
-        <div class="kpi-mini-grid">
-          <div class="kpi-mini"><span>Total manual [Peer] blocks</span><strong id="ddWallStanzas">380</strong></div>
-          <div class="kpi-mini"><span>Files to edit if 1 stolen</span><strong id="ddWallRevoke">19</strong></div>
-          <div class="kpi-mini is-accent"><span>Stuck NAT-to-NAT pairs</span><strong id="ddWallStuck">171</strong></div>
-        </div>
-        <pre class="log-box" id="ddWgConf"></pre>
-      </div>
     </section>
 
     <!-- ===================================================================== -->
@@ -1148,37 +672,6 @@
       <pre class="code-spec">func pushNetMap(machineKey) NetMap {
   return NetMap{Self: me, Peers: publicKeysAndEndpoints()}
 }</pre>
-
-      <div class="figure" data-ui>
-        <div class="fig-head">
-          <div>
-            <div class="fig-title">Lab 04 - Control Plane vs Data Plane Simulator</div>
-            <div class="fig-sub" id="ddCpRev">NetMap Revision 2</div>
-          </div>
-        </div>
-        <p class="lab-prompt"><strong>Try this:</strong> Rotate Bob's tunnel key (watch his <code>100.64.0.2</code> IP stay unchanged!), then click <code>Kill Phonebook (5 min outage)</code> to verify that your direct encrypted call stays green.</p>
-        <div class="btn-row">
-          <button class="btn btn-primary" type="button" id="ddCpAdd">+ Add New Hire</button>
-          <button class="btn" type="button" id="ddCpRot">Rotate Bob's NodeKey</button>
-          <button class="btn" type="button" id="ddCpOutage">Kill Phonebook (5 min outage)</button>
-          <button class="btn btn-danger" type="button" id="ddCpRevoke">Revoke Last Device</button>
-        </div>
-        <div class="plane-stack">
-          <div class="plane-card is-ok" id="ddPlaneControl">
-            <div class="plane-head"><span>Control Plane (Tailscale Phonebook)</span><span class="plane-pill" id="ddControlPill">ONLINE</span></div>
-            <span style="font-size:13px;color:var(--muted)" id="ddControlDesc">Pushes NetMap updates automatically. Never receives private keys.</span>
-          </div>
-          <div class="plane-card is-ok" id="ddPlaneData">
-            <div class="plane-head"><span>Data Plane (Direct WireGuard Mesh)</span><span class="plane-pill" id="ddDataPill">DIRECT · LIVE</span></div>
-            <span style="font-size:13px;color:var(--muted)" id="ddDataDesc">Alice ↔ Bob encrypted SSH keeps flowing even if Phonebook goes down.</span>
-          </div>
-        </div>
-        <table class="data-table">
-          <thead><tr><th>Device</th><th>Passport (MachineKey)</th><th>Stable IP</th><th>Tunnel Lock (NodeKey)</th></tr></thead>
-          <tbody id="ddCpBody"></tbody>
-        </table>
-        <div class="status is-ok" id="ddCpStatus"></div>
-      </div>
     </section>
 
     <!-- ===================================================================== -->
@@ -1233,28 +726,6 @@
       <pre class="code-spec">for range 512 { easy.Send(hardIP, randPort()) } // open 512 pinholes
 for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
 
-      <div class="figure" data-ui>
-        <div class="fig-head">
-          <div class="fig-title">Lab 05 - Router Receptionists &amp; Birthday Paradox Simulator</div>
-        </div>
-        <p class="lab-prompt"><strong>Try this:</strong> Step through buttons 1 → 2 → 3 in order. Watch how Bob's Strict router breaks a 1-to-1 knock by rolling a new port, and how spraying 512 sticky notes beats it with a 98.3% collision rate.</p>
-        <div class="btn-row">
-          <button class="btn" type="button" data-nat-scene="easy-easy">1. Easy ↔ Easy (2 packets)</button>
-          <button class="btn" type="button" data-nat-scene="easy-hard-naive">2. Easy ↔ Strict (1-to-1 Fails)</button>
-          <button class="btn btn-primary" type="button" data-nat-scene="easy-hard-bday">3. Easy ↔ Strict (Birthday 512×512)</button>
-          <button class="btn btn-danger" type="button" data-nat-scene="hard-hard">4. Strict ↔ Strict (Needs DERP)</button>
-        </div>
-        <div class="plane-stack" id="ddNatDesks"></div>
-        <div style="display:grid;gap:6px;">
-          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);">
-            <span id="ddNatProbLabel">Collision chance across 64,511 ports</span>
-            <strong class="mono" id="ddNatProbPct" style="color:var(--accent)">98.3%</strong>
-          </div>
-          <div class="prob-track"><div class="prob-fill" id="ddNatProbFill"></div></div>
-        </div>
-        <div class="status is-ok" id="ddNatStatus"></div>
-      </div>
-
       <div class="callout-qa">
         <strong>What about Hard ↔ Hard?</strong> If <em>both</em> Alice and Bob sit behind Hard NATs, neither side has a predictable port for the other to aim at. That's why a pure hole-punching mesh can never guarantee 100% connectivity - and why Tailscale built DERP next.
       </div>
@@ -1302,41 +773,6 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
   }
   return relayDERP(peer.NodeKey, wgFrame) // instant TCP/443 fallback
 }</pre>
-
-      <div class="figure" data-ui>
-        <div class="fig-head">
-          <div class="fig-title">Lab 06 - Live SSH Session: DERP → Direct → Fallback</div>
-        </div>
-        <p class="lab-prompt"><strong>Try this:</strong> Click steps 1 → 2 → 3 while watching the <strong>SSH Session</strong> box on the right. Even as latency drops from 42ms to 11ms and back on a router reboot, your inner IP never changes and SSH never drops.</p>
-        <div class="btn-row">
-          <button class="btn btn-primary" type="button" data-ms-step="0">1. Connect at 0ms (via Blind Post Office)</button>
-          <button class="btn" type="button" data-ms-step="1">2. Direct Shortcut Found (MagicSock Upgrade)</button>
-          <button class="btn btn-danger" type="button" data-ms-step="2">3. Office Router Reboots (Instant Fallback)</button>
-        </div>
-        <div class="svg-box">
-          <svg viewBox="0 0 600 185" role="img" aria-label="Live route switching between Blind Post Office DERP and Direct UDP">
-            <path id="ddMsArc" d="M 96 116 Q 138 36 210 36 M 390 36 Q 462 36 504 116" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="6 6" />
-            <line id="ddMsDir" x1="154" y1="142" x2="446" y2="142" stroke="#d4d4d8" stroke-width="2" stroke-dasharray="5 5" />
-            <rect x="206" y="12" width="188" height="48" rx="8" fill="#09090b" />
-            <text x="300" y="34" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="600">Blind Post Office (443)</text>
-            <text x="300" y="50" text-anchor="middle" fill="#fcd34d" font-size="10">DERP · sealed letters only</text>
-            <rect x="28" y="116" width="126" height="52" rx="8" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-            <text x="91" y="139" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Alice (Hotel)</text>
-            <text x="91" y="156" text-anchor="middle" fill="#52525b" font-size="10">100.64.0.1</text>
-            <rect x="446" y="116" width="126" height="52" rx="8" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-            <text x="509" y="139" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">prod-db</text>
-            <text x="509" y="156" text-anchor="middle" fill="#52525b" font-size="10">100.64.0.2</text>
-            <text id="ddMsRouteLbl" x="300" y="130" text-anchor="middle" fill="#b45309" font-size="11.5" font-weight="600">Relaying sealed envelopes over port 443</text>
-          </svg>
-        </div>
-        <div class="ssh-hud">
-          <div class="hud-stat is-warn" id="ddHudPath"><span>Active Path</span><strong>DERP (TCP 443)</strong></div>
-          <div class="hud-stat" id="ddHudLat"><span>Latency</span><strong>42 ms</strong></div>
-          <div class="hud-stat"><span>Inner Tunnel IP</span><strong>100.64.0.2</strong></div>
-          <div class="hud-stat is-ok"><span>SSH Session</span><strong>ALIVE · 0 drops</strong></div>
-        </div>
-        <div class="status is-ok" id="ddMsStatus"></div>
-      </div>
     </section>
 
     <!-- ===================================================================== -->
@@ -1356,6 +792,9 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
       <p>
         You write human-readable rules once in policy JSON (see <a class="doc-link" href="https://tailscale.com/kb/1018/acls" target="_blank" rel="noopener">Tailscale Access Controls</a>, e.g., <em>"<code>group:eng</code> can reach <code>tag:prod-db</code> on TCP 5432"</em>). The Coordination Server compiles those rules into a tiny per-node <code>PacketFilter</code> and ships it inside <code>prod-db</code>'s NetMap. When a packet arrives at <code>prod-db</code>, WireGuard cryptographically proves who sent it, and <code>prod-db</code> enforces the port rule locally - no bottleneck firewall in the middle.
       </p>
+
+      <pre class="code-spec">// Enforced at RECEIVER after WireGuard decryption
+if !packetFilter.Allow(verifiedSrcIP, pkt.DstPort) { return DROP }</pre>
 
       <h3>B. <a class="doc-link" href="https://tailscale.com/kb/1081/magicdns" target="_blank" rel="noopener">MagicDNS</a></h3>
       <p>
@@ -1391,51 +830,9 @@ for range 512 { hard.SendNewSocket(easySTUN) }  // &gt;98% hit rate</pre>
         </figcaption>
       </figure>
 
-      <pre class="code-spec" id="ddTnCode">// Enforced at RECEIVER after WireGuard decryption
-if !packetFilter.Allow(verifiedSrcIP, pkt.DstPort) { return DROP }</pre>
-
-      <div class="figure" data-ui>
-        <div class="fig-head">
-          <div class="fig-title">Lab 07 - Visual Safeguards Explorer</div>
-          <div class="seg-group">
-            <button class="seg-btn is-active" type="button" data-dd-tn="acl">Door-Side Bouncer</button>
-            <button class="seg-btn" type="button" data-dd-tn="route">Contacts &amp; Bridges</button>
-            <button class="seg-btn" type="button" data-dd-tn="lock">Your Own Wax Seal</button>
-          </div>
-        </div>
-
-        <div id="ddTnAcl" style="display:grid; gap:12px;">
-          <p class="lab-prompt"><strong>Try this:</strong> Test all three callers against <code>prod-db</code>. Notice the rule is enforced locally at <code>prod-db</code>'s own door - never through a central bottleneck firewall.</p>
-          <div class="btn-row">
-            <button class="btn btn-primary" type="button" data-acl-case="eng-pg">Eng → Postgres (:5432)</button>
-            <button class="btn" type="button" data-acl-case="eng-ssh">Eng → SSH (:22)</button>
-            <button class="btn btn-danger" type="button" data-acl-case="intern-pg">Intern → Postgres (:5432)</button>
-          </div>
-          <div class="pipe-grid" id="ddAclPipe"></div>
-          <div class="status is-ok" id="ddAclRes"></div>
-        </div>
-
-        <div id="ddTnRoute" style="display:none; gap:12px;">
-          <p class="lab-prompt"><strong>Try this:</strong> Pick a destination to see how MagicDNS + WireGuard's exact same <code>AllowedIPs</code> table handles direct peers, office printers, and full-tunnel home browsing.</p>
-          <div class="btn-row">
-            <button class="btn btn-primary" type="button" data-dd-rq="prod-db">ssh prod-db (MagicDNS)</button>
-            <button class="btn" type="button" data-dd-rq="192.168.10.42">192.168.10.42 (Office Printer)</button>
-            <button class="btn" type="button" data-dd-rq="1.1.1.1">1.1.1.1 (Public Internet)</button>
-          </div>
-          <div class="pipe-grid" id="ddRoutePipe"></div>
-          <div class="status is-ok" id="ddRouteRes"></div>
-        </div>
-
-        <div id="ddTnLock" style="display:none; gap:12px;">
-          <p class="lab-prompt"><strong>Try this:</strong> Click the compromised Phonebook attack to see why Tailnet Lock's Ed25519 wax seal blocks an attacker even if Tailscale's own server is hacked.</p>
-          <div class="btn-row">
-            <button class="btn btn-primary" type="button" id="ddBtnLockOk">Legit Teammate (Signed by Your Device)</button>
-            <button class="btn btn-danger" type="button" id="ddBtnLockBad">Hacked Phonebook Injects Rogue Device</button>
-          </div>
-          <div class="pipe-grid" id="ddLockPipe"></div>
-          <div class="status is-ok" id="ddLockRes"></div>
-        </div>
-      </div>
+      <pre class="code-spec">if !ed25519.Verify(authorityPub, peer.NodeKey, peer.Sig) {
+  return REJECT_ROGUE_PEER
+}</pre>
 
       <div class="callout-qa" style="margin-top:40px;">
         <strong>Run the real Go implementations locally:</strong> Every chapter above corresponds directly to a runnable Go module in this repository - run <code>make test</code> or <code>make all</code> to execute all 7 labs offline with zero dependencies.
@@ -1650,7 +1047,5 @@ if !packetFilter.Allow(verifiedSrcIP, pkt.DstPort) { return DROP }</pre>
       </dl>
     </section>
   </main>
-
-  <script src="./deep-dive.js"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@ A 90-second film for people who have never configured a network: [labs.zahranm.d
 ## Presentation, Deep-Dive & Tutoring
 
 - **Interactive Narrative Deck** ([live at labs.zahranm.dev/wireguard/deck](https://labs.zahranm.dev/wireguard/deck/) · [presentation/index.html](presentation/index.html)): 6-Act story built around everyday analogies (lock & key, sealed envelope, router receptionist, postcards vs phone calls, central phonebook, Birthday Paradox room, blind post office on port 443, door-side bouncer & wax seal), with speaker notes (`N`) and slide grid (`G`).
-- **Companion Deep-Dive & Interactive Labs** ([live deep-dive](https://labs.zahranm.dev/wireguard/deck/deep-dive.html) · [presentation/deep-dive.html](presentation/deep-dive.html)): 8-chapter beginner-friendly walkthrough with browser sandboxes for CIDR matching, Cryptokey routing, replay bitmaps, raw `wg0.conf` scaling, live `NetMap`, the 192-cell Birthday Paradox port grid, MagicSock frame trace, and receiver ACLs + Tailnet Lock.
+- **Companion Deep-Dive Guide** ([live deep-dive](https://labs.zahranm.dev/wireguard/deck/deep-dive.html) · [presentation/deep-dive.html](presentation/deep-dive.html)): 8-chapter beginner-friendly walkthrough plus an ELI5 glossary covering CIDR matching, Cryptokey routing, Noise_IK and replay windows, raw `wg0.conf` scaling walls, Control Plane & `NetMap`, STUN/NAT & the Birthday Paradox, DERP/MagicSock, and receiver ACLs + Tailnet Lock.
 - **Socratic Tutor Transcript & Resume Handoff** ([docs/socratic-tutor-session.md](docs/socratic-tutor-session.md)): full session log plus a copy-paste handoff prompt to resume tutoring on any device.
 
 ## Progression

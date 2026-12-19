@@ -148,7 +148,7 @@
       points: [
         "Deliver the closing punchline clearly: WireGuard is the fast, silent engine; Tailscale is the phonebook, the shortcuts, and the safety system."
       ],
-      bridge: "And if anyone wants to poke at real code or interactive labs after this talk..."
+      bridge: "And if anyone wants to read the full deep dive or run the Go labs after this talk..."
     },
     {
       points: [

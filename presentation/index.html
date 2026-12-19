@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>From WireGuard to Tailscale - Story Deck</title>
-  <meta name="description" content="A 20-slide narrative presentation progressing from everyday networking analogies through WireGuard into Tailscale, paired with interactive deep-dive labs." />
+  <meta name="description" content="A 20-slide narrative presentation progressing from everyday networking analogies through WireGuard into Tailscale, paired with a companion engineering deep-dive." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -78,7 +78,7 @@
 
           <div class="statement-foot">
             <div class="slide-foot-links">
-              <a class="subtle-link" href="./deep-dive.html">Companion deep-dive &amp; interactive labs →</a>
+              <a class="subtle-link" href="./deep-dive.html">Companion deep-dive guide →</a>
               <a class="subtle-link" href="https://labs.zahranm.dev/wireguard/" target="_blank" rel="noopener">Watch 90s explainer film →</a>
             </div>
             <span>Use arrows or Space to advance · Press N for speaker notes</span>
@@ -254,7 +254,7 @@
                 <li><strong>Strangers get dropped</strong>No sticky note at the desk means an unexpected caller is dropped at the door.</li>
               </ul>
               <div class="slide-foot-links">
-                <a class="subtle-link" href="./deep-dive.html#primitives">Deep dive: CIDR &amp; NAT lab →</a>
+                <a class="subtle-link" href="./deep-dive.html#primitives">Deep dive: CIDR, encapsulation &amp; NAT →</a>
               </div>
             </div>
 
@@ -344,7 +344,7 @@
                 <li><strong>Zero impersonation</strong>A valid peer key wearing someone else's return address is dropped immediately.</li>
               </ul>
               <div class="slide-foot-links">
-                <a class="subtle-link" href="./deep-dive.html#cryptokey">Deep dive: AllowedIPs lab &amp; code →</a>
+                <a class="subtle-link" href="./deep-dive.html#cryptokey">Deep dive: AllowedIPs &amp; anti-spoofing code →</a>
               </div>
             </div>
 
@@ -436,7 +436,7 @@
                 <li><strong>SSH stays alive</strong>Step out the door onto cellular with zero reconnect or dropped terminal.</li>
               </ul>
               <div class="slide-foot-links">
-                <a class="subtle-link" href="./deep-dive.html#noise">Deep dive: Handshake, Replay &amp; Roaming lab →</a>
+                <a class="subtle-link" href="./deep-dive.html#noise">Deep dive: Handshake, Replay &amp; Roaming →</a>
               </div>
             </div>
 
@@ -510,7 +510,7 @@
                 <li><strong>1 laptop stolen</strong>You must manually revoke that key across all 19 remaining machines immediately.</li>
               </ul>
               <div class="slide-foot-links">
-                <a class="subtle-link" href="./deep-dive.html#wall">Inspect raw wg0.conf files →</a>
+                <a class="subtle-link" href="./deep-dive.html#wall">Deep dive: The 4 raw WireGuard walls →</a>
               </div>
             </div>
 
@@ -588,7 +588,7 @@
                 <li><strong>Phonebook down 5 mins?</strong>Existing direct calls keep flowing fine - only new updates pause until it returns.</li>
               </ul>
               <div class="slide-foot-links">
-                <a class="subtle-link" href="./deep-dive.html#control-plane">Deep dive: Live NetMap sandbox →</a>
+                <a class="subtle-link" href="./deep-dive.html#control-plane">Deep dive: Control plane, NetMap &amp; 3 keys →</a>
               </div>
             </div>
 
@@ -724,7 +724,7 @@
           </div>
 
           <div class="slide-foot-links">
-            <a class="subtle-link" href="./deep-dive.html#nat-traversal">Deep dive: Try the NAT &amp; Birthday Paradox simulator →</a>
+            <a class="subtle-link" href="./deep-dive.html#nat-traversal">Deep dive: STUN, NAT &amp; Birthday Paradox →</a>
           </div>
 
           <div class="slide-footnotes">
@@ -750,7 +750,7 @@
                 <li><strong>Flips mid-call to direct</strong>Background probes upgrade to direct UDP while your inner IP stays fixed - SSH never drops.</li>
               </ul>
               <div class="slide-foot-links">
-                <a class="subtle-link" href="./deep-dive.html#derp-magicsock">Deep dive: MagicSock live frame trace →</a>
+                <a class="subtle-link" href="./deep-dive.html#derp-magicsock">Deep dive: DERP relays, Disco &amp; MagicSock →</a>
               </div>
             </div>
 
@@ -841,7 +841,7 @@
           </div>
 
           <div class="slide-foot-links">
-            <a class="subtle-link" href="./deep-dive.html#tailnet-features">Deep dive: Try ACLs &amp; simulated Phonebook hack →</a>
+            <a class="subtle-link" href="./deep-dive.html#tailnet-features">Deep dive: ACLs, MagicDNS &amp; Tailnet Lock →</a>
           </div>
 
           <div class="slide-footnotes">
@@ -866,73 +866,73 @@
           </div>
 
           <div class="statement-foot">
-            <span>Next · Try every concept in live browser sandboxes</span>
+            <span>Next · Explore the companion deep-dive chapters</span>
             <span>7 Go labs · 0 external network required</span>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 20: INTERACTIVE LABS DIRECTORY -->
-      <section class="slide" data-section="Act VI · Wrap-Up" data-title="Try Every Concept Yourself" data-sub="Interactive browser sandboxes and runnable Go labs">
+      <!-- SLIDE 20: DEEP-DIVE CHAPTERS & GO LABS DIRECTORY -->
+      <section class="slide" data-section="Act VI · Wrap-Up" data-title="Read the Deep Dive &amp; Run the Code" data-sub="Chapter-by-chapter engineering guide and 7 runnable Go labs">
         <div class="slide-inner">
           <div class="slide-head">
-            <span class="slide-kicker"><strong>Companion Blog &amp; Code</strong> · Hands-On</span>
-            <h2 class="slide-title">Try every concept yourself</h2>
+            <span class="slide-kicker"><strong>Companion Guide &amp; Code</strong> · Deep Dive</span>
+            <h2 class="slide-title">Read the deep dive &amp; run the Go labs</h2>
           </div>
 
           <div class="lab-grid">
             <a class="lab-link-card" href="./deep-dive.html#primitives">
               <div class="lab-card-top">
                 <span class="card-tag">Chapter 1</span>
-                <strong>CIDR &amp; NAT Lab</strong>
-                <p>Test prefix matching and router sticky notes live.</p>
+                <strong>CIDR, NAT &amp; Keys</strong>
+                <p>Prefix matching, packet encapsulation, and router sticky notes.</p>
               </div>
-              <span class="lab-arrow">Open sandbox →</span>
+              <span class="lab-arrow">Read chapter →</span>
             </a>
 
             <a class="lab-link-card" href="./deep-dive.html#cryptokey">
               <div class="lab-card-top">
-                <span class="card-tag">Chapter 2 · Lab 01</span>
+                <span class="card-tag">Chapter 2 · Go Lab 01</span>
                 <strong>Cryptokey Router</strong>
-                <p>Try spoofing Alice's exact house from Mallory's street.</p>
+                <p>AllowedIPs LPM outbound and anti-spoofing inbound checks.</p>
               </div>
-              <span class="lab-arrow">Open sandbox →</span>
+              <span class="lab-arrow">Read chapter →</span>
             </a>
 
             <a class="lab-link-card" href="./deep-dive.html#noise">
               <div class="lab-card-top">
-                <span class="card-tag">Chapter 3 · Lab 02</span>
+                <span class="card-tag">Chapter 3 · Go Lab 02</span>
                 <strong>Replay &amp; Roaming</strong>
-                <p>Sliding bitmap plus toggleable 1-line roaming bug.</p>
+                <p>1-RTT Noise_IK, sliding bitmask window, and the roaming invariant.</p>
               </div>
-              <span class="lab-arrow">Open sandbox →</span>
+              <span class="lab-arrow">Read chapter →</span>
             </a>
 
             <a class="lab-link-card" href="./deep-dive.html#control-plane">
               <div class="lab-card-top">
-                <span class="card-tag">Chapter 5 · Lab 04</span>
-                <strong>Live Phonebook</strong>
-                <p>Add devices, rotate NodeKeys, and revoke in O(1).</p>
+                <span class="card-tag">Chapter 5 · Go Lab 04</span>
+                <strong>Control Plane &amp; NetMap</strong>
+                <p>MachineKey, NodeKey, DiscoKey, and automatic NetMap pushes.</p>
               </div>
-              <span class="lab-arrow">Open sandbox →</span>
+              <span class="lab-arrow">Read chapter →</span>
             </a>
 
             <a class="lab-link-card" href="./deep-dive.html#nat-traversal">
               <div class="lab-card-top">
-                <span class="card-tag">Chapter 6 · Lab 05</span>
-                <strong>NAT &amp; Birthday Lab</strong>
-                <p>Compare Easy vs Strict routers and fire the 512 × 512 spray.</p>
+                <span class="card-tag">Chapter 6 · Go Lab 05</span>
+                <strong>NAT &amp; Birthday Paradox</strong>
+                <p>Easy vs Hard NAT, STUN reflections, and the 512 × 512 spray.</p>
               </div>
-              <span class="lab-arrow">Open sandbox →</span>
+              <span class="lab-arrow">Read chapter →</span>
             </a>
 
             <a class="lab-link-card" href="./deep-dive.html#derp-magicsock">
               <div class="lab-card-top">
-                <span class="card-tag">Chapters 7-8 · Labs 06-07</span>
+                <span class="card-tag">Chapters 7-8 · Go Labs 06-07</span>
                 <strong>DERP, ACLs &amp; Lock</strong>
-                <p>Trace live path upgrades and block a hacked Coord.</p>
+                <p>DERP on port 443, MagicSock upgrades, receiver ACLs, and Tailnet Lock.</p>
               </div>
-              <span class="lab-arrow">Open sandbox →</span>
+              <span class="lab-arrow">Read chapter →</span>
             </a>
           </div>
         </div>
