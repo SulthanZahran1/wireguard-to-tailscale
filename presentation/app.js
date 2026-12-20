@@ -76,7 +76,7 @@
     {
       points: [
         "Encryption from Rule 1 proves a packet came from SOME trusted peer on your VPN, not WHICH inner IP they are allowed to claim — if a shared office router (/24) gets compromised, it holds a valid key.",
-        "WireGuard solves this with one table (AllowedIPs) checked in both directions using longest-prefix match: Alice's exact house (/32) overrides Mallory's broader street (/24), so spoofed packets drop immediately."
+        "WireGuard (wg0) runs directly inside your receiving VPS — there is no middleman. It checks AllowedIPs in both directions using longest-prefix match: Alice's exact 10.0.0.2/32 overrides Mallory's /24, so Mallory's spoofed packet is dropped at wg0 before the VPS OS or apps ever see it."
       ],
       bridge: "Now Choice #2: how should WireGuard actually ship these encrypted packets over port 51820?"
     },
