@@ -21,14 +21,15 @@
       points: [
         "Set the stage warmly: we are going to walk from zero networking background to understanding how Tailscale connects devices anywhere on earth."
       ],
-      bridge: "Let's start with the traditional way teams connect private devices and servers: a hub-and-spoke VPN."
+      bridge: "Before we jump into how WireGuard and Tailscale work, let's clear up the #1 confusion around the word 'VPN'."
     },
     {
       points: [
-        "Quick distinction: not a consumer VPN like NordVPN for changing your country — we mean a private-network VPN that links your own devices and servers.",
-        "Traditionally (OpenVPN, IPsec, corporate VPNs), that meant one central hub-and-spoke gateway: every packet hairpins through the hub, creating a bottleneck and a middleman that sees everything."
+        "1) Consumer VPN (NordVPN, Mullvad): tunnels your browsing out through another country's server to hide your IP — detouring through their VPS is the whole point, and not what this talk is about.",
+        "2) Hub-and-spoke private VPN (OpenVPN, IPsec, corporate VPNs): the old way to link your own devices and servers into one private network, where every packet hairpins through one central gateway — creating a bottleneck and a middleman.",
+        "3) Mesh private VPN (WireGuard, Tailscale): the same private-network goal, but devices talk directly peer-to-peer with nobody sitting in the middle."
       ],
-      bridge: "So that raises the obvious question..."
+      bridge: "So that brings us to our core question..."
     },
     {
       points: [

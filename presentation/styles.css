@@ -383,6 +383,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.diagram-meta.is-bad {
+  color: var(--bad);
+}
+
+.diagram-meta.is-muted {
+  color: var(--subtle);
+}
+
 .diagram-frame svg {
   width: 100%;
   height: auto;
@@ -563,7 +571,7 @@ body {
   border: 1px solid var(--line);
 }
 
-/* Side-by-side comparison cards (Slides 4, 10, 14, 17) */
+/* Side-by-side comparison cards (Slides 2, 4, 10, 14, 17) */
 .compare-grid {
   flex: 1;
   display: grid;
@@ -571,6 +579,57 @@ body {
   gap: 24px;
   align-content: center;
   align-items: stretch;
+}
+
+.compare-grid.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.compare-grid.is-three .story-card {
+  padding: 24px 24px 22px;
+  min-height: 0;
+  gap: 18px;
+}
+
+.compare-grid.is-three .story-card-top {
+  gap: 12px;
+}
+
+.compare-grid.is-three .card-tag {
+  font-size: 12.5px;
+}
+
+.compare-grid.is-three .story-card h3 {
+  font-size: 21px;
+}
+
+.compare-grid.is-three .story-card p {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.compare-grid.is-three .diagram-meta {
+  font-size: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.card-diagram {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+}
+
+.story-card.is-focus .card-diagram {
+  background: var(--surface);
+}
+
+.card-diagram svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .story-card {
@@ -1107,6 +1166,7 @@ body {
   .split-grid,
   .statement-body.has-hero-art,
   .compare-grid,
+  .compare-grid.is-three,
   .quad-grid {
     grid-template-columns: 1fr;
   }

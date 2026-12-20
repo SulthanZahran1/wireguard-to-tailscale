@@ -86,50 +86,105 @@
         </div>
       </section>
 
-      <!-- SLIDE 2: HOW TRADITIONAL PRIVATE VPNS WORK (ANIMATED) -->
-      <section class="slide" data-section="Act I · The Problem" data-title="How Traditional Private VPNs Work" data-sub="Hub-and-spoke: every private packet hairpins through one central gateway">
+      <!-- SLIDE 2: THREE THINGS CALLED A VPN (3-CARD COMPARE) -->
+      <section class="slide" data-section="Act I · The Problem" data-title="Three Things Called a VPN" data-sub="Consumer tunnel-out vs. Hub-and-spoke private LAN vs. Direct mesh">
         <div class="slide-inner">
           <div class="slide-head">
-            <span class="slide-kicker"><strong>Act I</strong> · The Old Way</span>
-            <h2 class="slide-title">How traditional private VPNs work</h2>
+            <span class="slide-kicker"><strong>Act I</strong> · Three Things Called &ldquo;VPN&rdquo;</span>
+            <h2 class="slide-title">Not all VPNs solve the same job</h2>
           </div>
 
-          <div class="split-grid">
-            <div class="copy-col">
-              <ul class="point-rows">
-                <li><strong>Always a detour</strong>Every packet to your own servers hairpins Laptop → Central Gateway → Target, even across town.</li>
-                <li><strong>Single bottleneck</strong>Every byte on your private network squeezes through one central box.</li>
-                <li><strong>Trust the middleman</strong>That central gateway decrypts and inspects traffic before forwarding it on.</li>
-              </ul>
+          <div class="compare-grid is-three">
+            <div class="story-card">
+              <div class="story-card-top">
+                <span class="card-tag">Tunnel-out · NordVPN, Mullvad</span>
+                <h3>Consumer VPN</h3>
+                <div class="card-diagram">
+                  <svg viewBox="0 0 260 72" role="img" aria-label="Laptop tunneling browsing traffic out through a provider VPS to the public internet">
+                    <line x1="64" y1="36" x2="196" y2="36" stroke="#71717a" stroke-width="2" />
+                    <path d="M 79 32.5 L 84 36 L 79 39.5" fill="none" stroke="#71717a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M 189 32.5 L 194 36 L 189 39.5" fill="none" stroke="#71717a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="64" cy="36" r="3.2" fill="#52525b"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 0 0 L 132 0" /></circle>
+
+                    <rect x="4" y="21" width="60" height="30" rx="6" fill="#ffffff" stroke="#09090b" stroke-width="1.3" />
+                    <text x="34" y="39.5" text-anchor="middle" fill="#09090b" font-size="9.5" font-weight="600">Laptop</text>
+
+                    <rect x="86" y="19" width="88" height="34" rx="7" fill="#52525b" />
+                    <text x="130" y="34" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="600">Provider VPS</text>
+                    <text x="130" y="46" text-anchor="middle" fill="#e4e4e7" font-size="7.5">Foreign exit IP</text>
+
+                    <rect x="196" y="21" width="60" height="30" rx="6" fill="#ffffff" stroke="#71717a" stroke-width="1.3" stroke-dasharray="3 2" />
+                    <text x="226" y="39.5" text-anchor="middle" fill="#52525b" font-size="9.5" font-weight="600">Internet</text>
+                  </svg>
+                </div>
+                <p>Tunnel your browsing out through another country's server to hide your IP. Detouring through their VPS is the whole point.</p>
+              </div>
+              <span class="diagram-meta is-muted">Detour is the feature · not this talk</span>
             </div>
 
-            <div class="diagram-frame">
-              <div class="diagram-head">
-                <span class="diagram-label">Traditional private VPN detour</span>
-                <span class="diagram-meta">Hub-and-spoke</span>
+            <div class="story-card">
+              <div class="story-card-top">
+                <span class="card-tag is-bad">Private LAN · OpenVPN, IPsec</span>
+                <h3>Hub-and-spoke VPN</h3>
+                <div class="card-diagram">
+                  <svg viewBox="0 0 260 72" role="img" aria-label="Laptop and Phone hairpinning all private traffic through a single Central Hub to Server and NAS">
+                    <path d="M 64 18 L 130 36 L 196 18" fill="none" stroke="#be123c" stroke-width="2" class="wire-flow" />
+                    <path d="M 64 54 L 130 36 L 196 54" fill="none" stroke="#be123c" stroke-width="2" class="wire-flow" />
+                    <circle cx="64" cy="18" r="3.2" fill="#be123c"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 0 0 L 66 18 L 132 0" /></circle>
+                    <circle cx="64" cy="54" r="3.2" fill="#be123c"><animateMotion dur="2.2s" begin="-1.1s" repeatCount="indefinite" path="M 0 0 L 66 -18 L 132 0" /></circle>
+
+                    <rect x="4" y="6" width="60" height="24" rx="5" fill="#ffffff" stroke="#09090b" stroke-width="1.3" />
+                    <text x="34" y="21.5" text-anchor="middle" fill="#09090b" font-size="9.5" font-weight="600">Laptop</text>
+
+                    <rect x="4" y="42" width="60" height="24" rx="5" fill="#ffffff" stroke="#09090b" stroke-width="1.3" />
+                    <text x="34" y="57.5" text-anchor="middle" fill="#09090b" font-size="9.5" font-weight="600">Phone</text>
+
+                    <rect x="91" y="17" width="78" height="38" rx="7" fill="#09090b" />
+                    <text x="130" y="34" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="600">Central Hub</text>
+                    <text x="130" y="46" text-anchor="middle" fill="#fda4af" font-size="7.5">All traffic</text>
+
+                    <rect x="196" y="6" width="60" height="24" rx="5" fill="#ffffff" stroke="#09090b" stroke-width="1.3" />
+                    <text x="226" y="21.5" text-anchor="middle" fill="#09090b" font-size="9.5" font-weight="600">Server</text>
+
+                    <rect x="196" y="42" width="60" height="24" rx="5" fill="#ffffff" stroke="#09090b" stroke-width="1.3" />
+                    <text x="226" y="57.5" text-anchor="middle" fill="#09090b" font-size="9.5" font-weight="600">NAS</text>
+                  </svg>
+                </div>
+                <p>Make your own devices &amp; servers act like one private network - but every packet still hairpins through one central gateway.</p>
               </div>
-              <svg viewBox="0 0 600 260" role="img" aria-label="Packets detouring through a single central VPN gateway">
-                <path d="M 100 75 L 300 130 L 500 75" fill="none" stroke="#be123c" stroke-width="2.5" class="wire-flow" />
-                <path d="M 100 195 L 300 130 L 500 195" fill="none" stroke="#be123c" stroke-width="2.5" class="wire-flow" />
-                <circle cx="100" cy="75" r="5.5" fill="#be123c"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 0 0 L 200 55 L 400 0" /></circle>
-                <circle cx="100" cy="195" r="5.5" fill="#be123c"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M 0 0 L 200 -65 L 400 0" /></circle>
+              <span class="diagram-meta is-bad">The old way · bottleneck &amp; middleman</span>
+            </div>
 
-                <rect x="198" y="94" width="204" height="72" rx="10" fill="#09090b" />
-                <text x="300" y="126" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="600">Central VPN Gateway</text>
-                <text x="300" y="146" text-anchor="middle" fill="#a1a1aa" font-size="11">All private traffic detours here</text>
+            <div class="story-card is-focus">
+              <div class="story-card-top">
+                <span class="card-tag is-accent">Private LAN · WireGuard, Tailscale</span>
+                <h3>Mesh VPN</h3>
+                <div class="card-diagram">
+                  <svg viewBox="0 0 260 72" role="img" aria-label="Laptop, Phone, Server, and NAS communicating directly peer-to-peer with no central hub">
+                    <line x1="64" y1="22" x2="196" y2="50" stroke="rgba(214,21,127,0.22)" stroke-width="1.2" stroke-dasharray="3 3" />
+                    <line x1="64" y1="50" x2="196" y2="22" stroke="rgba(214,21,127,0.22)" stroke-width="1.2" stroke-dasharray="3 3" />
+                    <line x1="64" y1="18" x2="196" y2="18" stroke="#d6157f" stroke-width="2.2" class="wire-flow" />
+                    <line x1="64" y1="54" x2="196" y2="54" stroke="#d6157f" stroke-width="2.2" class="wire-flow" />
+                    <circle cx="64" cy="18" r="3.2" fill="#d6157f"><animateMotion dur="1.7s" repeatCount="indefinite" path="M 0 0 L 132 0" /></circle>
+                    <circle cx="196" cy="18" r="3.2" fill="#09090b"><animateMotion dur="1.7s" begin="-0.85s" repeatCount="indefinite" path="M 0 0 L -132 0" /></circle>
+                    <circle cx="64" cy="54" r="3.2" fill="#d6157f"><animateMotion dur="1.7s" begin="-0.4s" repeatCount="indefinite" path="M 0 0 L 132 0" /></circle>
 
-                <rect x="20" y="48" width="124" height="54" rx="8" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                <text x="82" y="80" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Your Laptop</text>
+                    <rect x="4" y="6" width="60" height="24" rx="5" fill="#ffffff" stroke="#09090b" stroke-width="1.3" />
+                    <text x="34" y="21.5" text-anchor="middle" fill="#09090b" font-size="9.5" font-weight="600">Laptop</text>
 
-                <rect x="456" y="48" width="124" height="54" rx="8" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                <text x="518" y="80" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Work Server</text>
+                    <rect x="4" y="42" width="60" height="24" rx="5" fill="#ffffff" stroke="#09090b" stroke-width="1.3" />
+                    <text x="34" y="57.5" text-anchor="middle" fill="#09090b" font-size="9.5" font-weight="600">Phone</text>
 
-                <rect x="20" y="168" width="124" height="54" rx="8" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                <text x="82" y="200" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Phone (5G)</text>
+                    <rect x="196" y="6" width="60" height="24" rx="5" fill="#ffffff" stroke="#09090b" stroke-width="1.3" />
+                    <text x="226" y="21.5" text-anchor="middle" fill="#09090b" font-size="9.5" font-weight="600">Server</text>
 
-                <rect x="456" y="168" width="124" height="54" rx="8" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
-                <text x="518" y="200" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Home NAS</text>
-              </svg>
+                    <rect x="196" y="42" width="60" height="24" rx="5" fill="#ffffff" stroke="#09090b" stroke-width="1.3" />
+                    <text x="226" y="57.5" text-anchor="middle" fill="#09090b" font-size="9.5" font-weight="600">NAS</text>
+                  </svg>
+                </div>
+                <p>Put your own devices &amp; servers on one private network - and let them talk directly to each other with nobody in the middle.</p>
+              </div>
+              <span class="diagram-meta">Direct peer-to-peer · goal of this talk</span>
             </div>
           </div>
 
