@@ -253,12 +253,6 @@ body {
   padding-block: 12px;
 }
 
-.statement-body.has-hero-art {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 56px;
-  align-items: center;
-}
-
 .statement-quote {
   margin: 0;
   font-size: clamp(38px, 4.6vw, 62px);
@@ -1164,7 +1158,6 @@ body {
 
 @media (max-width: 1024px) {
   .split-grid,
-  .statement-body.has-hero-art,
   .compare-grid,
   .compare-grid.is-three,
   .quad-grid {
