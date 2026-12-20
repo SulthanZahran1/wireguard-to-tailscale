@@ -33,17 +33,17 @@
     },
     {
       points: [
-        "Pause for 2 seconds on this question: what if your laptop could talk straight to your server with nobody in the middle?",
-        "Sounds simple, right? To see why it's actually tricky, we only need 3 everyday rules about the internet."
+        "Direct peer-to-peer sounds easy on a whiteboard, until you actually push packets across the real internet.",
+        "To understand how WireGuard builds a direct tunnel (and where routers push back), we only need three everyday rules."
       ],
-      bridge: "Here is Rule #1: how two strangers keep secrets over public Wi-Fi."
+      bridge: "Here is Rule #1: how two devices agree on a secret over open Wi-Fi."
     },
     {
       points: [
-        "Use the lock-and-key analogy: you give your open padlock (public key) to everyone, and keep the secret key (private key) to yourself.",
-        "Creating a shared secret requires private + public, while an eavesdropper on Wi-Fi only ever sees public + public."
+        "Think of SSH keys (~/.ssh/authorized_keys): your public key (.pub) is safe to share openly across Wi-Fi, while your private key never leaves your device.",
+        "With Curve25519 key agreement, mixing your private key + your peer's public key yields the exact same shared secret on both sides — while an eavesdropper only ever sees public + public."
       ],
-      bridge: "Okay, now our letter is locked. Rule #2: how does it cross the public internet?"
+      bridge: "Now both devices share a secret key and can encrypt traffic. Rule #2: how do private IP addresses cross the public internet?"
     },
     {
       points: [
@@ -57,42 +57,42 @@
         "Your ISP only gives your whole home ONE public IP, even though you have 10 devices on Wi-Fi.",
         "Your router acts like a building receptionist (NAT): it uses port 'room numbers' to share that 1 IP, writes a temporary sticky note when you send a packet out, and drops any stranger who knocks without a sticky note."
       ],
-      bridge: "Keep that receptionist in mind - she's going to cause a huge plot twist in 5 minutes! First, let's see what WireGuard builds from these 3 rules."
+      bridge: "Keep that receptionist in mind - she stays quiet as long as one side has a public IP, and then causes a huge plot twist later! First, let's see what WireGuard builds from Rules 1 and 2."
     },
     {
       points: [
-        "WireGuard takes those exact 3 rules and packages them into ~4,000 lines of crystal-clear kernel code.",
-        "It makes three clever engineering choices that make it way faster and safer than older VPNs."
+        "WireGuard packages Rules 1 and 2 (public-key crypto + encapsulated tunnel) into ~4,000 lines of crystal-clear kernel code.",
+        "As long as one peer sits at a static public IP, WireGuard sails cleanly through Rule 3's router using three deliberate design choices."
       ],
       bridge: "Before we unpack those three choices, let's see what actually setting up WireGuard looks like."
     },
     {
       points: [
-        "Setting up raw WireGuard takes three small commands: generate a keypair with wg genkey | tee priv | wg pubkey, write a 10-line /etc/wireguard/wg0.conf file, and run wg-quick up wg0.",
-        "Every line in wg0.conf maps straight back to our three rules: PrivateKey and PublicKey (Rule 1), inner Address (Rule 2), UDP ListenPort (Choice 2), AllowedIPs (Choice 1), and the VPS's public Endpoint (Rules 2 and 3)."
+        "Setting up raw WireGuard takes three small steps: generate a keypair with wg genkey | tee priv | wg pubkey, write a 10-line /etc/wireguard/wg0.conf file, and run wg-quick up wg0.",
+        "You mirror the file on the public VPS (trading public keys), leaving out Endpoint on the VPS because your laptop sits behind NAT — and note that ListenPort is required on the VPS and optional on the NATed laptop."
       ],
       bridge: "Look closely at that AllowedIPs line inside [Peer] - that brings us to Choice #1..."
     },
     {
       points: [
-        "WireGuard binds every IP prefix to a public key in one table (AllowedIPs) and always picks the most-specific match.",
-        "Even if Mallory owns the whole street (/24), Alice owns exact House #2 (/32). If Mallory sends an envelope claiming to be House #2, WireGuard checks 'House #2 belongs to Alice, not Mallory' and drops it."
+        "Encryption from Rule 1 proves a packet came from SOME trusted peer on your VPN, not WHICH inner IP they are allowed to claim — if a shared office router (/24) gets compromised, it holds a valid key.",
+        "WireGuard solves this with one table (AllowedIPs) checked in both directions using longest-prefix match: Alice's exact house (/32) overrides Mallory's broader street (/24), so spoofed packets drop immediately."
       ],
-      bridge: "Now Choice #2: how should WireGuard actually ship these locked envelopes?"
+      bridge: "Now Choice #2: how should WireGuard actually ship these encrypted packets over port 51820?"
     },
     {
       points: [
-        "Compare TCP (phone call: confirms every word, retries when noisy) vs UDP (postcards: just drop them through a mail slot).",
-        "Apps inside your tunnel already use TCP. Running TCP inside TCP triggers a retry storm on bad Wi-Fi - AND unlike SSH port 22, UDP lets WireGuard return zero bytes to port scanners."
+        "Compare TCP (phone call: confirms every word, retries when noisy) vs UDP (postcards: drop datagrams through port 51820).",
+        "Apps inside the tunnel already use TCP. When Wi-Fi drops a packet, outer TCP stalls while inner TCP piles duplicate retries into the queue — AND unlike SSH port 22, UDP lets WireGuard return zero bytes to port scanners."
       ],
       bridge: "And because UDP postcards aren't tied to a single IP address, we get Choice #3 for free..."
     },
     {
       points: [
         "Walk out of your house and switch from Wi-Fi onto 5G mid-SSH session.",
-        "Because the VPS verifies Alice's cryptographic key first and then silently updates Alice's return address, her call never drops."
+        "Because the VPS didn't hardcode your laptop's IP, it verifies your cryptographic key first and silently updates your return address — so SSH stays alive and spoofers can't hijack your route."
       ],
-      bridge: "Wait - if WireGuard is this fast, tiny, and seamless... why does Tailscale even exist?"
+      bridge: "Notice the two hidden assumptions in everything we just built: one hand-edited wg0.conf pair, and one static Public VPS. Now let's see what happens when we try 20 laptops..."
     },
     {
       points: [

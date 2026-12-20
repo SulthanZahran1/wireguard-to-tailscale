@@ -167,7 +167,7 @@
       </section>
 
       <!-- SLIDE 3: THE QUEST (STATEMENT) -->
-      <section class="slide slide-statement" data-section="Act I · The Problem" data-title="What If Nobody Sat in the Middle?" data-sub="Setting up the direct-connection quest">
+      <section class="slide slide-statement" data-section="Act I · The Problem" data-title="Direct Mesh Meets the Real Internet" data-sub="Three everyday internet rules explain why direct connections are hard">
         <div class="slide-inner">
           <div class="statement-top">
             <span class="slide-kicker"><strong>Act I</strong> · The Question</span>
@@ -175,8 +175,8 @@
           </div>
 
           <div class="statement-body">
-            <h2 class="statement-quote">What if your laptop could talk straight to your server - <span class="muted">with nobody in the middle?</span></h2>
-            <p class="statement-sub">To see why that is surprisingly hard, we only need three everyday rules about how the internet works.</p>
+            <h2 class="statement-quote">Direct peer-to-peer sounds simple — <span class="muted">until it hits the real internet.</span></h2>
+            <p class="statement-sub">To see how WireGuard builds a direct tunnel (and where routers push back), we only need three everyday rules.</p>
           </div>
 
           <div class="statement-foot">
@@ -186,29 +186,29 @@
         </div>
       </section>
 
-      <!-- SLIDE 4: RULE 1 - LOCK & KEY (STATIC COMPARE) -->
-      <section class="slide" data-section="Act II · Three Internet Rules" data-title="Rule 1: Give the Lock, Keep the Key" data-sub="Public-key crypto without the math jargon">
+      <!-- SLIDE 4: RULE 1 - PUBLIC & PRIVATE KEYS (STATIC COMPARE) -->
+      <section class="slide" data-section="Act II · Three Internet Rules" data-title="Rule 1: Public Key + Private Key" data-sub="How two devices agree on a secret over open Wi-Fi">
         <div class="slide-inner">
           <div class="slide-head">
             <span class="slide-kicker"><strong>Rule 1 of 3</strong> · Privacy</span>
-            <h2 class="slide-title">Give the lock, keep the key</h2>
+            <h2 class="slide-title">Share the public key, keep the private key</h2>
           </div>
 
           <div class="compare-grid">
             <div class="story-card">
               <div class="story-card-top">
                 <span class="card-tag">Travels openly across Wi-Fi</span>
-                <h3>Public key (your padlock)</h3>
-                <p>Safe to hand out to everyone. Anyone on the café Wi-Fi can see Alice's padlock and Bob's padlock flying across the internet.</p>
+                <h3>Public key</h3>
+                <p>Safe to share with anyone — just like an SSH <code>.pub</code> key. A snooper on café Wi-Fi can see both Alice's and Bob's public keys flying by.</p>
               </div>
-              <span class="diagram-meta">Shared freely · cannot decrypt alone</span>
+              <span class="diagram-meta">Shared freely · useless alone</span>
             </div>
 
             <div class="story-card is-focus">
               <div class="story-card-top">
                 <span class="card-tag is-accent">Never leaves your device</span>
-                <h3>Private key (your secret key)</h3>
-                <p>To compute the shared secret, you need <strong>private + public</strong>. A snooper only ever captures <strong>public + public</strong> - so they stay locked out.</p>
+                <h3>Private key</h3>
+                <p>Mix <strong>your private + their public</strong> and both sides compute the exact same shared secret. A Wi-Fi snooper only sees <strong>public + public</strong> — and cannot derive it.</p>
               </div>
               <span class="diagram-meta">priv + pub = shared secret</span>
             </div>
@@ -332,7 +332,7 @@
       </section>
 
       <!-- SLIDE 7: ENTER WIREGUARD (STATEMENT) -->
-      <section class="slide slide-statement" data-section="Act III · WireGuard" data-title="Enter WireGuard" data-sub="A 4,000-line encrypted pipe built from those exact three rules">
+      <section class="slide slide-statement" data-section="Act III · WireGuard" data-title="Enter WireGuard" data-sub="A 4,000-line encrypted tunnel built from Rules 1 &amp; 2">
         <div class="slide-inner">
           <div class="statement-top">
             <span class="slide-kicker"><strong>Act III</strong> · Enter WireGuard</span>
@@ -340,8 +340,8 @@
           </div>
 
           <div class="statement-body">
-            <h2 class="statement-quote">WireGuard turns those three rules into a tiny encrypted tunnel. <span class="muted">Only ~4,000 lines of code.</span></h2>
-            <p class="statement-sub">Three deliberate design choices make it fast, anti-spoofing by default, and completely invisible to scanners.</p>
+            <h2 class="statement-quote">WireGuard turns Rules 1 &amp; 2 into a tiny encrypted tunnel. <span class="muted">Only ~4,000 lines of code.</span></h2>
+            <p class="statement-sub">It sails straight past Rule 3's receptionist as long as one side has a public IP — using three deliberate design choices.</p>
           </div>
 
           <div class="statement-foot">
@@ -365,8 +365,8 @@
           <div class="split-grid">
             <div class="copy-col">
               <ul class="point-rows">
-                <li><strong>1. Generate your keypair</strong><code>wg genkey | tee priv | wg pubkey</code> creates one secret key to keep and one padlock to share.</li>
-                <li><strong>2. Write <code>/etc/wireguard/wg0.conf</code></strong>Declare your <code>[Interface]</code> (key, inner IP, UDP port) and each trusted <code>[Peer]</code> (<code>PublicKey</code>, <code>AllowedIPs</code>, <code>Endpoint</code>).</li>
+                <li><strong>1. Generate your keypair</strong><code>wg genkey | tee priv | wg pubkey</code> creates one secret key to keep and one public key to share.</li>
+                <li><strong>2. Write <code>/etc/wireguard/wg0.conf</code></strong>Declare your <code>[Interface]</code> and each trusted <code>[Peer]</code>; mirror the file on the VPS (without an <code>Endpoint</code>, since your laptop sits behind NAT).</li>
                 <li><strong>3. Bring the tunnel up</strong>Run <code>wg-quick up wg0</code> once; the kernel creates <code>wg0</code> and encrypts matching traffic automatically.</li>
               </ul>
             </div>
@@ -377,14 +377,14 @@
                 <span class="diagram-meta">Laptop → Public VPS</span>
               </div>
               <pre class="config-block"><code><span class="cfg-sec">[Interface]</span>
-<span class="cfg-key">PrivateKey</span> = <span class="cfg-val">&lt;laptop-secret-key&gt;</span>   <span class="cfg-cmt"># Rule 1: never leaves laptop</span>
-<span class="cfg-key">Address</span>    = <span class="cfg-val">10.0.0.1/24</span>           <span class="cfg-cmt"># Rule 2: inner letter IP</span>
-<span class="cfg-key">ListenPort</span> = <span class="cfg-val">51820</span>                 <span class="cfg-cmt"># Choice 2: UDP mail slot</span>
+<span class="cfg-key">PrivateKey</span> = <span class="cfg-val">&lt;laptop-secret-key&gt;</span>  <span class="cfg-cmt"># stays on this device</span>
+<span class="cfg-key">Address</span>    = <span class="cfg-val">10.0.0.1/24</span>          <span class="cfg-cmt"># this laptop's VPN IP</span>
+<span class="cfg-key">ListenPort</span> = <span class="cfg-val">51820</span>                <span class="cfg-cmt"># UDP listen port</span>
 
 <span class="cfg-sec">[Peer]</span>
-<span class="cfg-key">PublicKey</span>  = <span class="cfg-val">&lt;vps-public-padlock&gt;</span>  <span class="cfg-cmt"># Rule 1: VPS's open lock</span>
-<span class="cfg-key">AllowedIPs</span> = <span class="cfg-val">10.0.0.2/32</span>           <span class="cfg-cmt"># Choice 1: key-to-IP rule</span>
-<span class="cfg-key">Endpoint</span>   = <span class="cfg-val">203.0.113.5:51820</span>     <span class="cfg-cmt"># Rule 2 + 3: outer IP:port</span></code></pre>
+<span class="cfg-key">PublicKey</span>  = <span class="cfg-val">&lt;vps-public-key&gt;</span>     <span class="cfg-cmt"># VPS's public key</span>
+<span class="cfg-key">AllowedIPs</span> = <span class="cfg-val">10.0.0.2/32</span>          <span class="cfg-cmt"># routed to &amp; allowed from peer</span>
+<span class="cfg-key">Endpoint</span>   = <span class="cfg-val">203.0.113.5:51820</span>    <span class="cfg-cmt"># VPS's public IP:port</span></code></pre>
               <div class="config-cmd-bar">
                 <span>Bring up: <code>wg-quick up wg0</code></span>
                 <span>Inspect live peers: <code>wg show</code></span>
@@ -410,9 +410,9 @@
           <div class="split-grid">
             <div class="copy-col">
               <ul class="point-rows">
-                <li><strong>One table, two checks</strong><code>AllowedIPs</code> chooses who to encrypt for outbound, and verifies who sent it inbound.</li>
-                <li><strong>Most-specific wins</strong>Alice's exact house (<code>/32</code>) always overrides Mallory's broader street (<code>/24</code>).</li>
-                <li><strong>Zero impersonation</strong>A valid peer key wearing someone else's return address is dropped immediately.</li>
+                <li><strong>Encryption isn't identity</strong>Rule 1 proves a packet came from <em>some</em> peer on your VPN — not <em>which</em> inner IP they are allowed to claim.</li>
+                <li><strong>One table, both directions</strong><code>AllowedIPs</code> chooses which key to encrypt for outbound, and verifies who sent it inbound.</li>
+                <li><strong>Most-specific prefix wins</strong>Even if a compromised peer owns the street (<code>/24</code>), Alice's exact house (<code>/32</code>) overrides it and spoofed packets drop.</li>
               </ul>
               <div class="slide-foot-links">
                 <a class="subtle-link" href="./deep-dive.html#cryptokey">Deep dive: AllowedIPs &amp; anti-spoofing code →</a>
@@ -468,7 +468,7 @@
               <div class="story-card-top">
                 <span class="card-tag is-bad">TCP (phone call)</span>
                 <h3>Triggers retry storms &amp; answers strangers</h3>
-                <p>Apps inside your tunnel already use TCP. Running TCP inside TCP makes both layers retry on flaky Wi-Fi - and TCP always answers port scanners ("hello, port 22 is open!").</p>
+                <p>Apps inside the tunnel already use TCP. When a packet drops on flaky Wi-Fi, outer TCP stalls while inner TCP piles duplicate retries into the queue — and TCP always answers port scanners.</p>
               </div>
               <span class="diagram-meta" style="color:var(--bad)">TCP-over-TCP meltdown</span>
             </div>
@@ -479,7 +479,7 @@
                 <h3>Zero retry storm &amp; complete silence</h3>
                 <p>Slip postcards through a mail slot. Inner TCP handles its own retries cleanly, and unknown strangers knocking get <strong>zero bytes back</strong> - invisible to scanners.</p>
               </div>
-              <span class="diagram-meta">Silent drop · 1-RTT Noise handshake</span>
+              <span class="diagram-meta">UDP port 51820 · silent drop to strangers</span>
             </div>
           </div>
 
@@ -503,7 +503,7 @@
             <div class="copy-col">
               <ul class="point-rows">
                 <li><strong>Not pinned to 1 IP</strong>Postcards carry your cryptographic identity, so they work from any return address.</li>
-                <li><strong>Verify first, then follow</strong>Your VPS checks your signature before updating <code>peer.Endpoint</code> to your new IP.</li>
+                <li><strong>Verify first, then follow</strong>Your VPS verifies your key first, then updates your return address — so spoofers can't hijack your tunnel.</li>
                 <li><strong>SSH stays alive</strong>Step out the door onto cellular with zero reconnect or dropped terminal.</li>
               </ul>
               <div class="slide-foot-links">
