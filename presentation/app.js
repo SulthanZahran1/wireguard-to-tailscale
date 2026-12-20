@@ -68,8 +68,8 @@
     },
     {
       points: [
-        "Setting up raw WireGuard takes three small steps: generate a keypair with wg genkey | tee priv | wg pubkey, write a 10-line /etc/wireguard/wg0.conf file, and run wg-quick up wg0.",
-        "You mirror the file on the public VPS (trading public keys), leaving out Endpoint on the VPS because your laptop sits behind NAT — and note that ListenPort is required on the VPS and optional on the NATed laptop."
+        "Setting up raw WireGuard takes three small steps: generate a keypair with wg genkey | tee priv | wg pubkey, write /etc/wireguard/wg0.conf, and run wg-quick up wg0.",
+        "Notice the structure: one [Interface] block for yourself, plus one [Peer] block for every remote machine you talk to. You mirror the file on the public VPS (leaving out Endpoint since your laptop sits behind NAT; ListenPort is required on the VPS and optional on the NATed laptop)."
       ],
       bridge: "Look closely at that AllowedIPs line inside [Peer] - that brings us to Choice #1..."
     },

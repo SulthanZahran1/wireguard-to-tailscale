@@ -366,7 +366,7 @@
             <div class="copy-col">
               <ul class="point-rows">
                 <li><strong>1. Generate your keypair</strong><code>wg genkey | tee priv | wg pubkey</code> creates one secret key to keep and one public key to share.</li>
-                <li><strong>2. Write <code>/etc/wireguard/wg0.conf</code></strong>Declare your <code>[Interface]</code> and each trusted <code>[Peer]</code>; mirror the file on the VPS (without an <code>Endpoint</code>, since your laptop sits behind NAT).</li>
+                <li><strong>2. Write <code>/etc/wireguard/wg0.conf</code></strong>One <code>[Interface]</code> for this device, plus one <code>[Peer]</code> block per remote machine — mirror it on the VPS (without <code>Endpoint</code>, since your laptop sits behind NAT).</li>
                 <li><strong>3. Bring the tunnel up</strong>Run <code>wg-quick up wg0</code> once; the kernel creates <code>wg0</code> and encrypts matching traffic automatically.</li>
               </ul>
             </div>
@@ -376,12 +376,12 @@
                 <span class="diagram-label">/etc/wireguard/wg0.conf</span>
                 <span class="diagram-meta">Laptop → Public VPS</span>
               </div>
-              <pre class="config-block"><code><span class="cfg-sec">[Interface]</span>
+              <pre class="config-block"><code><span class="cfg-sec">[Interface]</span>                       <span class="cfg-cmt"># 1 per device</span>
 <span class="cfg-key">PrivateKey</span> = <span class="cfg-val">&lt;laptop-secret-key&gt;</span>  <span class="cfg-cmt"># stays on this device</span>
 <span class="cfg-key">Address</span>    = <span class="cfg-val">10.0.0.1/24</span>          <span class="cfg-cmt"># this laptop's VPN IP</span>
 <span class="cfg-key">ListenPort</span> = <span class="cfg-val">51820</span>                <span class="cfg-cmt"># UDP listen port</span>
 
-<span class="cfg-sec">[Peer]</span>
+<span class="cfg-sec">[Peer]</span>                            <span class="cfg-cmt"># repeat 1 per remote machine</span>
 <span class="cfg-key">PublicKey</span>  = <span class="cfg-val">&lt;vps-public-key&gt;</span>     <span class="cfg-cmt"># VPS's public key</span>
 <span class="cfg-key">AllowedIPs</span> = <span class="cfg-val">10.0.0.2/32</span>          <span class="cfg-cmt"># routed to &amp; allowed from peer</span>
 <span class="cfg-key">Endpoint</span>   = <span class="cfg-val">203.0.113.5:51820</span>    <span class="cfg-cmt"># VPS's public IP:port</span></code></pre>
