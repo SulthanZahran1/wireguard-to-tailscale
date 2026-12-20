@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>From WireGuard to Tailscale - Story Deck</title>
-  <meta name="description" content="A 20-slide narrative presentation progressing from everyday networking analogies through WireGuard into Tailscale, paired with a companion engineering deep-dive." />
+  <meta name="description" content="A 21-slide narrative presentation progressing from everyday networking analogies through WireGuard into Tailscale, paired with a companion engineering deep-dive." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -39,7 +39,7 @@
         <div class="slide-inner">
           <div class="statement-top">
             <span class="slide-kicker"><strong>Act I</strong> · The Problem</span>
-            <span class="statement-index">01 / 20</span>
+            <span class="statement-index">01 / 21</span>
           </div>
 
           <div class="statement-body has-hero-art">
@@ -86,37 +86,37 @@
         </div>
       </section>
 
-      <!-- SLIDE 2: HOW OLD VPNS WORK (ANIMATED) -->
-      <section class="slide" data-section="Act I · The Problem" data-title="How a Normal VPN Works" data-sub="Every packet takes a detour through one central VPS">
+      <!-- SLIDE 2: HOW TRADITIONAL PRIVATE VPNS WORK (ANIMATED) -->
+      <section class="slide" data-section="Act I · The Problem" data-title="How Traditional Private VPNs Work" data-sub="Hub-and-spoke: every private packet hairpins through one central gateway">
         <div class="slide-inner">
           <div class="slide-head">
             <span class="slide-kicker"><strong>Act I</strong> · The Old Way</span>
-            <h2 class="slide-title">How a normal VPN works</h2>
+            <h2 class="slide-title">How traditional private VPNs work</h2>
           </div>
 
           <div class="split-grid">
             <div class="copy-col">
               <ul class="point-rows">
-                <li><strong>Always a detour</strong>Every packet travels Laptop → VPN's VPS → Target, even when both devices sit across town.</li>
-                <li><strong>Single bottleneck</strong>Every byte across the company squeezes through one central server.</li>
-                <li><strong>Trust the middleman</strong>That central VPS decrypts and inspects your traffic before forwarding it on.</li>
+                <li><strong>Always a detour</strong>Every packet to your own servers hairpins Laptop → Central Gateway → Target, even across town.</li>
+                <li><strong>Single bottleneck</strong>Every byte on your private network squeezes through one central box.</li>
+                <li><strong>Trust the middleman</strong>That central gateway decrypts and inspects traffic before forwarding it on.</li>
               </ul>
             </div>
 
             <div class="diagram-frame">
               <div class="diagram-head">
-                <span class="diagram-label">Traditional VPN detour</span>
+                <span class="diagram-label">Traditional private VPN detour</span>
                 <span class="diagram-meta">Hub-and-spoke</span>
               </div>
-              <svg viewBox="0 0 600 260" role="img" aria-label="Packets detouring through a single central VPN server">
+              <svg viewBox="0 0 600 260" role="img" aria-label="Packets detouring through a single central VPN gateway">
                 <path d="M 100 75 L 300 130 L 500 75" fill="none" stroke="#be123c" stroke-width="2.5" class="wire-flow" />
                 <path d="M 100 195 L 300 130 L 500 195" fill="none" stroke="#be123c" stroke-width="2.5" class="wire-flow" />
                 <circle cx="100" cy="75" r="5.5" fill="#be123c"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 0 0 L 200 55 L 400 0" /></circle>
                 <circle cx="100" cy="195" r="5.5" fill="#be123c"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M 0 0 L 200 -65 L 400 0" /></circle>
 
-                <rect x="206" y="94" width="188" height="72" rx="10" fill="#09090b" />
-                <text x="300" y="126" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="600">VPN's Central VPS</text>
-                <text x="300" y="146" text-anchor="middle" fill="#a1a1aa" font-size="11">All traffic detours here</text>
+                <rect x="198" y="94" width="204" height="72" rx="10" fill="#09090b" />
+                <text x="300" y="126" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="600">Central VPN Gateway</text>
+                <text x="300" y="146" text-anchor="middle" fill="#a1a1aa" font-size="11">All private traffic detours here</text>
 
                 <rect x="20" y="48" width="124" height="54" rx="8" fill="#ffffff" stroke="#09090b" stroke-width="1.5" />
                 <text x="82" y="80" text-anchor="middle" fill="#09090b" font-size="13" font-weight="600">Your Laptop</text>
@@ -145,7 +145,7 @@
         <div class="slide-inner">
           <div class="statement-top">
             <span class="slide-kicker"><strong>Act I</strong> · The Question</span>
-            <span class="statement-index">03 / 20</span>
+            <span class="statement-index">03 / 21</span>
           </div>
 
           <div class="statement-body">
@@ -310,7 +310,7 @@
         <div class="slide-inner">
           <div class="statement-top">
             <span class="slide-kicker"><strong>Act III</strong> · Enter WireGuard</span>
-            <span class="statement-index">07 / 20</span>
+            <span class="statement-index">07 / 21</span>
           </div>
 
           <div class="statement-body">
@@ -319,7 +319,7 @@
           </div>
 
           <div class="statement-foot">
-            <span>Choice 1: Cryptokey routing · Choice 2: UDP postcards · Choice 3: Roaming</span>
+            <span>In Practice: wg0.conf · Choice 1: Cryptokey routing · Choice 2: UDP postcards · Choice 3: Roaming</span>
             <div class="slide-foot-links">
               <a class="subtle-link" href="https://www.wireguard.com/" target="_blank" rel="noopener">[1] wireguard.com</a>
               <a class="subtle-link" href="https://www.wireguard.com/papers/wireguard.pdf" target="_blank" rel="noopener">[2] Whitepaper</a>
@@ -328,7 +328,52 @@
         </div>
       </section>
 
-      <!-- SLIDE 8: EXACT HOUSE BEATS WHOLE STREET (ANIMATED) -->
+      <!-- SLIDE 8: IN PRACTICE - 10 LINES OF CONFIG (STATIC CODE) -->
+      <section class="slide" data-section="Act III · WireGuard" data-title="In Practice: 10 Lines of Config" data-sub="Generate a keypair, write wg0.conf, and bring the tunnel up">
+        <div class="slide-inner">
+          <div class="slide-head">
+            <span class="slide-kicker"><strong>In Practice</strong> · Setup &amp; Config</span>
+            <h2 class="slide-title">How you actually use it: 10 lines</h2>
+          </div>
+
+          <div class="split-grid">
+            <div class="copy-col">
+              <ul class="point-rows">
+                <li><strong>1. Generate your keypair</strong><code>wg genkey | tee priv | wg pubkey</code> creates one secret key to keep and one padlock to share.</li>
+                <li><strong>2. Write <code>/etc/wireguard/wg0.conf</code></strong>Declare your <code>[Interface]</code> (key, inner IP, UDP port) and each trusted <code>[Peer]</code> (<code>PublicKey</code>, <code>AllowedIPs</code>, <code>Endpoint</code>).</li>
+                <li><strong>3. Bring the tunnel up</strong>Run <code>wg-quick up wg0</code> once; the kernel creates <code>wg0</code> and encrypts matching traffic automatically.</li>
+              </ul>
+            </div>
+
+            <div class="diagram-frame">
+              <div class="diagram-head">
+                <span class="diagram-label">/etc/wireguard/wg0.conf</span>
+                <span class="diagram-meta">Laptop → Public VPS</span>
+              </div>
+              <pre class="config-block"><code><span class="cfg-sec">[Interface]</span>
+<span class="cfg-key">PrivateKey</span> = <span class="cfg-val">&lt;laptop-secret-key&gt;</span>   <span class="cfg-cmt"># Rule 1: never leaves laptop</span>
+<span class="cfg-key">Address</span>    = <span class="cfg-val">10.0.0.1/24</span>           <span class="cfg-cmt"># Rule 2: inner letter IP</span>
+<span class="cfg-key">ListenPort</span> = <span class="cfg-val">51820</span>                 <span class="cfg-cmt"># Choice 2: UDP mail slot</span>
+
+<span class="cfg-sec">[Peer]</span>
+<span class="cfg-key">PublicKey</span>  = <span class="cfg-val">&lt;vps-public-padlock&gt;</span>  <span class="cfg-cmt"># Rule 1: VPS's open lock</span>
+<span class="cfg-key">AllowedIPs</span> = <span class="cfg-val">10.0.0.2/32</span>           <span class="cfg-cmt"># Choice 1: key-to-IP rule</span>
+<span class="cfg-key">Endpoint</span>   = <span class="cfg-val">203.0.113.5:51820</span>     <span class="cfg-cmt"># Rule 2 + 3: outer IP:port</span></code></pre>
+              <div class="config-cmd-bar">
+                <span>Bring up: <code>wg-quick up wg0</code></span>
+                <span>Inspect live peers: <code>wg show</code></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footnotes">
+            <a href="https://www.wireguard.com/quickstart/" target="_blank" rel="noopener"><span class="fn-num">[1]</span>WireGuard Quick Start</a>
+            <a href="https://git.zx2c4.com/wireguard-tools/about/src/man/wg-quick.8" target="_blank" rel="noopener"><span class="fn-num">[2]</span>wg-quick(8) Manual</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: EXACT HOUSE BEATS WHOLE STREET (ANIMATED) -->
       <section class="slide" data-section="Act III · WireGuard" data-title="Choice 1: Exact House Beats the Street" data-sub="One key-to-address table prevents impersonation">
         <div class="slide-inner">
           <div class="slide-head">
@@ -384,7 +429,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 9: PHONE CALLS VS POSTCARDS (STATIC COMPARE) -->
+      <!-- SLIDE 10: PHONE CALLS VS POSTCARDS (STATIC COMPARE) -->
       <section class="slide" data-section="Act III · WireGuard" data-title="Choice 2: Postcards, Not Phone Calls" data-sub="Why WireGuard uses UDP instead of TCP">
         <div class="slide-inner">
           <div class="slide-head">
@@ -420,7 +465,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 10: WALK FROM WI-FI TO 5G (ANIMATED) -->
+      <!-- SLIDE 11: WALK FROM WI-FI TO 5G (ANIMATED) -->
       <section class="slide" data-section="Act III · WireGuard" data-title="Choice 3: Walk From Wi-Fi to 5G Mid-Call" data-sub="Authenticated roaming keeps SSH alive across network switches">
         <div class="slide-inner">
           <div class="slide-head">
@@ -474,12 +519,12 @@
         </div>
       </section>
 
-      <!-- SLIDE 11: THE PLOT TWIST (STATEMENT) -->
+      <!-- SLIDE 12: THE PLOT TWIST (STATEMENT) -->
       <section class="slide slide-statement" data-section="Act IV · The Plot Twist" data-title="Great for 1 VPS. Now Try 20 Laptops." data-sub="Why WireGuard alone isn't enough">
         <div class="slide-inner">
           <div class="statement-top">
             <span class="slide-kicker"><strong>Act IV</strong> · The Plot Twist</span>
-            <span class="statement-index">11 / 20</span>
+            <span class="statement-index">12 / 21</span>
           </div>
 
           <div class="statement-body">
@@ -494,7 +539,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 12: WALL 1 - N*(N-1) EXPLOSION (ANIMATED) -->
+      <!-- SLIDE 13: WALL 1 - N*(N-1) EXPLOSION (ANIMATED) -->
       <section class="slide" data-section="Act IV · The Plot Twist" data-title="Wall 1: Everyone Lists Everyone" data-sub="Quadratic manual configs and stolen-laptop panic">
         <div class="slide-inner">
           <div class="slide-head">
@@ -535,7 +580,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 13: WALL 2 - CHICKEN-AND-EGG DEADLOCK (STATIC COMPARE) -->
+      <!-- SLIDE 14: WALL 2 - CHICKEN-AND-EGG DEADLOCK (STATIC COMPARE) -->
       <section class="slide" data-section="Act IV · The Plot Twist" data-title="Wall 2: The Chicken-and-Egg Deadlock" data-sub="Two receptionists who both block strangers">
         <div class="slide-inner">
           <div class="slide-head">
@@ -572,7 +617,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 14: ENTER TAILSCALE - CENTRAL PHONEBOOK (ANIMATED) -->
+      <!-- SLIDE 15: ENTER TAILSCALE - CENTRAL PHONEBOOK (ANIMATED) -->
       <section class="slide" data-section="Act V · Enter Tailscale" data-title="Fix 1: Central Phonebook, Direct Calls" data-sub="Centralize the directory so calls stay peer-to-peer">
         <div class="slide-inner">
           <div class="slide-head">
@@ -632,7 +677,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 15: FIX 2 - MIRROR & KNOCKING TOGETHER (ANIMATED) -->
+      <!-- SLIDE 16: FIX 2 - MIRROR & KNOCKING TOGETHER (ANIMATED) -->
       <section class="slide" data-section="Act V · Enter Tailscale" data-title="Fix 2: The Mirror & Knocking Together" data-sub="Breaking the chicken-and-egg deadlock with STUN">
         <div class="slide-inner">
           <div class="slide-head">
@@ -695,7 +740,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 16: FIX 2B - THE BIRTHDAY ROOM (STATIC TYPOGRAPHIC) -->
+      <!-- SLIDE 17: FIX 2B - THE BIRTHDAY ROOM (STATIC TYPOGRAPHIC) -->
       <section class="slide" data-section="Act V · Enter Tailscale" data-title="What If a Strict Router Rolls Random Ports?" data-sub="Beating Hard NAT with the Birthday Paradox">
         <div class="slide-inner">
           <div class="slide-head">
@@ -734,7 +779,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 17: FIX 3 - BLIND POST OFFICE ON PORT 443 (ANIMATED) -->
+      <!-- SLIDE 18: FIX 3 - BLIND POST OFFICE ON PORT 443 (ANIMATED) -->
       <section class="slide" data-section="Act V · Enter Tailscale" data-title="Fix 3: The Blind Post Office on Port 443" data-sub="Instant connectivity over normal web port, silent upgrade to direct">
         <div class="slide-inner">
           <div class="slide-head">
@@ -794,7 +839,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 18: FIX 4 - FOUR SAFEGUARDS (STATIC 2x2 GRID) -->
+      <!-- SLIDE 19: FIX 4 - FOUR SAFEGUARDS (STATIC 2x2 GRID) -->
       <section class="slide" data-section="Act V · Enter Tailscale" data-title="Fix 4: Four Safeguards Built on Top" data-sub="Bouncer, contacts list, bridges, and your own wax seal">
         <div class="slide-inner">
           <div class="slide-head">
@@ -852,12 +897,12 @@
         </div>
       </section>
 
-      <!-- SLIDE 19: CLOSING STATEMENT (PURE TYPOGRAPHY) -->
+      <!-- SLIDE 20: CLOSING STATEMENT (PURE TYPOGRAPHY) -->
       <section class="slide slide-statement" data-section="Act VI · Wrap-Up" data-title="The One-Line Takeaway" data-sub="Engine vs steering, shortcuts, and safety">
         <div class="slide-inner">
           <div class="statement-top">
             <span class="slide-kicker"><strong>Act VI</strong> · The Takeaway</span>
-            <span class="statement-index">19 / 20</span>
+            <span class="statement-index">20 / 21</span>
           </div>
 
           <div class="statement-body">
@@ -872,7 +917,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 20: DEEP-DIVE CHAPTERS & GO LABS DIRECTORY -->
+      <!-- SLIDE 21: DEEP-DIVE CHAPTERS & GO LABS DIRECTORY -->
       <section class="slide" data-section="Act VI · Wrap-Up" data-title="Read the Deep Dive &amp; Run the Code" data-sub="Chapter-by-chapter engineering guide and 7 runnable Go labs">
         <div class="slide-inner">
           <div class="slide-head">
@@ -942,7 +987,7 @@
     <footer class="deck-footer">
       <div class="deck-footer-inner">
         <div class="footer-left">
-          <span class="slide-counter" id="slideCounter">01 / 20</span>
+          <span class="slide-counter" id="slideCounter">01 / 21</span>
           <div class="progress-track" aria-hidden="true">
             <div class="progress-fill" id="progressFill"></div>
           </div>
@@ -970,7 +1015,7 @@
   <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="Slide overview">
     <div class="overview-panel">
       <div class="overview-head">
-        <h2>All 20 Slides</h2>
+        <h2>All 21 Slides</h2>
         <button class="nav-item" id="btnCloseOverview" type="button">Close (Esc)</button>
       </div>
       <div class="overview-grid" id="overviewGrid"></div>

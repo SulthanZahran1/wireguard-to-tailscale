@@ -424,7 +424,7 @@ body {
   color: var(--ink);
 }
 
-/* KPI strip for Slide 12 */
+/* KPI strip for Slide 13 */
 .kpi-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -500,7 +500,70 @@ body {
   color: var(--muted);
 }
 
-/* Side-by-side comparison cards (Slides 4, 9, 13, 16) */
+/* WireGuard config code block (Slide 8) */
+.config-block {
+  margin: 0;
+  background: #141416;
+  color: #fafafa;
+  border: 1px solid rgba(9, 9, 11, 0.16);
+  border-radius: var(--r-md);
+  padding: 18px 20px;
+  font-family: var(--font-mono);
+  font-size: clamp(11.5px, 0.96vw, 13px);
+  line-height: 1.65;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.config-block code {
+  font: inherit;
+  background: none;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+}
+
+.config-block .cfg-sec {
+  color: #f9a8d4;
+  font-weight: 600;
+}
+
+.config-block .cfg-key {
+  color: #fafafa;
+  font-weight: 500;
+}
+
+.config-block .cfg-val {
+  color: #5eead4;
+}
+
+.config-block .cfg-cmt {
+  color: #a1a1aa;
+}
+
+.config-cmd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.config-cmd-bar code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+}
+
+/* Side-by-side comparison cards (Slides 4, 10, 14, 17) */
 .compare-grid {
   flex: 1;
   display: grid;
@@ -592,7 +655,7 @@ body {
   color: var(--ink);
 }
 
-/* 2x2 Safeguards Grid (Slide 18) */
+/* 2x2 Safeguards Grid (Slide 19) */
 .quad-grid {
   flex: 1;
   display: grid;
@@ -656,7 +719,7 @@ body {
   border: 1px solid var(--line);
 }
 
-/* 3x2 Interactive Labs Grid (Slide 20) */
+/* 3x2 Interactive Labs Grid (Slide 21) */
 .lab-grid {
   flex: 1;
   display: grid;

@@ -21,12 +21,12 @@
       points: [
         "Set the stage warmly: we are going to walk from zero networking background to understanding how Tailscale connects devices anywhere on earth."
       ],
-      bridge: "Let's start with what everyone already knows: how a normal VPN works."
+      bridge: "Let's start with the traditional way teams connect private devices and servers: a hub-and-spoke VPN."
     },
     {
       points: [
-        "A normal VPN (like NordVPN or an old corporate VPN) detours every packet: Laptop -> VPN's VPS -> Target.",
-        "That central VPS becomes both a traffic bottleneck and a middleman that sees your traffic."
+        "Quick distinction: not a consumer VPN like NordVPN for changing your country — we mean a private-network VPN that links your own devices and servers.",
+        "Traditionally (OpenVPN, IPsec, corporate VPNs), that meant one central hub-and-spoke gateway: every packet hairpins through the hub, creating a bottleneck and a middleman that sees everything."
       ],
       bridge: "So that raises the obvious question..."
     },
@@ -63,7 +63,14 @@
         "WireGuard takes those exact 3 rules and packages them into ~4,000 lines of crystal-clear kernel code.",
         "It makes three clever engineering choices that make it way faster and safer than older VPNs."
       ],
-      bridge: "Choice #1 is how it stops one machine from impersonating another."
+      bridge: "Before we unpack those three choices, let's see what actually setting up WireGuard looks like."
+    },
+    {
+      points: [
+        "Setting up raw WireGuard takes three small commands: generate a keypair with wg genkey | tee priv | wg pubkey, write a 10-line /etc/wireguard/wg0.conf file, and run wg-quick up wg0.",
+        "Every line in wg0.conf maps straight back to our three rules: PrivateKey and PublicKey (Rule 1), inner Address (Rule 2), UDP ListenPort (Choice 2), AllowedIPs (Choice 1), and the VPS's public Endpoint (Rules 2 and 3)."
+      ],
+      bridge: "Look closely at that AllowedIPs line inside [Peer] - that brings us to Choice #1..."
     },
     {
       points: [
@@ -268,7 +275,7 @@
     }
   });
 
-  // --- Slide 10 (index 9): Wi-Fi <-> 5G Roaming ---
+  // --- Slide 11 (index 10): Wi-Fi <-> 5G Roaming ---
   let s10On5G = false;
   function applyS10Roam(on5g) {
     s10On5G = on5g;
@@ -283,7 +290,7 @@
     if (st) st.textContent = on5g ? "Roamed to 5G" : "Active on Wi-Fi";
   }
 
-  // --- Slide 12 (index 11): Growing Mesh ---
+  // --- Slide 13 (index 12): Growing Mesh ---
   const s12Steps = [4, 10, 20, 30];
   let s12Idx = 2;
   function renderS12(n) {
@@ -315,7 +322,7 @@
   }
   renderS12(s12Steps[s12Idx]);
 
-  // --- Slide 15 (index 14): STUN Hole Punch ---
+  // --- Slide 16 (index 15): STUN Hole Punch ---
   let s15Beat = 0;
   function setBeatBar(key, idx) {
     const bar = document.querySelector(`[data-beats="${key}"]`);
@@ -345,7 +352,7 @@
     }
   }
 
-  // --- Slide 17 (index 16): DERP -> Direct ---
+  // --- Slide 18 (index 17): DERP -> Direct ---
   let s17Beat = 0;
   function applyS17(idx) {
     s17Beat = idx;
@@ -372,12 +379,12 @@
 
   setInterval(() => {
     if (paused) return;
-    if (current === 9) applyS10Roam(!s10On5G);
-    else if (current === 11) {
+    if (current === 10) applyS10Roam(!s10On5G);
+    else if (current === 12) {
       s12Idx = (s12Idx + 1) % s12Steps.length;
       renderS12(s12Steps[s12Idx]);
-    } else if (current === 14) applyS15((s15Beat + 1) % 3);
-    else if (current === 16) applyS17((s17Beat + 1) % 3);
+    } else if (current === 15) applyS15((s15Beat + 1) % 3);
+    else if (current === 17) applyS17((s17Beat + 1) % 3);
   }, 3200);
 
   const m = window.location.hash.match(/^#slide-(\d+)$/);
