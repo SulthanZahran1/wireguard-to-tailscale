@@ -15,6 +15,11 @@ const BANNED = [
     id: "no-brand-namedrop",
     regex: /\bmetatech\b/gi,
     reason: "do not namedrop company name in presentation assets"
+  },
+  {
+    id: "no-em-dash",
+    regex: /\u2014|&mdash;|&#8212;|&#x2014;/gi,
+    reason: "em-dashes (U+2014) are banned (use plain punctuation like periods, commas, colons, or hyphens instead)"
   }
 ];
 
@@ -41,4 +46,4 @@ if (failures > 0) {
   process.exit(1);
 }
 
-console.log("PASS: presentation lint (0 border-left, 0 brand leaks).");
+console.log("PASS: presentation lint (0 border-left, 0 brand leaks, 0 em-dashes).");

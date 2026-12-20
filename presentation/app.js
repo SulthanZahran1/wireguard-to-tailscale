@@ -25,8 +25,8 @@
     },
     {
       points: [
-        "1) Consumer VPN (NordVPN, Mullvad): tunnels your browsing out through another country's server to hide your IP — detouring through their VPS is the whole point, and not what this talk is about.",
-        "2) Hub-and-spoke private VPN (OpenVPN, IPsec, corporate VPNs): the old way to link your own devices and servers into one private network, where every packet hairpins through one central gateway — creating a bottleneck and a middleman.",
+        "1) Consumer VPN (NordVPN, Mullvad): tunnels your browsing out through another country's server to hide your IP. Detouring through their VPS is the whole point, and not what this talk is about.",
+        "2) Hub-and-spoke private VPN (OpenVPN, IPsec, corporate VPNs): the old way to link your own devices and servers into one private network, where every packet hairpins through one central gateway, creating a bottleneck and a middleman.",
         "3) Mesh private VPN (WireGuard, Tailscale): the same private-network goal, but devices talk directly peer-to-peer with nobody sitting in the middle."
       ],
       bridge: "So that brings us to our core question..."
@@ -41,7 +41,7 @@
     {
       points: [
         "Think of SSH keys (~/.ssh/authorized_keys): your public key (.pub) is safe to share openly across Wi-Fi, while your private key never leaves your device.",
-        "With Curve25519 key agreement, mixing your private key + your peer's public key yields the exact same shared secret on both sides — while an eavesdropper only ever sees public + public."
+        "With Curve25519 key agreement, mixing your private key + your peer's public key yields the exact same shared secret on both sides, while an eavesdropper only ever sees public + public."
       ],
       bridge: "Now both devices share a secret key and can encrypt traffic. Rule #2: how do private IP addresses cross the public internet?"
     },
@@ -75,22 +75,22 @@
     },
     {
       points: [
-        "Encryption from Rule 1 proves a packet came from SOME peer listed in wg0.conf, not WHICH inner IP they are allowed to claim — if another peer (like a branch router with AllowedIPs = 10.0.0.0/24) is compromised, it holds a valid key.",
-        "WireGuard (wg0) runs directly inside your receiving VPS — no middleman. It checks the exact same AllowedIPs config lines on inbound packets using longest-prefix match: Alice's 10.0.0.2/32 beats Mallory's 10.0.0.0/24, so Mallory claiming src 10.0.0.2 is dropped at wg0 before VPS apps ever see it."
+        "Encryption from Rule 1 proves a packet came from SOME peer listed in wg0.conf, not WHICH inner IP they are allowed to claim. If another peer (like a branch router with AllowedIPs = 10.0.0.0/24) is compromised, it holds a valid key.",
+        "WireGuard (wg0) runs directly inside your receiving VPS, with no middleman. It checks the exact same AllowedIPs config lines on inbound packets using longest-prefix match: Alice's 10.0.0.2/32 beats Mallory's 10.0.0.0/24, so Mallory claiming src 10.0.0.2 is dropped at wg0 before VPS apps ever see it."
       ],
       bridge: "Now Choice #2: how should WireGuard actually ship these encrypted packets over port 51820?"
     },
     {
       points: [
         "Compare TCP (phone call: confirms every word, retries when noisy) vs UDP (postcards: drop datagrams through port 51820).",
-        "Apps inside the tunnel already use TCP. When Wi-Fi drops a packet, outer TCP stalls while inner TCP piles duplicate retries into the queue — AND unlike SSH port 22, UDP lets WireGuard return zero bytes to port scanners."
+        "Apps inside the tunnel already use TCP. When Wi-Fi drops a packet, outer TCP stalls while inner TCP piles duplicate retries into the queue. Unlike SSH port 22, UDP also lets WireGuard return zero bytes to port scanners."
       ],
       bridge: "And because UDP postcards aren't tied to a single IP address, we get Choice #3 for free..."
     },
     {
       points: [
         "Walk out of your house and switch from Wi-Fi onto 5G mid-SSH session.",
-        "Because the VPS didn't hardcode your laptop's IP, it verifies your cryptographic key first and silently updates your return address — so SSH stays alive and spoofers can't hijack your route."
+        "Because the VPS didn't hardcode your laptop's IP, it verifies your cryptographic key first and silently updates your return address, so SSH stays alive and spoofers can't hijack your route."
       ],
       bridge: "Notice the two hidden assumptions in everything we just built: one hand-edited wg0.conf pair, and one static Public VPS. Now let's see what happens when we try 20 laptops..."
     },

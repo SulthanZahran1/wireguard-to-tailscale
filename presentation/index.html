@@ -175,7 +175,7 @@
           </div>
 
           <div class="statement-body">
-            <h2 class="statement-quote">Direct peer-to-peer sounds simple — <span class="muted">until it hits the real internet.</span></h2>
+            <h2 class="statement-quote">Direct peer-to-peer sounds simple. <span class="muted">Until it hits the real internet.</span></h2>
             <p class="statement-sub">To see how WireGuard builds a direct tunnel (and where routers push back), we only need three everyday rules.</p>
           </div>
 
@@ -199,7 +199,7 @@
               <div class="story-card-top">
                 <span class="card-tag">Travels openly across Wi-Fi</span>
                 <h3>Public key</h3>
-                <p>Safe to share with anyone — just like an SSH <code>.pub</code> key. A snooper on café Wi-Fi can see both Alice's and Bob's public keys flying by.</p>
+                <p>Safe to share with anyone, just like an SSH <code>.pub</code> key. A snooper on café Wi-Fi can see both Alice's and Bob's public keys flying by.</p>
               </div>
               <span class="diagram-meta">Shared freely · useless alone</span>
             </div>
@@ -208,7 +208,7 @@
               <div class="story-card-top">
                 <span class="card-tag is-accent">Never leaves your device</span>
                 <h3>Private key</h3>
-                <p>Mix <strong>your private + their public</strong> and both sides compute the exact same shared secret. A Wi-Fi snooper only sees <strong>public + public</strong> — and cannot derive it.</p>
+                <p>Mix <strong>your private + their public</strong> and both sides compute the exact same shared secret. A Wi-Fi snooper only sees <strong>public + public</strong>, and cannot derive it.</p>
               </div>
               <span class="diagram-meta">priv + pub = shared secret</span>
             </div>
@@ -341,7 +341,7 @@
 
           <div class="statement-body">
             <h2 class="statement-quote">WireGuard turns Rules 1 &amp; 2 into a tiny encrypted tunnel. <span class="muted">Only ~4,000 lines of code.</span></h2>
-            <p class="statement-sub">It sails straight past Rule 3's receptionist as long as one side has a public IP — using three deliberate design choices.</p>
+            <p class="statement-sub">It sails straight past Rule 3's receptionist as long as one side has a public IP, using three deliberate design choices.</p>
           </div>
 
           <div class="statement-foot">
@@ -366,7 +366,7 @@
             <div class="copy-col">
               <ul class="point-rows">
                 <li><strong>1. Generate your keypair</strong><code>wg genkey | tee priv | wg pubkey</code> creates one secret key to keep and one public key to share.</li>
-                <li><strong>2. Write <code>/etc/wireguard/wg0.conf</code></strong>One <code>[Interface]</code> for this device, plus one <code>[Peer]</code> block per remote machine — mirror it on the VPS (without <code>Endpoint</code>, since your laptop sits behind NAT).</li>
+                <li><strong>2. Write <code>/etc/wireguard/wg0.conf</code></strong>One <code>[Interface]</code> for this device, plus one <code>[Peer]</code> block per remote machine. Mirror it on the VPS (without <code>Endpoint</code>, since your laptop sits behind NAT).</li>
                 <li><strong>3. Bring the tunnel up</strong>Run <code>wg-quick up wg0</code> once; the kernel creates <code>wg0</code> and encrypts matching traffic automatically.</li>
               </ul>
             </div>
@@ -410,9 +410,9 @@
           <div class="split-grid">
             <div class="copy-col">
               <ul class="point-rows">
-                <li><strong>Encryption isn't identity</strong>Rule 1 proves a packet came from <em>some</em> peer on your VPN — not <em>which</em> inner IP they are allowed to claim.</li>
+                <li><strong>Encryption isn't identity</strong>Rule 1 proves a packet came from <em>some</em> peer on your VPN, not <em>which</em> inner IP they are allowed to claim.</li>
                 <li><strong>One table, both directions</strong><code>AllowedIPs</code> chooses which key to encrypt for outbound, and verifies who sent it inbound.</li>
-                <li><strong>Most-specific rule wins</strong>Mallory's <code>[Peer]</code> has <code>10.0.0.0/24</code>, but Alice's <code>10.0.0.2/32</code> wins — so Mallory faking <code>10.0.0.2</code> drops.</li>
+                <li><strong>Most-specific rule wins</strong>Mallory's <code>[Peer]</code> has <code>10.0.0.0/24</code>, but Alice's <code>10.0.0.2/32</code> wins, so Mallory faking <code>10.0.0.2</code> drops.</li>
               </ul>
               <div class="slide-foot-links">
                 <a class="subtle-link" href="./deep-dive.html#cryptokey">Deep dive: AllowedIPs &amp; anti-spoofing code →</a>
@@ -485,7 +485,7 @@
               <div class="story-card-top">
                 <span class="card-tag is-bad">TCP (phone call)</span>
                 <h3>Triggers retry storms &amp; answers strangers</h3>
-                <p>Apps inside the tunnel already use TCP. When a packet drops on flaky Wi-Fi, outer TCP stalls while inner TCP piles duplicate retries into the queue — and TCP always answers port scanners.</p>
+                <p>Apps inside the tunnel already use TCP. When a packet drops on flaky Wi-Fi, outer TCP stalls while inner TCP piles duplicate retries into the queue, and TCP always answers port scanners.</p>
               </div>
               <span class="diagram-meta" style="color:var(--bad)">TCP-over-TCP meltdown</span>
             </div>
@@ -520,7 +520,7 @@
             <div class="copy-col">
               <ul class="point-rows">
                 <li><strong>Not pinned to 1 IP</strong>Postcards carry your cryptographic identity, so they work from any return address.</li>
-                <li><strong>Verify first, then follow</strong>Your VPS verifies your key first, then updates your return address — so spoofers can't hijack your tunnel.</li>
+                <li><strong>Verify first, then follow</strong>Your VPS verifies your key first, then updates your return address, so spoofers can't hijack your tunnel.</li>
                 <li><strong>SSH stays alive</strong>Step out the door onto cellular with zero reconnect or dropped terminal.</li>
               </ul>
               <div class="slide-foot-links">
